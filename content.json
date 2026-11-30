@@ -14,7 +14,7 @@
     "research": [
       {
         "title": "Offers, Not Rumours: What Turns Agents in an LLM Swarm",
-        "detail": "Adi Tauqir, Lance Santiago, Iraj Moradi, Jenifer Nguyen and Mario Sepriano. Apart Research Swarm Alignment Hackathon, November 2026. One of two winning submissions at the Atlanta site. I proposed and led the study of bribery among AI agents.",
+        "detail": "Iraj Moradi, Jenifer Nguyen, Adi Tauqir, Lance Santiago, and Mario Sepriano. Apart Research Swarm Alignment Hackathon, November 2026. One of two winning submissions at the Atlanta site. I proposed and led the study of bribery among AI agents as I wanted to see if I can incentivize agents to defect and sabotage other agents.",
         "links": [
           {
             "text": "Code",
