@@ -446,3 +446,16 @@ body.minimal header.hud .wrap{justify-content:flex-end}
 /* Keep the empty pop-up fully out of sight until it has something to say */
 .toast{visibility:hidden;transition:transform .35s,visibility .35s}
 .toast.show{visibility:visible}
+
+/* Constellation background on the simple page: clear at the edges, quiet behind the text */
+#net{position:fixed;inset:0;z-index:0;pointer-events:none;display:none;
+  -webkit-mask-image:radial-gradient(ellipse 46% 60% at 50% 45%,rgba(0,0,0,.22),#000 100%);
+          mask-image:radial-gradient(ellipse 46% 60% at 50% 45%,rgba(0,0,0,.22),#000 100%)}
+body.minimal #net{display:block}
+body.editing #net{display:none}
+@media (max-width:700px){#net{opacity:.65}}
+/* The name, in Fraunces: soft and a little wonky */
+.about-name{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(40px,9vw,60px);line-height:1.05;letter-spacing:-.01em;
+  font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;margin-bottom:8px}
+.about-role{font-size:16px;letter-spacing:.02em}
+.post-view h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 96}
