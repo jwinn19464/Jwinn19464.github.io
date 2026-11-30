@@ -2,8 +2,14 @@
    Blog: public posts for everyone, and personal posts that only people
    with the passphrase can read.
 
-   Personal posts: tap the "Writing" heading 4 times quickly, then type
-   the passphrase. A direct link to a personal post (#pp-…) asks for it too.
+   Personal posts, for friends:
+     1. You send a friend an invite link (made in the editor). Opening it once
+        stores the key on their device.
+     2. From then on, tapping the three secret stars in the background, in
+        order, reveals the personal posts. No typing.
+   On a device without the key, the stars open a passphrase box instead.
+   A direct link to a personal post (#pp-…) works on a set-up device and
+   asks for the passphrase anywhere else.
 
    Why this is private even though the repository is public:
      - A random content key encrypts the personal posts
@@ -43,7 +49,7 @@
   };
 
   /* ---------- The vault: what's unlocked right now ---------- */
-  const state={ck:null,ckRaw:null,posts:null,lastCt:null,photoURLs:{}};
+  const state={ck:null,ckRaw:null,posts:null,lastCt:null,photoURLs:{},revealed:false};
   async function useKey(raw){
     const v=blog().vault;if(!v)throw new Error('no vault');
     const ck=await CRYPTO.importCK(raw);
@@ -76,7 +82,7 @@
   }
   function lock(){
     Object.values(state.photoURLs).forEach(u=>URL.revokeObjectURL(u));
-    Object.assign(state,{ck:null,ckRaw:null,posts:null,lastCt:null,photoURLs:{}});
+    Object.assign(state,{ck:null,ckRaw:null,posts:null,lastCt:null,photoURLs:{},revealed:false});
     ls.del(KEY_STORE);
   }
   /* Keep the unlocked posts in step with content (after Discard, Restore draft, or a reload) */
@@ -118,10 +124,10 @@
     refresh();
     const pub=b.posts||[];
     let h=pub.length?`<ul class="blog-list">${newestFirst(pub).map(([p,i])=>itemHTML(p,i,'public')).join('')}</ul>`:`<p class="b-empty" data-edit="blog.empty"></p>`;
-    if(state.posts){
+    if(state.posts&&(state.revealed||editing())){
       h+=`<div class="b-personal" id="blogPersonal"><h3 data-edit="blog.personalHeading"></h3>`+
         (state.posts.length?`<ul class="blog-list">${newestFirst(state.posts).map(([p,i])=>itemHTML(p,i,'personal')).join('')}</ul>`:'<p class="b-empty">No personal posts yet.</p>')+
-        `<button class="b-lock" type="button">Lock</button></div>`;
+        (editing()?'':`<p class="b-actions"><button class="b-lock b-hide" type="button">Hide</button><button class="b-lock b-forget" type="button">Forget this device</button></p>`)+`</div>`;
     }
     if(editing())h+='<div class="b-tools" id="blogTools"></div>';
     list.innerHTML=h;
@@ -154,19 +160,43 @@
   }
   addEventListener('hashchange',()=>{showRoute(true)});
 
-  /* ---------- The secret: 4 quick taps on the Writing heading ---------- */
-  let taps=0,tapTimer;
-  document.addEventListener('click',e=>{
-    if(editing()||!e.target.closest('#writingHeading'))return;
-    taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,1200);
-    if(taps<4)return;taps=0;
-    if(state.posts){document.getElementById('blogPersonal')?.scrollIntoView({behavior:'smooth',block:'start'});return}
-    if(blog()&&blog().vault)ask();
+  /* ---------- The secret: tap three particular background stars, in order ---------- */
+  const secretStars=()=>{const v=blog()&&blog().stars;return Array.isArray(v)&&v.length===3?v:[1,4,2]};
+  function reveal(){
+    if(!blog()||!blog().vault)return;
+    if(!state.posts){if(ls.get(KEY_STORE)&&refreshing){setTimeout(reveal,150);return}ask();return}
+    state.revealed=true;render();
+    setTimeout(()=>document.getElementById('blogPersonal')?.scrollIntoView({behavior:'smooth',block:'start'}),50);
+  }
+  let seq=[],seqTimer;
+  document.addEventListener('star:tap',e=>{
+    if(editing())return;
+    seq.push(e.detail);seq=seq.slice(-3);clearTimeout(seqTimer);seqTimer=setTimeout(()=>seq=[],6000);
+    const want=secretStars();
+    if(seq.length===3&&seq.every((v,i)=>v===want[i])){seq=[];reveal()}
   });
   document.addEventListener('click',e=>{
-    if(!e.target.closest('.b-lock'))return;
-    lock();if(/^#pp-/.test(location.hash))location.hash='';render();
+    if(e.target.closest('.b-hide')){state.revealed=false;if(/^#pp-/.test(location.hash))location.hash='';render();return}
+    if(e.target.closest('.b-forget')){lock();if(/^#pp-/.test(location.hash))location.hash='';render()}
   });
+
+  /* ---------- Invite links: #invite=<key> sets up this device, then cleans the address bar ---------- */
+  const toB64url=b=>b64(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const fromB64url=s=>unb64(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4));
+  function inviteLink(){return state.ckRaw?`${location.origin}${location.pathname}#invite=${toB64url(state.ckRaw)}`:''}
+  function note(t){const el=document.getElementById('toast');if(!el)return;el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),5000)}
+  let inviteDone=false;
+  async function takeInvite(){
+    const m=/^#invite=([A-Za-z0-9_-]+)$/.exec(location.hash);if(!m||inviteDone||!blog())return;inviteDone=true;
+    history.replaceState(null,'',location.pathname+location.search);
+    try{
+      if(!blog().vault)throw new Error('no vault');
+      await useKey(fromB64url(m[1]));ls.set(KEY_STORE,b64(state.ckRaw));state.revealed=true;render();
+      note('You’re in. Next time, tap the secret stars to open these posts.');
+      setTimeout(()=>document.getElementById('blogPersonal')?.scrollIntoView({behavior:'smooth',block:'start'}),50);
+    }catch(err){note('This invite link doesn’t work any more. Ask Jenifer for a new one.')}
+  }
+  document.addEventListener('site:ready',takeInvite);
 
   /* ---------- Passphrase box ---------- */
   const modal=document.createElement('div');
@@ -190,12 +220,12 @@
     const btn=modal.querySelector('[type=submit]');btn.disabled=true;msg('Opening…');
     try{
       await unlockWithPass(modal.querySelector('#vmPass').value,modal.querySelector('#vmRemember').checked);
-      closeAsk();render();
+      state.revealed=true;closeAsk();render();
       if(!/^#pp-/.test(location.hash))document.getElementById('blogPersonal')?.scrollIntoView({behavior:'smooth',block:'start'});
     }catch(err){msg('That’s not it.')}
     finally{btn.disabled=false}
   });
 
-  window.BLOG={state,CRYPTO,createVault,setKey,sealPosts,unlockWithPass,lock,photoURL,cachePhoto,render,fmtDate,b64,unb64,hex,isSecret,ask};
+  window.BLOG={state,CRYPTO,createVault,setKey,sealPosts,unlockWithPass,lock,photoURL,cachePhoto,render,fmtDate,b64,unb64,hex,isSecret,ask,inviteLink,secretStars};
   if(S())S().renderBlog=render;
 })();

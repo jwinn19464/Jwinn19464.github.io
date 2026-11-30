@@ -71,16 +71,21 @@
   /* Simple page background: a drifting constellation network. Points of light link up when
      they drift close, and now and then a glow travels along a link, like a message passing
      between agents. Brighter at the edges, calm behind the text (see #net in style.css).
+     Seven brighter "anchor" stars stay put near the edges and glow when tapped; tapping the
+     secret three in order reveals the personal posts (blog.js listens for "star:tap").
      Holds still when the device asks for reduced motion, and rests while the game world is open. */
   (function(){
     const cv=document.getElementById('net'),g=cv.getContext('2d');
-    let W,H,d,nodes=[],pulses=[],mint='#86cde8',pink='#e79ac4',k=.75,lastColor=0,lastPulse=0,ptr=null;
+    /* Where the anchor stars sit, as fractions of the screen (kept clear of the header) */
+    const ANCHORS=[[.07,.24],[.93,.2],[.12,.56],[.89,.52],[.06,.86],[.94,.84],[.5,.95]];
+    let W,H,d,nodes=[],anchors=[],pulses=[],glows=[],mint='#86cde8',pink='#e79ac4',k=.75,lastColor=0,lastPulse=0,ptr=null;
     function size(){
       d=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*d;H=cv.height=innerHeight*d;
       cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
       const n=Math.round(Math.min(90,Math.max(28,innerWidth*innerHeight/16000)));
       nodes=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25*d,vy:(Math.random()-.5)*.25*d,r:(1+Math.random()*1.6)*d,pink:i%3===0,p:Math.random()*6.28}));
-      pulses=[];
+      anchors=ANCHORS.map(([fx,fy],i)=>({x:fx*W,y:Math.max(76*d,fy*H),r:2.6*d,anchor:i,pink:i%2===1,p:i}));
+      nodes.push(...anchors);pulses=[];
     }
     function colors(){const cs=getComputedStyle(document.documentElement);mint=cs.getPropertyValue('--mint').trim()||mint;pink=cs.getPropertyValue('--pink').trim()||pink;k=Math.max(.6,+cs.getPropertyValue('--star-alpha')||.75)}
     const reach=()=>Math.min(170,Math.max(110,innerWidth/8))*d;
@@ -92,22 +97,30 @@
         g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
       }
       nodes.forEach(n=>{g.globalAlpha=k*(.55+.45*Math.sin(n.p+t/900));g.fillStyle=n.pink?pink:mint;g.beginPath();g.arc(n.x,n.y,n.r,0,6.3);g.fill()});
+      /* anchor stars: a soft halo so they read as a little special */
+      anchors.forEach(a=>{const r=9*d,grd=g.createRadialGradient(a.x,a.y,0,a.x,a.y,r);grd.addColorStop(0,a.pink?pink:mint);grd.addColorStop(1,'transparent');
+        g.globalAlpha=k*(.35+.15*Math.sin(a.p+t/1300));g.fillStyle=grd;g.beginPath();g.arc(a.x,a.y,r,0,6.3);g.fill()});
       pulses.forEach(q=>{
         const s=Math.min(1,(t-q.t0)/q.dur),x=q.a.x+(q.b.x-q.a.x)*s,y=q.a.y+(q.b.y-q.a.y)*s,r=7*d;
         const grd=g.createRadialGradient(x,y,0,x,y,r);grd.addColorStop(0,pink);grd.addColorStop(1,'transparent');
         g.globalAlpha=k*1.1*Math.sin(Math.PI*s);g.fillStyle=grd;g.beginPath();g.arc(x,y,r,0,6.3);g.fill();
       });
-      g.globalAlpha=1;
+      glows.forEach(gl=>{const s=reduce?.5:Math.min(1,(t-gl.t0)/700),a=anchors[gl.i];
+        g.globalAlpha=(1-s)*.9;g.strokeStyle=a.pink?pink:mint;g.lineWidth=2*d;g.beginPath();g.arc(a.x,a.y,(6+22*s)*d,0,6.3);g.stroke();
+        const grd=g.createRadialGradient(a.x,a.y,0,a.x,a.y,16*d);grd.addColorStop(0,'#fff');grd.addColorStop(1,'transparent');
+        g.globalAlpha=(1-s);g.fillStyle=grd;g.beginPath();g.arc(a.x,a.y,16*d,0,6.3);g.fill()});
+      g.globalAlpha=1;g.lineWidth=d;
     }
     function step(t){
       const R=reach();
       nodes.forEach(n=>{
+        if(n.anchor!==undefined)return;
         if(ptr){const dx=n.x-ptr.x,dy=n.y-ptr.y,dd=Math.hypot(dx,dy);if(dd<120*d&&dd>0){n.vx+=dx/dd*.02*d;n.vy+=dy/dd*.02*d}}
         const sp=Math.hypot(n.vx,n.vy),max=.45*d;if(sp>max){n.vx*=max/sp;n.vy*=max/sp}
         n.x+=n.vx;n.y+=n.vy;
         if(n.x<-20)n.x=W+20;if(n.x>W+20)n.x=-20;if(n.y<-20)n.y=H+20;if(n.y>H+20)n.y=-20;
       });
-      pulses=pulses.filter(q=>t-q.t0<q.dur);
+      pulses=pulses.filter(q=>t-q.t0<q.dur);glows=glows.filter(gl=>t-gl.t0<700);
       if(t-lastPulse>900&&pulses.length<6){
         lastPulse=t;const a=nodes[Math.random()*nodes.length|0];
         const near=nodes.filter(b=>b!==a&&Math.hypot(a.x-b.x,a.y-b.y)<R*.85);
@@ -119,9 +132,21 @@
       if(t-lastColor>1000){colors();lastColor=t}
       step(t);draw(t);requestAnimationFrame(frame);
     }
+    /* A tap or click near an anchor star makes it glow and tells the blog which star it was */
+    document.addEventListener('click',e=>{
+      const b=document.body;if(!b.classList.contains('minimal')||b.classList.contains('editing'))return;
+      if(e.target.closest('a,button,input,textarea,select,label,.vault-modal,.hud'))return;
+      const x=e.clientX*d,y=e.clientY*d;let hit=-1,best=26*d;
+      anchors.forEach((a,i)=>{const dd=Math.hypot(a.x-x,a.y-y);if(dd<best){best=dd;hit=i}});
+      if(hit<0)return;
+      glows.push({i:hit,t0:performance.now()});
+      if(reduce){draw(0);setTimeout(()=>{glows=[];draw(0)},500)}
+      document.dispatchEvent(new CustomEvent('star:tap',{detail:hit}));
+    });
     addEventListener('pointermove',e=>{ptr={x:e.clientX*d,y:e.clientY*d}},{passive:true});
     addEventListener('pointerleave',()=>ptr=null);addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')ptr=null});
     size();colors();
+    window.STAR_SPOTS=ANCHORS;   // the editor's star picker uses these
     addEventListener('resize',()=>{size();if(reduce)draw(0)});
     new MutationObserver(()=>{colors();if(reduce)draw(0)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     if(reduce){for(let i=0;i<40;i++)step(i*16);draw(0)}else requestAnimationFrame(frame);
