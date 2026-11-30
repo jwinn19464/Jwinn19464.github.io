@@ -383,3 +383,26 @@ details.howto[open] summary{margin-bottom:2px}
 .livebtn{display:inline-flex;white-space:nowrap;flex:none;align-items:center;gap:6px;background:var(--btn-bg);color:var(--btn-ink)!important;font-family:var(--hud);font-weight:700;font-size:14px;
   padding:6px 16px;text-decoration:none;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .livebtn:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+
+/* Simple front page. The game world is hidden (not removed) until the secret sequence in main.js. */
+.minimal-only{display:none}
+body.minimal .minimal-only,body.editing .minimal-only{display:block}
+body.minimal .hero,body.minimal #world,body.minimal #sky,body.minimal .game-only,body.minimal .trophy-list,
+body.minimal #modeBtn,body.minimal .logo,body.minimal #minBtn{display:none !important}
+body:not(.minimal) #minBtn{display:inline-block}
+#minBtn{display:none}
+body.minimal header.hud .wrap{justify-content:flex-end}
+.about{padding:40px 20px 24px}
+.about-wrap{max-width:660px;margin:0 auto;font-family:var(--body);font-size:17px;line-height:1.65;color:var(--text)}
+.about-name{font-family:var(--body);font-weight:700;font-size:clamp(30px,6vw,40px);line-height:1.15;margin:0 0 4px;letter-spacing:0;cursor:default;-webkit-user-select:none;user-select:none}
+.about-role{color:var(--muted);margin:0 0 28px}
+.about-wrap h2{font-family:var(--body);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:30px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.about-wrap p{margin:0 0 12px}
+.about-research{list-style:none;margin:0;padding:0}
+.about-research li{margin:0 0 18px}
+.about-research .r-title{font-weight:700;display:block}
+.about-research .r-detail{color:var(--text2);display:block}
+.about-wrap a{color:var(--mint)}
+.about-research .r-links a,.about-links a{margin-right:14px}
+.spark{display:inline-block;padding:8px;margin:-8px 0;color:var(--muted);cursor:default;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (max-width:600px){#minBtn .mb-label{display:none}#minBtn{padding-left:10px;padding-right:10px}}

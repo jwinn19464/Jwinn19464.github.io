@@ -91,7 +91,7 @@
   }
   function unlock(k){
     if(got.has(k))return;got.add(k);store.set('jn-trophies',JSON.stringify([...got]));renderTrophies();
-    if(document.body.classList.contains('plain'))return;
+    if(document.body.classList.contains('plain')||document.body.classList.contains('minimal'))return;
     toast.innerHTML=`<b>✦ Achievement</b> · ${TROPHIES[k]}`;toast.classList.add('show');
     clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2600);
   }
@@ -104,6 +104,41 @@
   function setPlain(on){document.body.classList.toggle('plain',on);modeBtn.setAttribute('aria-pressed',String(on));modeBtn.textContent=on?'Show mode':'Plain mode';store.set('jn-plain',on?'1':'0')}
   setPlain(store.get('jn-plain')==='1');
   modeBtn.addEventListener('click',()=>setPlain(!document.body.classList.contains('plain')));
+
+  /* Simple front page vs. the game world.
+     Visitors see the simple page. The world opens with the secret sequence: tap the ✦ in the
+     footer 3 times, then tap your name, all within 4 seconds. Mouse clicks and phone taps both count.
+     The same sequence (or the "Simple site" button) goes back. Once opened, the world stays open on
+     that device. Share links to a room or memory (#a-… / #m-…) open the world for that visit only. */
+  const body=document.body;
+  function setMinimal(on,remember){
+    body.classList.toggle('minimal',on);
+    if(remember)store.set('jn-world',on?'0':'1');
+  }
+  setMinimal(!(store.get('jn-world')==='1'||/^#[am]-/.test(location.hash)),false);
+  document.getElementById('minBtn').addEventListener('click',()=>{setMinimal(true,true);scrollTo(0,0)});
+  let sparkTaps=0,sparkTimer;
+  document.addEventListener('click',e=>{
+    if(body.classList.contains('editing'))return;
+    if(e.target.closest('#spark')){
+      sparkTaps=Math.min(sparkTaps+1,3);clearTimeout(sparkTimer);sparkTimer=setTimeout(()=>sparkTaps=0,4000);return;
+    }
+    if(sparkTaps===3&&e.target.closest('#minName,#siteName')){
+      sparkTaps=0;clearTimeout(sparkTimer);
+      const opening=body.classList.contains('minimal');
+      setMinimal(!opening,true);scrollTo(0,0);
+      if(opening){unlock('ovation');burst()}
+      return;
+    }
+    sparkTaps=0;
+  });
+  /* The editor edits everything, so it shows the world while it's open, then puts things back */
+  let hidWorldForEditor=false;
+  new MutationObserver(()=>{
+    const ed=body.classList.contains('editing');
+    if(ed&&body.classList.contains('minimal')){hidWorldForEditor=true;body.classList.remove('minimal')}
+    else if(!ed&&hidWorldForEditor){hidWorldForEditor=false;body.classList.add('minimal')}
+  }).observe(body,{attributes:true,attributeFilter:['class']});
 
   /* Widgets that live inside exhibit labels */
   const WIDGETS={
@@ -525,7 +560,15 @@
     stopPortals=startPortals(root);
     root.dispatchEvent(new CustomEvent('rendered'));
   }
-  function renderAll(){renderProfile();renderText();renderWorld()}
+  /* The simple front page: research items and links come from content.about */
+  function renderAbout(){
+    const a=SITE.content.about;if(!a)return;
+    const link=l=>`<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.text)}</a>`;
+    document.getElementById('aboutResearch').innerHTML=(a.research||[]).map((r,i)=>
+      `<li><span class="r-title" data-edit="about.research.${i}.title"></span><span class="r-detail" data-edit="about.research.${i}.detail"></span>${r.links&&r.links.length?`<span class="r-links">${r.links.map(link).join('')}</span>`:''}</li>`).join('');
+    document.getElementById('aboutLinks').innerHTML=(a.links||[]).map(link).join('');
+  }
+  function renderAll(){renderProfile();renderAbout();renderText();renderWorld()}
   SITE.render=renderAll;SITE.renderWorld=renderWorld;SITE.renderText=renderText;SITE.currentArea=()=>cur;
 
   /* Portals: soft rings drifting through a glowing oval, a halo instead of a border, and rising sparkles.
@@ -637,6 +680,7 @@
     else c.areas.forEach(a=>{const j=(a.memories||[]).findIndex(m=>m.id===h.slice(2));if(j>=0){area=a;mi=j}});
     if(!area||vis(area)==='private'||(mi>=0&&vis(area.memories[mi])==='private'))return;
     revealed.add('a-'+area.id);if(mi>=0)revealed.add(h);
+    setMinimal(false,false);
     renderWorld();
     document.getElementById('world').scrollIntoView({behavior:'auto'});
     go(area.id);

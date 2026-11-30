@@ -247,7 +247,7 @@
   /* Hidden trigger: click your name 5 times */
   let clicks=0,clickTimer;
   document.addEventListener('click',e=>{
-    if(!e.target.closest('#siteName')||document.body.classList.contains('editing'))return;
+    if(!e.target.closest('#siteName,#minName')||document.body.classList.contains('editing'))return;
     clicks++;clearTimeout(clickTimer);clickTimer=setTimeout(()=>clicks=0,1200);
     if(clicks>=5){clicks=0;openLogin()}
   });
