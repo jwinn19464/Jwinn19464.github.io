@@ -383,3 +383,66 @@ details.howto[open] summary{margin-bottom:2px}
 .livebtn{display:inline-flex;white-space:nowrap;flex:none;align-items:center;gap:6px;background:var(--btn-bg);color:var(--btn-ink)!important;font-family:var(--hud);font-weight:700;font-size:14px;
   padding:6px 16px;text-decoration:none;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .livebtn:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+
+/* Simple front page. The game world is hidden (not removed) until the secret sequence in main.js. */
+.minimal-only{display:none}
+body.minimal .minimal-only,body.editing .minimal-only{display:block}
+body.minimal .hero,body.minimal #world,body.minimal #sky,body.minimal .game-only,body.minimal .trophy-list,
+body.minimal #modeBtn,body.minimal .logo,body.minimal #minBtn{display:none !important}
+body:not(.minimal) #minBtn{display:inline-block}
+#minBtn{display:none}
+body.minimal header.hud .wrap{justify-content:flex-end}
+.about{padding:40px 20px 24px}
+.about-wrap{max-width:660px;margin:0 auto;font-family:var(--body);font-size:17px;line-height:1.65;color:var(--text)}
+.about-name{font-family:var(--body);font-weight:700;font-size:clamp(30px,6vw,40px);line-height:1.15;margin:0 0 4px;letter-spacing:0;cursor:default;-webkit-user-select:none;user-select:none}
+.about-role{color:var(--muted);margin:0 0 28px}
+.about-wrap h2{font-family:var(--body);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:30px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.about-wrap p{margin:0 0 12px}
+.about-research{list-style:none;margin:0;padding:0}
+.about-research li{margin:0 0 18px}
+.about-research .r-title{font-weight:700;display:block}
+.about-research .r-detail{color:var(--text2);display:block}
+.about-wrap a{color:var(--mint)}
+.about-research .r-links a,.about-links a{margin-right:14px}
+.spark{display:inline-block;padding:8px;margin:-8px 0;color:var(--muted);cursor:default;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (max-width:600px){#minBtn .mb-label{display:none}#minBtn{padding-left:10px;padding-right:10px}}
+
+/* Blog */
+.blog-heading{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.blog-list{list-style:none;margin:0;padding:0}
+.blog-list li{margin:0 0 16px}
+.blog-list .b-title{font-weight:700;display:inline-block}
+.blog-list .b-date{display:block;color:var(--muted);font-size:15px}
+.blog-list .b-sum{display:block;color:var(--text2)}
+.blog-list .b-edit{margin-top:6px}
+.b-empty{color:var(--muted)}
+.b-personal{margin-top:22px;padding:14px 16px;border:1px dashed var(--line-strong);border-radius:6px}
+.b-personal h3{font-family:var(--body);font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.b-lock{font:inherit;font-size:14px;background:none;border:0;padding:4px 0;color:var(--muted);text-decoration:underline;cursor:pointer}
+.b-tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.post-view{font-family:var(--body);font-size:17px;line-height:1.7;color:var(--text)}
+.post-view h1{font-family:var(--body);font-weight:700;font-size:clamp(26px,5vw,34px);line-height:1.2;margin:18px 0 4px}
+.post-view .b-date{color:var(--muted);margin:0 0 6px}
+.post-view .b-tag{display:inline-block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line-strong);border-radius:4px;padding:1px 8px;margin:0 0 10px}
+.post-view .b-body{margin-top:16px}
+.post-view .b-body p{margin:0 0 16px}
+.b-back{color:var(--mint)}
+.b-fig{margin:20px 0}
+.b-fig img{display:block;max-width:100%;height:auto;border-radius:6px;background:var(--card2);min-height:40px}
+.b-fig figcaption{color:var(--muted);font-size:15px;margin-top:6px}
+.b-fig.b-missing{display:none}
+
+/* Passphrase box */
+.vault-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(10,6,30,.55);padding:16px}
+.vault-modal[hidden]{display:none}
+.vault-box{background:var(--pop);border:1px solid var(--line-strong);padding:20px;width:min(360px,100%);font-family:var(--body);color:var(--text)}
+.vault-box h3{margin:0 0 12px;font-size:18px}
+.vault-box input[type=password]{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px;border:1px solid var(--line-strong);border-radius:4px;background:var(--card-solid);color:var(--text)}
+.vm-remember{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:15px;color:var(--text2)}
+.vm-msg{min-height:1.4em;margin:10px 0 0;color:var(--pink);font-size:15px}
+.vm-row{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.b-ph{align-items:center}
+.b-ph .dr-thumb{flex:0 0 56px;width:56px;height:56px;background-size:cover;background-position:center}
+/* Keep the empty pop-up fully out of sight until it has something to say */
+.toast{visibility:hidden;transition:transform .35s,visibility .35s}
+.toast.show{visibility:visible}

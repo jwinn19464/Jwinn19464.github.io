@@ -6,6 +6,47 @@
     "enterButton": "Step inside",
     "contactButton": "Get in touch"
   },
+  "about": {
+    "role": "Computer science graduate student, Georgia State University",
+    "bioHeading": "Bio",
+    "bio": "I study how incentives and information shape behavior, in people and in AI systems. I hold a B.A. in Economics with a minor in Psychology and a B.S. in Computer Science from Georgia State University, and I will finish my M.S. in Computer Science in December 2026. Alongside my studies, I have tutored students from age 4 through college.",
+    "researchHeading": "Research",
+    "research": [
+      {
+        "title": "Offers, Not Rumours: What Turns Agents in an LLM Swarm",
+        "detail": "Adi Tauqir, Lance Santiago, Iraj Moradi, Jenifer Nguyen and Mario Sepriano. Apart Research Swarm Alignment Hackathon, November 2026. One of two winning submissions at the Atlanta site. I proposed and led the study of bribery among AI agents.",
+        "links": [
+          {
+            "text": "Code",
+            "href": "https://github.com/irajmoradi/offers-not-rumours"
+          }
+        ]
+      },
+      {
+        "title": "Fragmentation-Based Hypergraph Attention Network for Molecular Classification Tasks",
+        "detail": "Complex Networks and Their Applications 2025. Best Lightning Presentation Award.",
+        "links": []
+      }
+    ],
+    "linksHeading": "Elsewhere",
+    "links": [
+      {
+        "text": "LinkedIn",
+        "href": "https://www.linkedin.com/in/JN19464/"
+      },
+      {
+        "text": "GitHub",
+        "href": "https://github.com/jwinn19464"
+      }
+    ]
+  },
+  "blog": {
+    "heading": "Writing",
+    "empty": "First posts coming soon.",
+    "personalHeading": "Just for friends",
+    "posts": [],
+    "vault": null
+  },
   "profile": {
     "title": "Profile",
     "photo": "",

@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
-<body>
+<body class="minimal">
 
 <header class="hud">
   <div class="wrap">
@@ -18,12 +18,34 @@
     <button class="hbtn game-only" id="trophyBtn" aria-expanded="false" aria-controls="trophyList">★ <span id="trophyCount">0</span>/<span id="trophyTotal">10</span></button>
     <button class="hbtn" id="themeBtn" aria-label="Switch light or dark mode">◐ Light</button>
     <button class="hbtn solid" id="modeBtn" aria-pressed="false">Plain mode</button>
+    <button class="hbtn" id="minBtn" aria-label="Simple site">⌂<span class="mb-label"> Simple site</span></button>
   </div>
 </header>
 <ol class="trophy-list game-only" id="trophyList" hidden></ol>
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <main>
+  <!-- The simple front page. The game world below stays hidden until the secret sequence:
+       tap the ✦ in the footer 3 times, then tap your name (within 4 seconds). -->
+  <section class="about minimal-only">
+    <div class="about-wrap">
+     <div id="aboutMain">
+      <h1 class="about-name" id="minName" data-edit="hero.name"></h1>
+      <p class="about-role" data-edit="about.role"></p>
+      <h2 data-edit="about.bioHeading"></h2>
+      <p data-edit="about.bio"></p>
+      <h2 data-edit="about.researchHeading"></h2>
+      <ul class="about-research" id="aboutResearch"></ul>
+      <!-- Tap this heading 4 times quickly to open the personal posts (passphrase needed) -->
+      <h2 class="blog-heading" id="writingHeading" data-edit="blog.heading"></h2>
+      <div id="blogList"></div>
+      <h2 data-edit="about.linksHeading"></h2>
+      <p class="about-links" id="aboutLinks"></p>
+     </div>
+     <article class="post-view" id="postView" hidden></article>
+    </div>
+  </section>
+
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="entrance cut">
@@ -59,12 +81,13 @@
   </section>
 </main>
 
-<footer><span data-edit="footer"></span> <span class="game-only">↑ ↑ ↓ ↓ ← → ← → B A for a surprise.</span></footer>
+<footer><span data-edit="footer"></span> <span class="spark" id="spark" aria-hidden="true">✦</span> <span class="game-only">↑ ↑ ↓ ↓ ← → ← → B A for a surprise.</span></footer>
 
 <div class="toast" id="toast" role="status"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
-<script src="main.js?v=5"></script>
-<script src="admin.js?v=5"></script>
+<script src="main.js?v=6"></script>
+<script src="blog.js?v=6"></script>
+<script src="admin.js?v=6"></script>
 </body>
 </html>
