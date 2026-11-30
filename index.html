@@ -29,14 +29,20 @@
        tap the ✦ in the footer 3 times, then tap your name (within 4 seconds). -->
   <section class="about minimal-only">
     <div class="about-wrap">
+     <div id="aboutMain">
       <h1 class="about-name" id="minName" data-edit="hero.name"></h1>
       <p class="about-role" data-edit="about.role"></p>
       <h2 data-edit="about.bioHeading"></h2>
       <p data-edit="about.bio"></p>
       <h2 data-edit="about.researchHeading"></h2>
       <ul class="about-research" id="aboutResearch"></ul>
+      <!-- Tap this heading 4 times quickly to open the personal posts (passphrase needed) -->
+      <h2 class="blog-heading" id="writingHeading" data-edit="blog.heading"></h2>
+      <div id="blogList"></div>
       <h2 data-edit="about.linksHeading"></h2>
       <p class="about-links" id="aboutLinks"></p>
+     </div>
+     <article class="post-view" id="postView" hidden></article>
     </div>
   </section>
 
@@ -81,6 +87,7 @@
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="main.js?v=6"></script>
+<script src="blog.js?v=6"></script>
 <script src="admin.js?v=6"></script>
 </body>
 </html>

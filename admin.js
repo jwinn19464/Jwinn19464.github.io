@@ -53,6 +53,10 @@
     async put(p,b64,message){
       const sha=await this.sha(p);
       return this.req(this.filePath(p),{method:'PUT',body:JSON.stringify({message,content:b64,branch:this.branch,...(sha?{sha}:{})})});
+    },
+    async del(p,message){
+      const sha=await this.sha(p);if(!sha)return null;
+      return this.req(this.filePath(p),{method:'DELETE',body:JSON.stringify({message,sha,branch:this.branch})});
     }
   };
   function loadRepoConfig(){
@@ -514,8 +518,8 @@
   }
 
   /* ----- Photos: shrink in the browser, then commit to images/ in the repo ----- */
-  let photoCb=null,photoName='photo',photoStatus=null;
-  function choosePhoto(name,cb,statusEl){photoName=name;photoCb=cb;photoStatus=statusEl;picker.value='';picker.click()}
+  let photoCb=null,photoName='photo',photoStatus=null,photoOpts={};
+  function choosePhoto(name,cb,statusEl,opts){photoName=name;photoCb=cb;photoStatus=statusEl;photoOpts=opts||{};picker.value='';picker.click()}
   picker.addEventListener('change',async()=>{
     const f=picker.files[0];if(!f||!photoCb)return;
     const note=t=>{if(photoStatus)photoStatus.textContent=t;status(t)};
@@ -526,10 +530,14 @@
       const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*scale);cv.height=Math.round(bmp.height*scale);
       cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
       const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));
-      const path=`images/${slug(photoName)}-${Date.now().toString(36)}.jpg`;
+      /* Personal-post photos are encrypted before upload and get a random name. Re-drawing the
+         photo on a canvas also drops its hidden details, like the location it was taken. */
+      const secret=!!photoOpts.encrypt,B=window.BLOG;
+      const path=secret?`images/p/${B.hex(12)}.bin`:`images/${slug(photoName)}-${Date.now().toString(36)}.jpg`;
+      const upload=secret?new Blob([await B.CRYPTO.sealFile(B.state.ck,new Uint8Array(await blob.arrayBuffer()))]):blob;
       note('Uploading photo to GitHub…');
-      await GH.put(path,await blobToB64(blob),`Add photo ${path}`);
-      S().photoCache[path]=URL.createObjectURL(blob);
+      await GH.put(path,await blobToB64(upload),secret?'Add encrypted photo':`Add photo ${path}`);
+      if(secret)B.cachePhoto(path,URL.createObjectURL(blob));else S().photoCache[path]=URL.createObjectURL(blob);
       note('Photo uploaded. Save to keep it on the page.');
       photoCb(path);
     }catch(err){note(err.status===401?'GitHub rejected the token. Sign in again.':'The photo didn’t upload. Try again.')}
@@ -543,9 +551,9 @@
   bar.addEventListener('click',async e=>{
     const b=e.target.closest('[data-bar]');if(!b)return;const act=b.dataset.bar;
     if(act==='settings')openSettingsDrawer();
-    if(act==='restore'){const d=readDraft();if(d){S().content=d.content;markDirty();S().render();b.hidden=true;status('Draft restored. Save to publish it.')}}
+    if(act==='restore'){const d=readDraft();if(d){resetBlogEdits();S().content=d.content;markDirty();S().render();b.hidden=true;status('Draft restored. Save to publish it.')}}
     if(act==='discard'){if(!dirty){status('Nothing to discard.');return}
-      confirmButton(b,'Click again to discard',()=>{S().content=clone(original);dirty=false;local.del(KEYS.draft);drawer.hidden=true;S().render();status('Changes discarded.')})}
+      confirmButton(b,'Click again to discard',()=>{resetBlogEdits();S().content=clone(original);dirty=false;local.del(KEYS.draft);drawer.hidden=true;S().render();status('Changes discarded.')})}
     if(act==='save')save(b);
     if(act==='signout'){
       const out=()=>{forgetToken();exitEditor()};
@@ -558,11 +566,186 @@
     if(GH.owner&&GH.repo){c.admin.owner=GH.owner;c.admin.repo=GH.repo;c.admin.branch=GH.branch}
     btn.disabled=true;status('Saving to GitHub…');
     try{
+      await flushSeal();
       await GH.put('content.json',utf8ToB64(JSON.stringify(c,null,2)+'\n'),'Update site content from the editor');
       original=clone(c);dirty=false;local.del(KEYS.draft);
+      await deleteUnused();
       status('Saved. Your live site updates in about a minute.');
     }catch(err){
       status(err.status===401?'GitHub rejected the token. Sign out and sign in again.':err.status===409?'Someone (maybe you, elsewhere) changed content.json. Reload, then redo your edit.':err.status===0?'Couldn’t reach GitHub. Your edits are kept here; try again.':`Save failed (${err.status}). Your edits are kept here.`);
     }finally{btn.disabled=false}
+  }
+
+  /* =====================================================================
+     Blog posts: public ones for everyone, personal ones locked with a passphrase.
+     Personal posts stay unscrambled only in this browser's memory while you
+     edit; what goes into content.json (and your saved draft) is always encrypted.
+     ===================================================================== */
+  const B=()=>window.BLOG;
+  const blogC=()=>{const c=S().content;c.blog=c.blog||{heading:'Writing',empty:'First posts coming soon.',personalHeading:'Just for friends',posts:[],vault:null};c.blog.posts=c.blog.posts||[];return c.blog};
+  const posts=kind=>kind==='public'?blogC().posts:B().state.posts;
+  let sealTimer=null,sealing=null,bTimer=null;const toDelete=new Set();
+  function changed(kind){
+    if(kind==='personal'){
+      dirty=true;status('Unsaved changes');clearTimeout(sealTimer);
+      sealTimer=setTimeout(()=>{sealTimer=null;sealing=B().sealPosts().then(()=>{sealing=null;markDirty()})},300);
+    }else markDirty();
+    clearTimeout(bTimer);bTimer=setTimeout(()=>B().render(),250);
+  }
+  async function flushSeal(){
+    if(sealTimer){clearTimeout(sealTimer);sealTimer=null;sealing=B().sealPosts()}
+    if(sealing){await sealing;sealing=null}
+  }
+  function resetBlogEdits(){
+    clearTimeout(sealTimer);sealTimer=null;toDelete.clear();
+    if(B()&&B().state.ck)B().state.lastCt=null;   // re-read the personal posts from content
+  }
+  /* After a save, remove photo files nothing points to any more (old public copies included) */
+  async function deleteUnused(){
+    if(!toDelete.size)return;
+    const used=new Set();
+    JSON.stringify(S().content,(k,v)=>{if(typeof v==='string'&&v.startsWith('images/'))used.add(v);return v});
+    (B().state.posts||[]).forEach(p=>(p.photos||[]).forEach(ph=>used.add(ph.src)));
+    for(const p of [...toDelete]){
+      if(used.has(p)||!p.startsWith('images/')){toDelete.delete(p);continue}
+      try{await GH.del(p,'Remove unused photo');toDelete.delete(p)}catch(e){}
+    }
+  }
+  const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+
+  document.addEventListener('blog:rendered',()=>{
+    if(!document.body.classList.contains('editing'))return;
+    makeEditable(document.getElementById('blogList'));
+    const t=document.getElementById('blogTools');if(!t)return;
+    const v=blogC().vault,open=!!B().state.posts;
+    t.innerHTML='<button class="mini" data-blog="new-public">+ New public post</button>'+
+      (!v?'<button class="mini" data-blog="setup">Set up personal posts</button>'
+        :!open?'<button class="mini" data-blog="unlock">Unlock personal posts</button>'
+        :'<button class="mini" data-blog="new-personal">+ New personal post</button><button class="mini" data-blog="rekey">Change passphrase</button>');
+  });
+  document.addEventListener('click',e=>{
+    if(!document.body.classList.contains('editing'))return;
+    const ep=e.target.closest('[data-edit-post]');if(ep){e.preventDefault();openPostDrawer(ep.dataset.editPost,+ep.dataset.i);return}
+    const bt=e.target.closest('[data-blog]');if(!bt)return;e.preventDefault();
+    const act=bt.dataset.blog;
+    if(act==='new-public'||act==='new-personal')newPost(act==='new-public'?'public':'personal');
+    else openVaultDrawer(act);
+  });
+
+  function newPost(kind){
+    const p={id:B().hex(5),title:'New post',date:today(),summary:'',body:'',photos:[]};
+    posts(kind).push(p);changed(kind);B().render();openPostDrawer(kind,posts(kind).length-1);
+  }
+
+  function openPostDrawer(kind,i){
+    const p=posts(kind)[i];if(!p)return;p.photos=p.photos||[];
+    const canPersonal=!!B().state.posts;
+    const photos=p.photos.map((ph,j)=>`<div class="dr-pair b-ph"><div class="dr-thumb" data-thumb="${j}"></div>${field('Caption',`cap.${j}`,ph.caption||'')}<button class="mini" data-do="phdel" data-j="${j}" aria-label="Remove photo">×</button></div>`).join('');
+    const b=openDrawer(kind==='public'?'Public post':'Personal post',`
+      ${field('Title','title',p.title)}
+      ${field('Date','date',p.date||'','date')}
+      ${field('Summary (shown in the list)','summary',p.summary||'')}
+      ${field('Post (leave a blank line between paragraphs)','body',p.body||'','textarea','rows="12"')}
+      <fieldset><legend>Photos</legend>${photos}<button class="mini" data-do="phadd">+ Add photo</button><p class="dr-note" data-photo-status></p></fieldset>
+      <label>Who can read it<select data-bind="visibility">
+        <option value="public" ${kind==='public'?'selected':''}>Everyone</option>
+        <option value="personal" ${kind==='personal'?'selected':''} ${canPersonal?'':'disabled'}>Only people with the passphrase</option></select></label>
+      <p class="dr-note">Link to this post: ${esc(location.origin+location.pathname)}#${kind==='public'?'p':'pp'}-${esc(p.id)}</p>
+      <div class="am-row dr-danger"><button class="mini danger" data-do="delete">Delete post</button><button class="btn" data-do="done">Done</button></div>`,
+      (k,v)=>{
+        if(k==='visibility'){if(v!==kind)movePost(kind,p,v);return}
+        if(k.startsWith('cap.'))p.photos[+k.slice(4)].caption=v;
+        else p[k]=v;
+        changed(kind);
+      });
+    b.querySelectorAll('[data-thumb]').forEach(el=>{const ph=p.photos[+el.dataset.thumb];B().photoURL(ph.src).then(u=>{if(u)el.style.backgroundImage=`url('${u}')`}).catch(()=>{})});
+    b.onclick=e=>{
+      const btn=e.target.closest('[data-do]');if(!btn)return;const act=btn.dataset.do,idx=()=>posts(kind).indexOf(p);
+      if(act==='done'){drawer.hidden=true;return}
+      if(act==='phadd'){choosePhoto('post-'+slug(p.title),path=>{p.photos.push({src:path,caption:''});changed(kind);openPostDrawer(kind,idx())},b.querySelector('[data-photo-status]'),{encrypt:kind==='personal'});return}
+      if(act==='phdel'){const [ph]=p.photos.splice(+btn.dataset.j,1);toDelete.add(ph.src);changed(kind);openPostDrawer(kind,idx());return}
+      if(act==='delete')confirmButton(btn,'Click again to delete',()=>{
+        posts(kind).splice(idx(),1);p.photos.forEach(ph=>toDelete.add(ph.src));changed(kind);drawer.hidden=true;
+        if(location.hash.endsWith('-'+p.id))location.hash='';
+      });
+    };
+  }
+
+  /* Switching a post between public and personal re-uploads its photos the matching way;
+     the old files are removed when you save */
+  async function movePost(from,p,to){
+    const st=drawer.querySelector('[data-photo-status]'),note=t=>{if(st)st.textContent=t;status(t)};
+    const moved=[];
+    try{
+      for(const ph of p.photos){
+        note(`Moving photo ${moved.length+1} of ${p.photos.length}…`);
+        const url=await B().photoURL(ph.src),bytes=new Uint8Array(await (await fetch(url)).arrayBuffer());
+        const shown=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));
+        let path,data;
+        if(to==='personal'){path=`images/p/${B().hex(12)}.bin`;data=await B().CRYPTO.sealFile(B().state.ck,bytes);B().cachePhoto(path,shown)}
+        else{path=`images/${slug('post-'+p.title)}-${Date.now().toString(36)}${moved.length}.jpg`;data=bytes;S().photoCache[path]=shown}
+        await GH.put(path,await blobToB64(new Blob([data])),to==='personal'?'Add encrypted photo':`Add photo ${path}`);
+        moved.push({...ph,src:path});
+      }
+      p.photos.forEach(ph=>toDelete.add(ph.src));p.photos=moved;
+      posts(from).splice(posts(from).indexOf(p),1);posts(to).push(p);
+      changed(from);changed(to);note('');
+      if(location.hash.endsWith('-'+p.id))location.hash=(to==='public'?'#p-':'#pp-')+p.id;
+      openPostDrawer(to,posts(to).length-1);
+    }catch(err){note(err.status===401?'GitHub rejected the token. Sign in again.':'Moving didn’t work. Try again.');openPostDrawer(from,posts(from).indexOf(p))}
+  }
+
+  function openVaultDrawer(act){
+    if(act==='unlock'){
+      const b=openDrawer('Unlock personal posts',`
+        ${field('Passphrase','pass','','password','autocomplete="current-password"')}
+        <label class="dr-check"><input type="checkbox" data-bind="remember"> Remember on this device</label>
+        <p class="dr-note" data-msg aria-live="polite"></p>
+        <div class="am-row"><button class="btn" data-do="go">Unlock</button></div>`,()=>{});
+      b.onclick=async e=>{
+        if(!e.target.closest('[data-do="go"]'))return;const m=b.querySelector('[data-msg]');m.textContent='Opening…';
+        try{await B().unlockWithPass(b.querySelector('[data-bind="pass"]').value,b.querySelector('[data-bind="remember"]').checked);drawer.hidden=true;B().render()}
+        catch(err){m.textContent='That’s not it.'}
+      };
+      return;
+    }
+    const setup=act==='setup';
+    const b=openDrawer(setup?'Set up personal posts':'Change passphrase',`
+      <p class="dr-note">${setup
+        ?'Personal posts are encrypted with this passphrase. Share it only with people you want reading them. If you lose it, the posts can’t be recovered.'
+        :'Everyone using the old passphrase, including devices that remembered it, will be locked out. Your photos get re-encrypted, so this takes a moment.'}</p>
+      <p class="dr-note">Use at least 12 characters. A few random words work well, like “mango lantern river quiet”.</p>
+      ${field('New passphrase','p1','','password','autocomplete="new-password"')}
+      ${field('Type it again','p2','','password','autocomplete="new-password"')}
+      <p class="dr-note" data-msg aria-live="polite"></p>
+      <div class="am-row"><button class="btn" data-do="go">${setup?'Set up':'Change'}</button></div>`,()=>{});
+    b.onclick=async e=>{
+      const go=e.target.closest('[data-do="go"]');if(!go)return;
+      const m=b.querySelector('[data-msg]'),p1=b.querySelector('[data-bind="p1"]').value,p2=b.querySelector('[data-bind="p2"]').value;
+      if(p1.length<12){m.textContent='Use at least 12 characters.';return}
+      if(p1!==p2){m.textContent='The two don’t match.';return}
+      go.disabled=true;m.textContent=setup?'Setting up…':'Re-encrypting…';
+      try{
+        if(setup)await B().createVault(p1);else await rekey(p1,t=>m.textContent=t);
+        markDirty();drawer.hidden=true;B().render();
+        status(setup?'Personal posts are set up. Save to publish.':'Passphrase changed. Save to publish.');
+      }catch(err){m.textContent=err.status===401?'GitHub rejected the token. Sign in again.':'That didn’t work. Try again.';go.disabled=false}
+    };
+  }
+  /* New passphrase = new content key: re-encrypt each personal photo, then the posts */
+  async function rekey(pass,note){
+    const st=B().state,all=st.posts.flatMap(p=>p.photos||[]),before=all.map(ph=>ph.src);
+    const raw=crypto.getRandomValues(new Uint8Array(32)),ck=await B().CRYPTO.importCK(raw);
+    try{
+      for(let i=0;i<all.length;i++){
+        note(`Re-encrypting photo ${i+1} of ${all.length}…`);
+        const ph=all[i],url=await B().photoURL(ph.src),bytes=new Uint8Array(await (await fetch(url)).arrayBuffer());
+        const path=`images/p/${B().hex(12)}.bin`;
+        await GH.put(path,await blobToB64(new Blob([await B().CRYPTO.sealFile(ck,bytes)])),'Add encrypted photo');
+        B().cachePhoto(path,url);ph.src=path;
+      }
+      await B().setKey(raw,ck,pass);
+      before.forEach(p=>toDelete.add(p));
+    }catch(err){all.forEach((ph,i)=>ph.src=before[i]);throw err}
   }
 })();

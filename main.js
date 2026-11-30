@@ -568,7 +568,7 @@
       `<li><span class="r-title" data-edit="about.research.${i}.title"></span><span class="r-detail" data-edit="about.research.${i}.detail"></span>${r.links&&r.links.length?`<span class="r-links">${r.links.map(link).join('')}</span>`:''}</li>`).join('');
     document.getElementById('aboutLinks').innerHTML=(a.links||[]).map(link).join('');
   }
-  function renderAll(){renderProfile();renderAbout();renderText();renderWorld()}
+  function renderAll(){renderProfile();renderAbout();renderText();renderWorld();SITE.renderBlog?.()}
   SITE.render=renderAll;SITE.renderWorld=renderWorld;SITE.renderText=renderText;SITE.currentArea=()=>cur;
 
   /* Portals: soft rings drifting through a glowing oval, a halo instead of a border, and rising sparkles.

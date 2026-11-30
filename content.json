@@ -40,6 +40,13 @@
       }
     ]
   },
+  "blog": {
+    "heading": "Writing",
+    "empty": "First posts coming soon.",
+    "personalHeading": "Just for friends",
+    "posts": [],
+    "vault": null
+  },
   "profile": {
     "title": "Profile",
     "photo": "",
