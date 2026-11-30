@@ -459,3 +459,9 @@ body.editing #net{display:none}
   font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;margin-bottom:8px}
 .about-role{font-size:16px;letter-spacing:.02em}
 .post-view h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 96}
+/* Personal posts buttons and the editor's star picker */
+.b-actions{display:flex;gap:16px;margin:4px 0 0}
+.star-map{position:relative;width:min(100%,200px);aspect-ratio:9/16;margin:8px auto;border:1px solid var(--line);border-radius:6px;background:var(--card2)}
+.star-pick{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1px solid var(--line-strong);
+  background:radial-gradient(circle,var(--mint) 0 3px,transparent 4px);color:var(--text);font:700 13px var(--body);cursor:pointer}
+.star-pick.on{background:var(--pink);color:var(--on-accent)}

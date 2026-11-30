@@ -621,7 +621,7 @@
     t.innerHTML='<button class="mini" data-blog="new-public">+ New public post</button>'+
       (!v?'<button class="mini" data-blog="setup">Set up personal posts</button>'
         :!open?'<button class="mini" data-blog="unlock">Unlock personal posts</button>'
-        :'<button class="mini" data-blog="new-personal">+ New personal post</button><button class="mini" data-blog="rekey">Change passphrase</button>');
+        :'<button class="mini" data-blog="new-personal">+ New personal post</button><button class="mini" data-blog="invite">Invite link</button><button class="mini" data-blog="stars">Secret stars</button><button class="mini" data-blog="rekey">Change passphrase</button>');
   });
   document.addEventListener('click',e=>{
     if(!document.body.classList.contains('editing'))return;
@@ -629,8 +629,50 @@
     const bt=e.target.closest('[data-blog]');if(!bt)return;e.preventDefault();
     const act=bt.dataset.blog;
     if(act==='new-public'||act==='new-personal')newPost(act==='new-public'?'public':'personal');
+    else if(act==='invite')openInviteDrawer();
+    else if(act==='stars')openStarsDrawer();
     else openVaultDrawer(act);
   });
+
+  /* Invite link: carries the key itself, so whoever opens it can read the personal posts */
+  function openInviteDrawer(){
+    const link=B().inviteLink();
+    const b=openDrawer('Invite link',`
+      <p class="dr-note">Send this to a friend privately (a text or a direct message). Opening it once sets up their device; after that, the secret stars open your personal posts.</p>
+      <label>Link<input type="text" readonly value="${esc(link)}" data-link></label>
+      <div class="am-row"><button class="btn" data-do="copy">Copy link</button></div>
+      <p class="dr-note" data-msg aria-live="polite"></p>
+      <p class="dr-note">Anyone who has this link can read your personal posts, so don't post it publicly. To cancel every invite link and remembered device, change the passphrase, then send new links.</p>`,()=>{});
+    b.onclick=async e=>{
+      if(!e.target.closest('[data-do="copy"]'))return;
+      const inp=b.querySelector('[data-link]'),m=b.querySelector('[data-msg]');
+      try{await navigator.clipboard.writeText(link);m.textContent='Copied.'}
+      catch(err){inp.focus();inp.select();m.textContent='Copy it from the box above.'}
+    };
+  }
+  /* Secret stars: tap three of the seven background stars, in order */
+  function openStarsDrawer(){
+    const spots=window.STAR_SPOTS||[],pick=[];
+    const map=spots.map(([x,y],i)=>`<button class="star-pick" data-star="${i}" style="left:${x*100}%;top:${y*100}%" aria-label="Star ${i+1}"></button>`).join('');
+    const now=B().secretStars();
+    const b=openDrawer('Secret stars',`
+      <p class="dr-note">These are the seven special stars as they sit on the screen. Tap three, in the order friends should tap them.</p>
+      <div class="star-map">${map}</div>
+      <p class="dr-note" data-msg aria-live="polite">Current order: ${now.map(i=>'star '+(i+1)).join(', ')}.</p>
+      <div class="am-row"><button class="mini" data-do="reset">Start over</button><button class="btn" data-do="save" disabled>Use this order</button></div>`,()=>{});
+    const show=()=>{
+      b.querySelectorAll('[data-star]').forEach(btn=>{const k=pick.indexOf(+btn.dataset.star);btn.textContent=k<0?'':String(k+1);btn.classList.toggle('on',k>=0)});
+      b.querySelector('[data-do="save"]').disabled=pick.length!==3;
+      b.querySelector('[data-msg]').textContent=pick.length?`Picked ${pick.length} of 3.`:`Current order: ${now.map(i=>'star '+(i+1)).join(', ')}.`;
+    };
+    b.onclick=e=>{
+      const st=e.target.closest('[data-star]');
+      if(st){const i=+st.dataset.star;if(pick.length<3&&!pick.includes(i)){pick.push(i);show()}return}
+      const act=e.target.closest('[data-do]')?.dataset.do;
+      if(act==='reset'){pick.length=0;show()}
+      if(act==='save'&&pick.length===3){blogC().stars=pick.slice();markDirty();drawer.hidden=true;status('Secret stars set. Save to publish.')}
+    };
+  }
 
   function newPost(kind){
     const p={id:B().hex(5),title:'New post',date:today(),summary:'',body:'',photos:[]};
