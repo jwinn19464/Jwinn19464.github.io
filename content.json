@@ -45,11 +45,26 @@
     "personalHeading": "Just for friends",
     "stars": [
       1,
-      4,
+      5,
       2
     ],
     "posts": [],
-    "vault": null
+    "vault": {
+      "v": 1,
+      "kdf": {
+        "alg": "PBKDF2-SHA256",
+        "salt": "MlaO83K05hxmraE9dM+SeQ==",
+        "iter": 310000
+      },
+      "wrapped": {
+        "iv": "743Qqjl13b2ctb5F",
+        "ct": "2n1TurWNq9dealY/fBb6MXGwLdaN+ZpNBGCN4vk3hbMs79/YUoQ3jQNJscpQG7wW"
+      },
+      "posts": {
+        "iv": "MjzJjjoe8LTKwlSQ",
+        "ct": "hVzjvglFMSBAGCI1xnqvOV6l"
+      }
+    }
   },
   "profile": {
     "title": "Profile",
