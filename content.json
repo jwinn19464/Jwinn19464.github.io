@@ -37,11 +37,19 @@
       },
       {
         "group": "Science",
-        "list": "Biology · Chemistry · General and earth science"
+        "list": "Biology · Chemistry · General Chemistry I and II · General and earth science · College Geology"
       },
       {
         "group": "Reading, writing and social studies",
-        "list": "Reading and writing · English · Spanish · History and social studies · Economics · Psychology"
+        "list": "Reading and writing · History and social studies · Economics · Psychology"
+      },
+      {
+        "group": "Languages",
+        "list": "English · Spanish (through Intermediate Spanish) · French 1"
+      },
+      {
+        "group": "Art and Design",
+        "list": "Graphic Design"
       },
       {
         "group": "Test Prep",
