@@ -582,5 +582,19 @@
     "owner": "jwinn19464",
     "repo": "jwinn19464.github.io",
     "branch": "main"
+  },
+  "teachingPages": {
+    "mcwns": {
+      "back": "← Home",
+      "title": "Mobile Computing and Wireless Networks Study Aid",
+      "course": "CSC 4221/6221 · Georgia State University · Fall 2026",
+      "intro": "I made this study aid as a teaching assistant for Mobile Computing and Wireless Network Security. It covers Lectures 14 through 25, from error-correcting codes and OFDM to cellular networks, Wi-Fi security and Android security, and it follows the kinds of problems students solve on the homework and exams.",
+      "calcHead": "Step-through calculations.",
+      "calcText": "Eighteen of them, from Hamming codes and Viterbi decoding to CDMA, 802.11 addressing and the WPA 4-way handshake, each played out one step at a time. You can enter your own numbers.",
+      "drillHead": "Drag-and-drop drills.",
+      "drillText": "Thirty-eight of them. After you check your answers, every card explains why it belongs where it does, right or wrong, with a short memory hook that ties the topic together.",
+      "openText": "Open the study aid full screen ↗",
+      "foot": "Built with plain HTML, CSS and JavaScript, and it runs entirely in your browser."
+    }
   }
 }

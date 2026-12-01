@@ -16,7 +16,11 @@
 .tp-back{display:inline-block;color:var(--mint);text-decoration:none;font-size:15px;padding:10px 0;min-height:44px}
 .tp-back:hover,.tp-back:focus-visible{text-decoration:underline}
 .tp h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 96;font-size:clamp(30px,6.5vw,44px);line-height:1.08;margin:6px 0 6px;text-wrap:balance}
+.tp-by{margin:0;font-weight:700;color:var(--text2);font-size:16px;cursor:default;-webkit-user-select:none;user-select:none}
+body.editing .tp-by{cursor:text}
 .tp-course{color:var(--muted);margin:0 0 20px;font-size:16px}
+/* Leave room for the editor bar */
+body.editing main{padding-bottom:90px}
 .tp p{margin:0 0 12px}
 .tp ul{margin:0 0 14px;padding-left:1.2em}
 .tp li{margin:0 0 6px}
@@ -31,27 +35,52 @@
 <body>
 <main>
   <section class="tp">
-    <a class="tp-back" href="../../">← Jenifer Nguyen</a>
-    <h1>Mobile Computing and Wireless Networks Study Aid</h1>
-    <p class="tp-course">CSC 4221/6221 · Georgia State University · Fall 2026</p>
-    <p>I made this study aid as a teaching assistant for Mobile Computing and Wireless Network Security. It covers Lectures 14 through 25, from error-correcting codes and OFDM to cellular networks, Wi-Fi security and Android security, and it follows the kinds of problems students solve on the homework and exams.</p>
+    <a class="tp-back" href="../../" data-edit="teachingPages.mcwns.back">← Home</a>
+    <h1 data-edit="teachingPages.mcwns.title">Mobile Computing and Wireless Networks Study Aid</h1>
+    <p class="tp-by"><span id="minName" data-edit="hero.name">Jenifer Nguyen</span></p>
+    <p class="tp-course" data-edit="teachingPages.mcwns.course">CSC 4221/6221 · Georgia State University · Fall 2026</p>
+    <p data-edit="teachingPages.mcwns.intro">I made this study aid as a teaching assistant for Mobile Computing and Wireless Network Security. It covers Lectures 14 through 25, from error-correcting codes and OFDM to cellular networks, Wi-Fi security and Android security, and it follows the kinds of problems students solve on the homework and exams.</p>
     <ul>
-      <li><strong>Step-through calculations.</strong> Eighteen of them, from Hamming codes and Viterbi decoding to CDMA, 802.11 addressing and the WPA 4-way handshake, each played out one step at a time. You can enter your own numbers.</li>
-      <li><strong>Drag-and-drop drills.</strong> Thirty-eight of them. After you check your answers, every card explains why it belongs where it does, right or wrong, with a short memory hook that ties the topic together.</li>
+      <li><strong data-edit="teachingPages.mcwns.calcHead">Step-through calculations.</strong> <span data-edit="teachingPages.mcwns.calcText">Eighteen of them, from Hamming codes and Viterbi decoding to CDMA, 802.11 addressing and the WPA 4-way handshake, each played out one step at a time. You can enter your own numbers.</span></li>
+      <li><strong data-edit="teachingPages.mcwns.drillHead">Drag-and-drop drills.</strong> <span data-edit="teachingPages.mcwns.drillText">Thirty-eight of them. After you check your answers, every card explains why it belongs where it does, right or wrong, with a short memory hook that ties the topic together.</span></li>
     </ul>
-    <a class="tp-open" href="study-aid.html" target="_blank" rel="noopener">Open the study aid full screen ↗</a>
+    <a class="tp-open" href="study-aid.html" target="_blank" rel="noopener" data-edit="teachingPages.mcwns.openText">Open the study aid full screen ↗</a>
   </section>
   <div class="frame-wrap">
     <iframe id="aid" src="study-aid.html" title="Mobile Computing and Wireless Networks Study Aid" loading="lazy"></iframe>
   </div>
-  <p class="tp-foot">Built with plain HTML, CSS and JavaScript, and it runs entirely in your browser.</p>
+  <p class="tp-foot" data-edit="teachingPages.mcwns.foot">Built with plain HTML, CSS and JavaScript, and it runs entirely in your browser.</p>
+  <!-- Hooks the shared editor (admin.js) expects to find; unused on this page -->
+  <div id="mframe" hidden></div><button id="portrait" hidden disabled aria-hidden="true" tabindex="-1"></button>
 </main>
 <script>
 {
-  /* Keep the embedded study aid in the same light or dark theme as this page. */
+  /* This page's words live in ../../content.json (teachingPages.mcwns), so the site editor can change them.
+     The text already in the HTML above is the fallback if content.json can't load. */
+  const getPath=(o,p)=>p.split('.').reduce((x,k)=>x==null?x:x[k],o);
+  function setPath(o,p,v){const ks=p.split('.'),last=ks.pop();ks.reduce((x,k)=>x[k]=x[k]??{},o)[last]=v}
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function render(){
+    document.querySelectorAll('[data-edit]').forEach(n=>{const v=getPath(SITE.content,n.dataset.edit);if(typeof v==='string'&&n.textContent!==v)n.textContent=v});
+    document.getElementById('mframe').dispatchEvent(new CustomEvent('rendered'));
+  }
+  /* The small part of the main site's SITE object that the editor uses */
+  const SITE=window.SITE={content:null,photoCache:{},ICONS:{},svg:()=>'',esc,getPath,setPath,demos:[],
+    photoURL:p=>p,render,renderWorld(){},renderText:render,go(){}};
+  window.BLOG={state:{posts:null},render(){},sealPosts:async()=>{}};
+
+  /* Keep the embedded study aid in the same light or dark theme as this page */
   const aid=document.getElementById('aid');
   const sync=()=>{try{const t=document.documentElement.dataset.theme,d=aid.contentDocument&&aid.contentDocument.documentElement;if(!d)return;if(t)d.dataset.theme=t;else delete d.dataset.theme;}catch(e){}};
   aid.addEventListener('load',sync);
+
+  fetch('../../content.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(c=>{
+    SITE.content=c;
+    /* First visit after this page was added: seed its words from the HTML so nothing goes blank */
+    if(!getPath(c,'teachingPages.mcwns')){document.querySelectorAll('[data-edit^="teachingPages.mcwns."]').forEach(n=>setPath(c,n.dataset.edit,n.textContent))}
+    render();
+    const s=document.createElement('script');s.src='../../admin.js?v=6';document.body.append(s);
+  }).catch(()=>{});
 }
 </script>
 </body>
