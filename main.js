@@ -652,6 +652,11 @@
       `<li><span class="r-title" data-edit="about.research.${i}.title"></span><span class="r-detail" data-edit="about.research.${i}.detail"></span>${r.links&&r.links.length?`<span class="r-links">${r.links.map(link).join('')}</span>`:''}</li>`).join('');
     /* Teaching: links to pages on this site open in the same tab */
     const tlink=l=>/^https?:/i.test(l.href)?link(l):`<a href="${esc(l.href)}">${esc(l.text)}</a>`;
+    /* Subjects taught: each group's list is one line of text split on " · ", so it stays easy to edit */
+    const sj=document.getElementById('aboutSubjects'),editing=document.body.classList.contains('editing');
+    if(sj)sj.innerHTML=(a.subjects||[]).map((g,i)=>`<div class="sj-row"><span class="sj-group" data-edit="about.subjects.${i}.group"></span>`+
+      (editing?`<span class="sj-edit" data-edit="about.subjects.${i}.list"></span>`
+        :`<ul class="sj-list">${String(g.list||'').split(/\s*·\s*/).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)+`</div>`).join('');
     const tl=document.getElementById('aboutTeaching');
     if(tl)tl.innerHTML=(a.teaching||[]).map((r,i)=>
       `<li><span class="r-title" data-edit="about.teaching.${i}.title"></span><span class="r-detail" data-edit="about.teaching.${i}.detail"></span>${r.links&&r.links.length?`<span class="r-links">${r.links.map(tlink).join('')}</span>`:''}</li>`).join('');

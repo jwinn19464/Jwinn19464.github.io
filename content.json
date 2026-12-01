@@ -29,6 +29,29 @@
       }
     ],
     "teachingHeading": "Teaching",
+    "teachingIntro": "I’ve taught and tutored students from age 4 through college, one-on-one and in classrooms, in English and in Spanish.",
+    "subjects": [
+      {
+        "group": "Math",
+        "list": "Elementary and middle school math · Algebra · Geometry · Precalculus · Calculus · Statistics and probability"
+      },
+      {
+        "group": "Science",
+        "list": "Biology · Chemistry · General and earth science"
+      },
+      {
+        "group": "Reading, writing and social studies",
+        "list": "Reading and writing · English · Spanish · History and social studies · Economics · Psychology"
+      },
+      {
+        "group": "Test prep",
+        "list": "SAT · ACT"
+      },
+      {
+        "group": "Computer science",
+        "list": "Intro programming · Data structures and algorithms · Mobile computing and wireless networks (TA)"
+      }
+    ],
     "teaching": [
       {
         "title": "Mobile Computing and Wireless Networks Study Aid",

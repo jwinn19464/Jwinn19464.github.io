@@ -473,3 +473,11 @@ body.editing #net{display:none}
 .about-icons a:hover,.about-icons a:focus-visible{color:var(--mint)}
 .about-icons svg{width:100%;height:100%;fill:currentColor}
 .about-role{margin-top:8px}
+
+/* Subjects taught (front page, Teaching) */
+.t-intro{margin:0 0 14px}
+.subjects{display:flex;flex-direction:column;gap:14px;margin:0 0 24px}
+.sj-group{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
+.sj-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.sj-list li{font-size:14px;line-height:1.3;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--card-solid) 70%,transparent);color:var(--text2)}
+.sj-edit{display:block;color:var(--text2)}
