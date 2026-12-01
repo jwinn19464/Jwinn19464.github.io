@@ -84,7 +84,25 @@
       5,
       2
     ],
-    "posts": [],
+    "posts": [
+      {
+        "id": "719f2d698e",
+        "title": " Redemption",
+        "date": "2026-12-01",
+        "summary": "Things have a way of showing up years later when you least expect it.",
+        "body": "About a decade after, I, in no certain order, read the Alchemist, learned Spanish, was denied the opportunity to compete in Chicago, and gave up on the idea of ever going to Spain due to finances, I finally went to Chicago and Spain.\nIn fact, I’m going to Granada, in the Andalusia region of Spain, due to my conference registration fee being waived for winning Best Lightning Presentation last year at Complex Networks and Their Applications 2025. Funny how life works. \n\nNote to self: have Claude polish this post for the recruiters and copy and paste this version into the other version of the blog.",
+        "photos": [
+          {
+            "src": "images/post-redemption-mx4fn11z.jpg",
+            "caption": "Almost arrived "
+          },
+          {
+            "src": "images/post-redemption-mx4fnlb2.jpg",
+            "caption": "Dinner"
+          }
+        ]
+      }
+    ],
     "vault": {
       "v": 1,
       "kdf": {
