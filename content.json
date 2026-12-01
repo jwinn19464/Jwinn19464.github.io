@@ -638,6 +638,8 @@
       "title": "Mobile Computing and Wireless Networks Study Aid",
       "course": "CSC 4221/6221 · Georgia State University · Fall 2026",
       "intro": "I designed this study aid as a teaching assistant for Mobile Computing and Wireless Network Security. It covers topics from the latter half of the semester, from error-correcting codes and OFDM to cellular networks, Wi-Fi security and Android security. It was designed to resemble the kinds of problems students solve on the homework and exams. This study aid was modeled after what I used to study for my own classes and exams. I hope this would be helpful to anyone trying to learn these topics like I was as I honestly struggled to make sense of these topics as it started to get deeper and more technical.",
+      "reviewHead": "Concept review.",
+      "reviewText": "Ten topic pages with short animations and pictures that show each idea at work, followed by practice questions that explain every answer.",
       "calcHead": "Step by step calculations:",
       "calcText": "These cover topics from Hamming codes and Viterbi decoding to CDMA, 802.11 addressing and the WPA 4-way handshake. In order to make this easier to learn and be less overwhelming, each step is played out one at a time, so students can take the time to understand and then move on when they are ready. You can enter your own numbers for more practice.",
       "drillHead": "Drag-and-drop drills:",
