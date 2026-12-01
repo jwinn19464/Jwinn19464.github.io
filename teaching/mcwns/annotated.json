@@ -1,0 +1,10 @@
+{
+ "kdf": {
+  "salt": "3gOjviFl2rWTKSCFgkbcDw==",
+  "iter": 310000
+ },
+ "wrapped": {
+  "iv": "mpGPTEW3cl97sDf0",
+  "ct": "uED6tPbv1lYz5Gk2OQeclu88/iTrCL7y9lkdL7b7R2RlxpU1QTmS1nKea5C7wcDC"
+ }
+}

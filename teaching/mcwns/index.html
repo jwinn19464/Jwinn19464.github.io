@@ -28,6 +28,7 @@ body.editing main{padding-bottom:90px}
 .tp-open{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .frame-wrap{max-width:1320px;margin:12px auto 32px;padding:0 max(12px,2vw)}
 .frame-wrap iframe{display:block;width:100%;height:min(88vh,1000px);min-height:620px;border:1px solid var(--line);border-radius:10px;background:var(--card-solid)}
+.tp-annot{font-size:15px;color:var(--muted);margin:8px 0 0}.tp-annot .hbtn{margin:4px 6px 0 0}
 .tp-foot{max-width:660px;margin:0 auto 40px;padding:0 20px;color:var(--muted);font-size:15px}
 @media (max-width:600px){.frame-wrap{padding:0 8px}.frame-wrap iframe{height:85vh;min-height:560px}}
 </style>
@@ -45,10 +46,10 @@ body.editing main{padding-bottom:90px}
       <li><strong data-edit="teachingPages.mcwns.calcHead">Step-through calculations.</strong> <span data-edit="teachingPages.mcwns.calcText">Eighteen of them, from Hamming codes and Viterbi decoding to CDMA, 802.11 addressing and the WPA 4-way handshake, each played out one step at a time. You can enter your own numbers.</span></li>
       <li><strong data-edit="teachingPages.mcwns.drillHead">Drag-and-drop drills.</strong> <span data-edit="teachingPages.mcwns.drillText">Thirty-eight of them. After you check your answers, every card explains why it belongs where it does, right or wrong, with a short memory hook that ties the topic together.</span></li>
     </ul>
-    <a class="tp-open" href="study-aid.html?v=3" target="_blank" rel="noopener" data-edit="teachingPages.mcwns.openText">Open the study aid full screen ↗</a>
+    <a class="tp-open" href="study-aid.html?v=4" target="_blank" rel="noopener" data-edit="teachingPages.mcwns.openText">Open the study aid full screen ↗</a>
   </section>
   <div class="frame-wrap">
-    <iframe id="aid" src="study-aid.html?v=3" title="Mobile Computing and Wireless Networks Study Aid" loading="lazy"></iframe>
+    <iframe id="aid" src="study-aid.html?v=4" title="Mobile Computing and Wireless Networks Study Aid" loading="lazy"></iframe>
   </div>
   <p class="tp-foot" data-edit="teachingPages.mcwns.foot">Built with plain HTML, CSS and JavaScript, and it runs entirely in your browser.</p>
   <!-- Hooks the shared editor (admin.js) expects to find; unused on this page -->
@@ -75,6 +76,57 @@ body.editing main{padding-bottom:90px}
   const sync=()=>{try{const t=document.documentElement.dataset.theme,d=aid.contentDocument&&aid.contentDocument.documentElement;if(!d)return;if(t)d.dataset.theme=t;else delete d.dataset.theme;}catch(e){}};
   aid.addEventListener('load',sync);
 
+
+  /* ---------- Jenifer's annotated copy ----------
+     Tap the course line three times quickly. The annotated copy (lecture slides, homework and outside
+     sources for everything) is stored only encrypted (annotated.bin, AES-GCM). Its key is locked with a
+     passphrase stretched by PBKDF2 (annotated.json), like the blog's personal posts, so the public
+     repository never holds the readable file. "Remember on this device" keeps the key in this browser. */
+  {
+    const KEY='jn-mcwns-annotated-key',enc=new TextEncoder();
+    const b64=b=>{let s='';const a=new Uint8Array(b);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+    const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+    const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+    const course=document.querySelector('.tp-course'),openLink=document.querySelector('.tp-open');
+    const publicSrc=aid.getAttribute('src');let url=null;
+    const bar=document.createElement('p');bar.className='tp-annot';bar.hidden=true;
+    bar.innerHTML='Annotated copy open (only on this device). <button type="button" class="hbtn" data-a="hide">Back to the public version</button> <button type="button" class="hbtn" data-a="forget">Forget this device</button>';
+    openLink.after(bar);
+    async function show(raw){
+      const key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+      const bytes=new Uint8Array(await (await fetch('annotated.bin',{cache:'no-cache'})).arrayBuffer());
+      const html=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+      if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+      aid.src=url;openLink.href=url;bar.hidden=false;
+    }
+    function hide(){aid.src=publicSrc;openLink.href=publicSrc;bar.hidden=true;if(url){URL.revokeObjectURL(url);url=null}}
+    bar.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='hide')hide();if(a==='forget'){ls.del(KEY);hide()}});
+    const modal=document.createElement('div');modal.className='vault-modal';modal.hidden=true;
+    modal.innerHTML=`<form class="vault-box cut" role="dialog" aria-modal="true" aria-labelledby="amTitle">
+      <h3 id="amTitle">Passphrase</h3>
+      <input type="password" id="amPass" autocomplete="current-password" aria-label="Passphrase" required>
+      <label class="vm-remember"><input type="checkbox" id="amRemember" checked> Remember on this device</label>
+      <p class="vm-msg" aria-live="polite"></p>
+      <div class="vm-row"><button type="button" class="hbtn vm-cancel">Cancel</button><button type="submit" class="hbtn solid">Open</button></div></form>`;
+    document.body.append(modal);
+    const msg=t=>modal.querySelector('.vm-msg').textContent=t,close=()=>modal.hidden=true;
+    modal.querySelector('.vm-cancel').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});modal.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+    modal.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const btn=modal.querySelector('[type=submit]');btn.disabled=true;msg('Opening…');
+      try{const v=await (await fetch('annotated.json',{cache:'no-cache'})).json();
+        const base=await crypto.subtle.importKey('raw',enc.encode(modal.querySelector('#amPass').value.trim().normalize('NFC')),'PBKDF2',false,['deriveKey']);
+        const kek=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(v.kdf.salt),iterations:v.kdf.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+        const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.wrapped.iv)},kek,unb64(v.wrapped.ct)));
+        if(modal.querySelector('#amRemember').checked)ls.set(KEY,b64(raw));
+        await show(raw);close();
+      }catch(err){msg('That’s not it.')}finally{btn.disabled=false}});
+    async function unlock(){
+      const saved=ls.get(KEY);
+      if(saved){try{await show(unb64(saved));return}catch(e){ls.del(KEY)}}
+      modal.hidden=false;msg('');const i=modal.querySelector('#amPass');i.value='';i.focus();
+    }
+    let taps=[];
+    course.addEventListener('click',()=>{if(document.body.classList.contains('editing'))return;const now=Date.now();taps=taps.filter(t=>now-t<1500);taps.push(now);if(taps.length>=3){taps=[];unlock()}});
+  }
   fetch('../../content.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(c=>{
     SITE.content=c;
     /* First visit after this page was added: seed its words from the HTML so nothing goes blank */
