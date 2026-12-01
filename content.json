@@ -594,7 +594,7 @@
       "drillHead": "Drag-and-drop drills:",
       "drillText": " After you check your answers, every card explains why it belongs where it does, right or wrong, with a short memory hook that ties the topic together.",
       "openText": "Open the study aid full screen ↗",
-      "foot": "Built with plain HTML, CSS and JavaScript, and it runs entirely in your browser."
+      "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude. The modules were all manually reviewed by me to ensure correctness."
     }
   }
 }
