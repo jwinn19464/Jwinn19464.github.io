@@ -84,22 +84,30 @@
       cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
       const n=Math.round(Math.min(90,Math.max(28,innerWidth*innerHeight/16000)));
       nodes=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25*d,vy:(Math.random()-.5)*.25*d,r:(1+Math.random()*1.6)*d,pink:i%3===0,p:Math.random()*6.28}));
-      anchors=ANCHORS.map(([fx,fy],i)=>({x:fx*W,y:Math.max(76*d,fy*H),r:2.6*d,anchor:i,pink:i%2===1,p:i}));
+      anchors=ANCHORS.map(([fx,fy],i)=>({x:fx*W,y:Math.max(76*d,fy*H),r:3.4*d,anchor:i,pink:i%2===1,p:i}));
       nodes.push(...anchors);pulses=[];
     }
     function colors(){const cs=getComputedStyle(document.documentElement);mint=cs.getPropertyValue('--mint').trim()||mint;pink=cs.getPropertyValue('--pink').trim()||pink;k=Math.max(.6,+cs.getPropertyValue('--star-alpha')||.75)}
     const reach=()=>Math.min(170,Math.max(110,innerWidth/8))*d;
+    const soft=()=>innerWidth<700?.65:1;   // quieter network on phones, where text covers the whole screen
     function draw(t){
       const R=reach();g.clearRect(0,0,W,H);g.lineWidth=d;
       for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
         const a=nodes[i],b=nodes[j],dist=Math.hypot(a.x-b.x,a.y-b.y);if(dist>R)continue;
-        g.globalAlpha=(1-dist/R)*.55*k;g.strokeStyle=a.pink&&b.pink?pink:mint;
+        g.globalAlpha=(1-dist/R)*.55*k*soft();g.strokeStyle=a.pink&&b.pink?pink:mint;
         g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
       }
-      nodes.forEach(n=>{g.globalAlpha=k*(.55+.45*Math.sin(n.p+t/900));g.fillStyle=n.pink?pink:mint;g.beginPath();g.arc(n.x,n.y,n.r,0,6.3);g.fill()});
-      /* anchor stars: a soft halo so they read as a little special */
-      anchors.forEach(a=>{const r=9*d,grd=g.createRadialGradient(a.x,a.y,0,a.x,a.y,r);grd.addColorStop(0,a.pink?pink:mint);grd.addColorStop(1,'transparent');
-        g.globalAlpha=k*(.35+.15*Math.sin(a.p+t/1300));g.fillStyle=grd;g.beginPath();g.arc(a.x,a.y,r,0,6.3);g.fill()});
+      nodes.forEach(n=>{if(n.anchor!==undefined)return;g.globalAlpha=k*soft()*(.55+.45*Math.sin(n.p+t/900));g.fillStyle=n.pink?pink:mint;g.beginPath();g.arc(n.x,n.y,n.r,0,6.3);g.fill()});
+      /* anchor stars: bright, with a wide halo and a little four-point sparkle so they're easy to find */
+      anchors.forEach(a=>{
+        const c=a.pink?pink:mint,tw=.5+.5*Math.sin(a.p+t/1300),r=20*d;
+        const grd=g.createRadialGradient(a.x,a.y,0,a.x,a.y,r);grd.addColorStop(0,c);grd.addColorStop(.35,c);grd.addColorStop(1,'transparent');
+        g.globalAlpha=.35+.2*tw;g.fillStyle=grd;g.beginPath();g.arc(a.x,a.y,r,0,6.3);g.fill();
+        const L=(9+3*tw)*d;g.globalAlpha=.75;g.strokeStyle=c;g.lineWidth=1.2*d;
+        g.beginPath();g.moveTo(a.x-L,a.y);g.lineTo(a.x+L,a.y);g.moveTo(a.x,a.y-L);g.lineTo(a.x,a.y+L);g.stroke();g.lineWidth=d;
+        g.globalAlpha=1;g.fillStyle=c;g.beginPath();g.arc(a.x,a.y,a.r,0,6.3);g.fill();
+        g.fillStyle='#fff';g.beginPath();g.arc(a.x,a.y,a.r*.45,0,6.3);g.fill();
+      });
       pulses.forEach(q=>{
         const s=Math.min(1,(t-q.t0)/q.dur),x=q.a.x+(q.b.x-q.a.x)*s,y=q.a.y+(q.b.y-q.a.y)*s,r=7*d;
         const grd=g.createRadialGradient(x,y,0,x,y,r);grd.addColorStop(0,pink);grd.addColorStop(1,'transparent');
@@ -648,14 +656,15 @@
   function renderAbout(){
     const a=SITE.content.about;if(!a)return;
     const link=l=>`<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.text)}</a>`;
-    document.getElementById('aboutResearch').innerHTML=(a.research||[]).map((r,i)=>
+    const research=document.getElementById('aboutResearch'),icons=document.getElementById('aboutIcons');
+    if(research)research.innerHTML=(a.research||[]).map((r,i)=>
       `<li><span class="r-title" data-edit="about.research.${i}.title"></span><span class="r-detail" data-edit="about.research.${i}.detail"></span>${r.links&&r.links.length?`<span class="r-links">${r.links.map(link).join('')}</span>`:''}</li>`).join('');
     /* LinkedIn and GitHub icons beside the name (icons from Bootstrap Icons, MIT licence) */
     const LOGO={
       linkedin:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></svg>',
       github:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>'
     };
-    document.getElementById('aboutIcons').innerHTML=(a.links||[]).map(l=>{
+    if(icons)icons.innerHTML=(a.links||[]).map(l=>{
       const svgIcon=LOGO[String(l.text).toLowerCase()];
       return svgIcon?`<a href="${esc(l.href)}" target="_blank" rel="noopener" aria-label="${esc(l.text)}" title="${esc(l.text)}">${svgIcon}</a>`:link(l);
     }).join('');
