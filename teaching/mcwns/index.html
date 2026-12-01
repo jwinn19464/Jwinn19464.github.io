@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Computing Study Aid · Jenifer Nguyen</title>
+<meta name="description" content="An interactive study aid Jenifer Nguyen built as a teaching assistant for CSC 4221/6221, Mobile Computing and Wireless Network Security, at Georgia State University.">
+<script>try{const t=localStorage.getItem('jn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css?v=6">
+<style>
+/* The study aid's own page: the site's simple-page look on top, the working tool below. */
+.tp{max-width:660px;margin:0 auto;padding:28px 20px 8px;font-family:var(--body);font-size:17px;line-height:1.65;color:var(--text)}
+.tp-back{display:inline-block;color:var(--mint);text-decoration:none;font-size:15px;padding:10px 0;min-height:44px}
+.tp-back:hover,.tp-back:focus-visible{text-decoration:underline}
+.tp h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 96;font-size:clamp(30px,6.5vw,44px);line-height:1.08;margin:6px 0 6px;text-wrap:balance}
+.tp-course{color:var(--muted);margin:0 0 20px;font-size:16px}
+.tp p{margin:0 0 12px}
+.tp ul{margin:0 0 14px;padding-left:1.2em}
+.tp li{margin:0 0 6px}
+.tp a{color:var(--mint)}
+.tp-open{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.frame-wrap{max-width:1320px;margin:12px auto 32px;padding:0 max(12px,2vw)}
+.frame-wrap iframe{display:block;width:100%;height:min(88vh,1000px);min-height:620px;border:1px solid var(--line);border-radius:10px;background:var(--card-solid)}
+.tp-foot{max-width:660px;margin:0 auto 40px;padding:0 20px;color:var(--muted);font-size:15px}
+@media (max-width:600px){.frame-wrap{padding:0 8px}.frame-wrap iframe{height:85vh;min-height:560px}}
+</style>
+</head>
+<body>
+<main>
+  <section class="tp">
+    <a class="tp-back" href="../../">← Jenifer Nguyen</a>
+    <h1>Mobile Computing and Wireless Networks Study Aid</h1>
+    <p class="tp-course">CSC 4221/6221 · Georgia State University · Fall 2026</p>
+    <p>I made this study aid as a teaching assistant for Mobile Computing and Wireless Network Security. It covers Lectures 14 through 25, from error-correcting codes and OFDM to cellular networks, Wi-Fi security and Android security, and it follows the kinds of problems students solve on the homework and exams.</p>
+    <ul>
+      <li><strong>Step-through calculations.</strong> Eighteen of them, from Hamming codes and Viterbi decoding to CDMA, 802.11 addressing and the WPA 4-way handshake, each played out one step at a time. You can enter your own numbers.</li>
+      <li><strong>Drag-and-drop drills.</strong> Thirty-eight of them. After you check your answers, every card explains why it belongs where it does, right or wrong, with a short memory hook that ties the topic together.</li>
+    </ul>
+    <a class="tp-open" href="study-aid.html" target="_blank" rel="noopener">Open the study aid full screen ↗</a>
+  </section>
+  <div class="frame-wrap">
+    <iframe id="aid" src="study-aid.html" title="Mobile Computing and Wireless Networks Study Aid" loading="lazy"></iframe>
+  </div>
+  <p class="tp-foot">Built with plain HTML, CSS and JavaScript, and it runs entirely in your browser.</p>
+</main>
+<script>
+{
+  /* Keep the embedded study aid in the same light or dark theme as this page. */
+  const aid=document.getElementById('aid');
+  const sync=()=>{try{const t=document.documentElement.dataset.theme,d=aid.contentDocument&&aid.contentDocument.documentElement;if(!d)return;if(t)d.dataset.theme=t;else delete d.dataset.theme;}catch(e){}};
+  aid.addEventListener('load',sync);
+}
+</script>
+</body>
+</html>

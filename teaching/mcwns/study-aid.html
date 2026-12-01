@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Computing and Wireless Networks Study Aid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: lab bench. Slim header, left rack of topics, main bench = inputs on top, stage left, step narration + transport controls right. */
+:root{
+  --bg:#EDF0F3; --panel:#FFFFFF; --panel-2:#F5F7F9; --ink:#132033; --muted:#566377; --line:#D2D9E2;
+  --accent:#0B6E79; --accent-soft:#D5EBEE; --on-accent:#FFFFFF;
+  --hot:#B85F0D; --hot-soft:#FBE7D1;
+  --neg:#B0441A; --neg-soft:#F7DFD3;
+  --good:#22804D; --good-soft:#D9EFE2; --bad:#B92D43; --bad-soft:#F7DCE1;
+  --shadow:0 1px 2px rgba(19,32,51,.06),0 3px 10px rgba(19,32,51,.06);
+  --f-display:"Archivo Narrow","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141B; --panel:#151E28; --panel-2:#1B2632; --ink:#E2E8EF; --muted:#97A4B5; --line:#2B3946;
+    --accent:#4CC0CC; --accent-soft:#143A40; --on-accent:#05272B;
+    --hot:#F1A14C; --hot-soft:#43301B; --neg:#F08B5E; --neg-soft:#43261A;
+    --good:#5CCA8C; --good-soft:#163827; --bad:#F1687D; --bad-soft:#47202A;
+    --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141B; --panel:#151E28; --panel-2:#1B2632; --ink:#E2E8EF; --muted:#97A4B5; --line:#2B3946;
+  --accent:#4CC0CC; --accent-soft:#143A40; --on-accent:#05272B;
+  --hot:#F1A14C; --hot-soft:#43301B; --neg:#F08B5E; --neg-soft:#43261A;
+  --good:#5CCA8C; --good-soft:#163827; --bad:#F1687D; --bad-soft:#47202A;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono)}
+b.mono{letter-spacing:.04em}
+h1,h2,h3{text-wrap:balance}
+a{color:var(--accent)}
+
+/* header */
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.top-in{max-width:1380px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{flex:none}
+.brand h1{font-family:var(--f-display);font-size:1.55rem;line-height:1;margin:0;letter-spacing:.01em}
+.brand .sub{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+.jump{margin-left:auto;display:none;max-width:100%}
+.jump select{width:100%}
+
+/* shell */
+.shell{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:248px minmax(0,1fr);gap:28px;padding-block:22px 48px}
+.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.nav-mode{font:700 1.02rem/1.2 var(--f-display);letter-spacing:.02em;margin:4px 0 2px;color:var(--ink)}
+.nav-mode + .nav-g h3{margin-top:8px}
+.nav-g h3{font:600 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px 10px}
+.nav-g a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:.9rem}
+.nav-g a .lec{font:400 .7rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.nav-g a:hover{background:var(--panel-2)}
+.nav-g a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav-g a[aria-current="page"] .lec{color:var(--accent)}
+.nav-sep{height:1px;background:var(--line);margin:18px 10px 14px}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);padding-block:16px 40px}
+  .side{display:none}
+  .jump{display:block;flex:1 1 260px}
+}
+
+/* view header */
+.vhead .eyebrow{font:600 .72rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.vhead h2{font-family:var(--f-display);font-size:2.05rem;line-height:1.08;margin:4px 0 6px}
+.lede{color:var(--muted);max-width:70ch;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+
+/* inputs */
+.inputs{margin-top:16px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.fields{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld-l{font-size:.76rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.fld-check{flex-direction:row;align-items:center;gap:8px;padding-bottom:6px}
+.fld-check .fld-l{font-size:.85rem;color:var(--ink);font-weight:500}
+input[type=text],input[type=number],select{font:500 .92rem var(--f-mono);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:16ch}
+input.w-wide{width:24ch}
+input[type=number]{width:9ch}
+input[type=range]{accent-color:var(--accent);width:150px}
+.rangev{font:600 .85rem var(--f-mono);color:var(--accent);min-width:3ch}
+.rangebox{display:flex;align-items:center;gap:8px}
+select{font-family:var(--f-body)}
+.row-acts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.presets .lbl{font-size:.76rem;color:var(--muted);font-weight:600;margin-right:2px}
+.pre{font:500 .8rem var(--f-body);border:1px dashed var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+.pre:hover{border-color:var(--accent);color:var(--accent)}
+.btn{font:600 .86rem var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn svg{width:14px;height:14px;fill:currentColor}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.zone:focus-visible,.pre:focus-visible,.dot:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.err{color:var(--bad);background:var(--bad-soft);border-radius:6px;padding:8px 12px;font-weight:500}
+
+/* bench */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:1150px){.bench{grid-template-columns:minmax(0,1fr)}}
+.stage{padding:18px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.narr{position:sticky;top:12px}
+@media (max-width:1150px){.narr{position:static}}
+.note{padding:16px 16px 12px;min-height:150px}
+.note-k{font:600 .7rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.note-t{font-family:var(--f-display);font-size:1.28rem;line-height:1.15;margin:3px 0 8px;font-weight:700}
+.note p{margin:0}
+.note b{color:var(--accent)}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.ctrls .spacer{flex:1}
+.dots{display:flex;flex-wrap:wrap;gap:4px;padding:0 16px 14px}
+.dot{width:13px;height:13px;border-radius:3px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;padding:0}
+.dot.past{background:var(--accent-soft);border-color:var(--accent-soft)}
+.dot.on{background:var(--accent);border-color:var(--accent)}
+.kbd-hint{font-size:.75rem;color:var(--muted);padding:0 16px 14px}
+
+.scrollx{overflow-x:auto;max-width:100%;padding-bottom:4px}
+.sec-l{font:600 .7rem var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.is-future{opacity:.35}
+
+/* bit tiles */
+.bit{font:600 1rem var(--f-mono);display:grid;place-items:center;min-height:2.2em;min-width:1.9em;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--ink);transition:background-color .35s,color .35s,border-color .35s,transform .35s,opacity .35s,box-shadow .35s}
+.bit.is-cur{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot);transform:translateY(-2px)}
+.bit.is-bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.bit.is-dim{opacity:.45}
+.bit.is-p{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.bit.is-cov{background:var(--hot-soft);border-color:var(--hot)}
+.bit.is-good{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.bit.is-empty{background:transparent;border-style:dashed;color:var(--muted)}
+
+/* hamming grids */
+.hdgrid,.hgrid{display:grid;gap:5px;align-items:center;width:max-content}
+.hl{font:600 .78rem var(--f-body);color:var(--muted);padding-right:6px;white-space:nowrap}
+.mk{text-align:center;font:600 1rem var(--f-mono);color:var(--muted);min-height:1.4em}
+.mk.bad{color:var(--bad)}
+.hc{text-align:center;font:500 .8rem var(--f-mono);color:var(--muted);min-height:1.5em;display:grid;place-items:center;border-radius:4px;transition:background-color .3s,color .3s}
+.hc.x{color:var(--hot);font-weight:600}
+.hrow-on .hc.x{background:var(--hot-soft)}
+.hl.on{color:var(--hot)}
+.hx{font:600 .78rem var(--f-mono);color:var(--muted);padding-left:8px;white-space:nowrap}
+.hx.ok{color:var(--good)}
+.hx.no{color:var(--bad)}
+.tally{display:flex;align-items:baseline;gap:12px}
+.tally-k{font:600 .78rem var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tally-v{font:700 2.2rem/1 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.tally-s{color:var(--muted);font-size:.85rem}
+.result{font:600 1.05rem var(--f-mono);padding:10px 12px;border-radius:8px;background:var(--accent-soft);color:var(--accent);word-break:break-all}
+.result[hidden]{display:none}
+.result .lbl{font:600 .7rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;display:block;color:var(--muted);margin-bottom:2px}
+
+/* tables */
+table.t{border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+table.t td.mono{font-family:var(--f-mono)}
+table.t tr.cur td{background:var(--hot-soft)}
+table.t tr.win td{background:var(--good-soft)}
+.yes{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+
+/* convolutional encoder */
+.conv-top{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-start}
+.regwrap{display:flex;align-items:center;gap:10px}
+.reg-in{font:600 .8rem var(--f-mono);color:var(--muted);text-align:center}
+.reg-in b{display:block;font-size:1.3rem;color:var(--hot)}
+.regs{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.reg{width:3.4em;text-align:center;border-right:1px solid var(--line);padding:4px 0;background:var(--panel-2);transition:background-color .35s}
+.reg:last-child{border-right:0}
+.reg-n{font:500 .72rem var(--f-mono);color:var(--muted)}
+.reg-v{font:700 1.4rem var(--f-mono);transition:color .3s}
+.reg.hot{background:var(--hot-soft)}
+.reg.hot .reg-v{color:var(--hot)}
+.reg.st{background:var(--accent-soft)}
+.state-tag{font:600 .8rem var(--f-mono);color:var(--muted)}
+.state-tag b{color:var(--accent);font-size:1rem}
+.eqs{display:flex;flex-direction:column;gap:4px;font:500 .9rem var(--f-mono)}
+.eq{white-space:nowrap}
+.eq .r{display:inline-block;min-width:1.2em;text-align:center;border-radius:4px;font-weight:700;transition:background-color .3s,color .3s}
+.eq .r.on{background:var(--accent);color:var(--on-accent)}
+.stream{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:2.4em}
+.grp{font:700 1.05rem var(--f-mono);padding:4px 9px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);transition:all .35s;letter-spacing:.05em}
+.grp.new{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.grp.tail{border-style:dashed}
+.grp.ghost-g{opacity:.25}
+.grp.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+
+/* trellis */
+.trellis{display:block;width:100%;min-width:560px;height:auto}
+.trellis .e{stroke:var(--line);stroke-width:1.4;transition:stroke .35s,stroke-width .35s,opacity .35s}
+.trellis .e.cur{stroke:var(--muted);stroke-width:2}
+.trellis .e.surv{stroke:var(--accent);stroke-width:2.2;opacity:.6}
+.trellis .e.lose{stroke:var(--muted);stroke-dasharray:3 5;opacity:.5}
+.trellis .e.dead{opacity:.25}
+.trellis .e.path{stroke:var(--accent);stroke-width:5;opacity:1}
+.trellis .e.asis{stroke:var(--hot);stroke-width:4;stroke-dasharray:8 5;opacity:1}
+.trellis .node circle{fill:var(--panel);stroke:var(--muted);stroke-width:1.5;transition:fill .35s,stroke .35s}
+.trellis .node text{font:600 12px var(--f-mono);fill:var(--ink);text-anchor:middle}
+.trellis .node.on circle{stroke:var(--accent);stroke-width:2.5}
+.trellis .node.here circle{fill:var(--accent);stroke:var(--accent)}
+.trellis .node.here text{fill:var(--on-accent)}
+.trellis .node.jmp circle{stroke:var(--hot);stroke-width:2.5}
+.trellis .pm{font:700 11.5px var(--f-mono);fill:var(--accent);text-anchor:middle}
+.trellis .pm.inf{fill:var(--muted);font-weight:400}
+.trellis .elab{font:500 10.5px var(--f-mono);fill:var(--muted);text-anchor:middle;opacity:0;transition:opacity .3s}
+.trellis .elab.show{opacity:1}
+.trellis .bm{opacity:0;transition:opacity .3s}
+.trellis .bm.show{opacity:1}
+.trellis .bm circle{fill:var(--hot-soft);stroke:var(--hot);stroke-width:1}
+.trellis .bm text{font:700 10px var(--f-mono);fill:var(--hot);text-anchor:middle}
+.trellis .clab{font:600 12.5px var(--f-mono);fill:var(--muted);text-anchor:middle}
+.trellis .clab.cur{fill:var(--hot)}
+.trellis .jump{stroke:var(--hot);stroke-width:2;stroke-dasharray:2 4;fill:none}
+.trellis .ylab{font:500 11px var(--f-body);fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:4px solid var(--accent)}
+.legend i.l2{border-top:2px dashed var(--muted)}
+.legend i.l3{border-top:4px dashed var(--hot)}
+.legend i.l4{width:14px;height:14px;border:1px solid var(--hot);background:var(--hot-soft);border-radius:50%}
+
+/* CDMA chips */
+.cgrid{display:grid;gap:4px;align-items:center;width:max-content}
+.cc{font:600 .8rem var(--f-mono);min-height:2em;min-width:2.3em;display:grid;place-items:center;border-radius:5px;border:1px solid var(--line);background:var(--panel-2);transition:background-color .35s,color .35s,border-color .35s,box-shadow .35s,opacity .35s}
+.cc.pos{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.cc.neg{color:var(--neg);background:var(--neg-soft);border-color:transparent}
+.cc.zero{color:var(--muted)}
+.cc.blank{background:transparent;border-style:dashed;color:transparent}
+.cc.hl{box-shadow:0 0 0 2px var(--hot)}
+.cspan{font:600 .8rem var(--f-mono);text-align:center;padding:5px 6px;border-radius:5px;color:var(--muted);white-space:nowrap}
+.cspan.on{background:var(--good-soft);color:var(--good)}
+.cspan.warn{background:var(--hot-soft);color:var(--hot)}
+.chead{font:600 .72rem var(--f-body);color:var(--muted);text-align:center;letter-spacing:.04em;white-space:nowrap}
+.csec{display:flex;flex-direction:column;gap:6px}
+
+/* LFSR */
+.lf{display:flex;flex-direction:column;gap:14px}
+.lfrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lfrow .tag{font:600 .74rem var(--f-body);color:var(--muted);width:4.5em;text-transform:uppercase;letter-spacing:.06em}
+.lfreg{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.lfc{width:3em;text-align:center;padding:3px 0;border-right:1px solid var(--line);background:var(--panel-2);transition:background-color .35s}
+.lfc:last-child{border-right:0}
+.lfc .n{font:500 .7rem var(--f-mono);color:var(--muted)}
+.lfc .v{font:700 1.3rem var(--f-mono)}
+.lfc.tap{background:var(--hot-soft)}
+.lfc.tap .n{color:var(--hot);font-weight:700}
+.lfc.newc{background:var(--accent-soft)}
+.lfc.outc{background:var(--good-soft)}
+.lfx{font:500 .92rem var(--f-mono)}
+.lfx b{color:var(--hot)}
+.seq{display:flex;flex-wrap:wrap;gap:4px}
+.seq .bit{min-height:1.9em;min-width:1.7em;font-size:.9rem}
+
+/* data rate */
+.sc-strip{display:flex;align-items:flex-end;gap:2px;width:max-content;padding-top:6px}
+.sc{display:flex;flex-direction:column-reverse;gap:1px;width:11px}
+.sc i{display:block;height:9px;border-radius:2px;background:var(--line);transition:background-color .35s,opacity .35s}
+.sc i.coded{background:var(--muted)}
+.sc i.data{background:var(--accent)}
+.sc.pilot i{background:var(--hot)}
+.sc .lab{font:500 8px var(--f-mono);color:var(--muted);text-align:center;height:12px}
+.calc-lines{display:flex;flex-direction:column;gap:6px;font:500 .98rem var(--f-mono)}
+.calc-lines div{transition:opacity .35s}
+.calc-lines .big{font:700 1.6rem var(--f-display);color:var(--accent)}
+
+/* svg generic */
+.chart{display:block;width:100%;height:auto;min-width:520px}
+.chart text{font-family:var(--f-mono);fill:var(--muted);font-size:11px}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.chart .grid{stroke:var(--line);stroke-width:1}
+canvas.wave{width:100%;height:280px;display:block;border-radius:8px;background:var(--panel-2)}
+.wave-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .8rem var(--f-mono);color:var(--muted)}
+.wave-legend span{display:inline-flex;align-items:center;gap:6px}
+.wave-legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+
+/* addressing */
+.devs{position:relative;display:flex;justify-content:space-between;gap:10px;padding:34px 0 8px}
+.dev{display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;min-width:0}
+.dev .ic{width:54px;height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel-2);display:grid;place-items:center;transition:border-color .35s,background-color .35s}
+.dev .ic svg{width:30px;height:30px;fill:none;stroke:var(--ink);stroke-width:1.6}
+.dev .nm{font:600 .85rem var(--f-mono)}
+.dev.tx .ic{border-color:var(--hot);background:var(--hot-soft)}
+.dev.rx .ic{border-color:var(--accent);background:var(--accent-soft)}
+.dev .role{font:600 .68rem var(--f-body);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;min-height:1em}
+.link{position:absolute;top:61px;height:0;border-top:2px dashed var(--line);z-index:0}
+.link.wired{border-top-style:solid}
+.env{position:absolute;top:2px;z-index:2;font:600 .72rem var(--f-mono);background:var(--hot);color:var(--panel);padding:3px 8px;border-radius:5px;white-space:nowrap;transform:translateX(-50%);transition:left .9s cubic-bezier(.5,0,.3,1)}
+.fhdr{display:grid;grid-template-columns:repeat(6,minmax(84px,1fr));gap:6px;min-width:560px}
+.fhdr.eth{grid-template-columns:repeat(2,minmax(120px,1fr));min-width:0;max-width:340px}
+.ff{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel-2);transition:background-color .35s,border-color .35s}
+.ff .k{font:600 .66rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ff .v{font:700 .95rem var(--f-mono);min-height:1.4em}
+.ff .r{font:500 .7rem var(--f-mono);color:var(--accent);min-height:1.2em}
+.ff.on{border-color:var(--accent);background:var(--accent-soft)}
+.ff.na .v{color:var(--muted);font-weight:400}
+
+/* drills */
+.drill{margin-top:16px;display:flex;flex-direction:column;gap:14px}
+.dbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}
+.dbar .spacer{flex:1}
+.score{font:600 .9rem var(--f-mono);padding:5px 10px;border-radius:6px;background:var(--panel-2);color:var(--muted)}
+.score:empty{display:none}
+.score.good{background:var(--good-soft);color:var(--good)}
+.score.mid{background:var(--hot-soft);color:var(--hot)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:14px;min-height:66px;border-radius:10px;border:1.5px dashed var(--line);background:var(--panel-2);transition:border-color .2s,background-color .2s}
+.pool:empty::before{content:"All cards placed. Press Check.";color:var(--muted);font-size:.88rem;align-self:center}
+.chip{font:500 .88rem/1.25 var(--f-body);padding:7px 11px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--shadow);text-align:left;max-width:100%;transition:border-color .2s,background-color .2s,opacity .2s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.chip.ok{border-color:var(--good);background:var(--good-soft)}
+.chip.no{border-color:var(--bad);background:var(--bad-soft)}
+.chip.dragging{opacity:.3}
+.ghost{position:fixed;z-index:60;pointer-events:none;margin:0;transform:rotate(-2deg) scale(1.04);box-shadow:0 12px 28px rgba(0,0,0,.22);cursor:grabbing}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.slots.order{grid-template-columns:minmax(0,1fr)}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.slots.order .slot{flex-direction:row;align-items:center}
+.slot-l{font-size:.88rem;font-weight:500;line-height:1.35}
+.slots.order .slot-l{font:700 1.3rem var(--f-display);color:var(--muted);width:2em;flex:none;text-align:center}
+.zone{min-height:44px;border:1.5px dashed var(--line);border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;transition:border-color .2s,background-color .2s;flex:1;min-width:0;cursor:pointer}
+.zone.over,.pool.over{border-color:var(--accent);background:var(--accent-soft)}
+.slot-grp{grid-column:1/-1;font:700 1rem var(--f-display);margin-top:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.slot-grp span{font:500 .78rem var(--f-mono);color:var(--muted)}
+.dhint{font-size:.8rem;color:var(--muted);margin:0}
+.reveal-note{font-size:.85rem;color:var(--muted)}
+
+
+.tsc-wrap{display:flex;flex-direction:column;gap:10px}
+.tsc-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.tsc-byte{display:flex;gap:2px}
+.tsc-byte .bit{min-width:1.35em;min-height:1.7em;font-size:.82rem}
+/* drill review */
+.review{padding:16px 16px 10px;display:flex;flex-direction:column;gap:12px}
+.review[hidden]{display:none}
+.rv-title{font:700 1.15rem var(--f-display);margin:0}
+.rv-tip{background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+.rv-tip-k{font:600 .72rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.rv-tip p{margin:2px 0 0;font-size:.95rem}
+.rv-sub{font:600 .9rem var(--f-body);margin:4px 0 6px;color:var(--bad)}
+.rv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rv-item{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:9px 12px;background:var(--panel)}
+.rv-no{border-left-color:var(--bad)}.rv-miss{border-left-color:var(--hot)}.rv-ok{border-left-color:var(--good)}
+.rv-head{display:flex;gap:8px;align-items:baseline;font-weight:600}
+.rv-mark{font-family:var(--f-mono);width:1em;flex:none}
+.rv-no .rv-mark{color:var(--bad)}.rv-miss .rv-mark{color:var(--hot)}.rv-item.rv-ok .rv-mark{color:var(--good)}
+.rv-move{font-size:.88rem;color:var(--muted);margin:3px 0 0 1.5em}
+.rv-move b{color:var(--ink)}
+.rv-why{margin:4px 0 0 1.5em;font-size:.93rem;line-height:1.45}
+details.rv-right{border:0;padding:0}
+details.rv-right>summary{cursor:pointer;font:600 .9rem var(--f-body);color:var(--good);padding:6px 0;min-height:44px;display:flex;align-items:center}
+.why-btn{white-space:nowrap}
+.chip-fix{display:block;font-size:.76rem;font-weight:600;color:var(--bad);margin-top:3px}
+/* handshake diagram */
+.hs .hs-box{fill:var(--panel-2);stroke:var(--line)}
+.hs text{font-size:12px}
+.hs .hs-t{fill:var(--ink);font-weight:600;font-family:var(--f-body)}
+.hs .hs-life{stroke:var(--line);stroke-width:2;stroke-dasharray:4 4}
+.hs .hs-tag{fill:var(--accent-soft);stroke:var(--accent)}
+.hs .hs-msg line{stroke:var(--muted);stroke-width:2}
+.hs .hs-msg path{fill:var(--muted)}
+.hs .hs-msg.cur line{stroke:var(--hot);stroke-width:3}
+.hs .hs-msg.cur path{fill:var(--hot)}
+.hs .hs-msg.cur text{fill:var(--hot);font-weight:600}
+.hs .hs-done{fill:var(--good-soft);stroke:var(--good)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+
+<header class="top">
+  <div class="top-in gut">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="var(--accent)"/><path d="M6 22 C10 10, 14 10, 18 22 S26 34, 30 22 S34 14, 35 18" stroke="var(--on-accent)" stroke-width="2.4" fill="none" stroke-linecap="round"/><g fill="var(--on-accent)" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="600"><text x="7" y="11">1</text><text x="14" y="11">0</text><text x="21" y="11">1</text></g></svg>
+      <div><h1>Mobile Computing and Wireless Networks Study Aid</h1><span class="sub">CSC 4221/6221</span></div>
+    </div>
+    <label class="jump" for="jump"><span class="fld-l" style="display:block;margin-bottom:3px">Go to</span><select id="jump"></select></label>
+  </div>
+</header>
+<div class="shell gut">
+  <nav class="side" id="side" aria-label="Topics"></nav>
+  <main id="view"></main>
+</div>
+
+<script>
+try{const t=localStorage.getItem('jn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+</script>
+<script>
+'use strict';
+/* ================= utilities ================= */
+const SVGNS='http://www.w3.org/2000/svg';
+function h(tag,props,...kids){const e=document.createElement(tag);if(props)for(const k in props){const v=props[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on')&&typeof v==='function')e.addEventListener(k.slice(2),v);else if(k==='checked'||k==='selected'||k==='disabled')e[k]=!!v;else e.setAttribute(k,v===true?'':String(v));}for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+function sv(tag,attrs,...kids){const e=document.createElementNS(SVGNS,tag);if(attrs)for(const k in attrs){if(attrs[k]!=null)e.setAttribute(k,attrs[k]);}for(const c of kids.flat(9)){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const MINUS='−';
+const fs=v=>v>0?'+'+v:(v<0?MINUS+Math.abs(v):'0');
+const fnum=(x,d=3)=>{let s=(Math.abs(x)<1e-9?0:+x.toFixed(d)).toString();return s.replace('-',MINUS);};
+const xor=a=>a.reduce((p,q)=>p^q,0);
+const isPow2=p=>p>0&&(p&(p-1))===0;
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function bitsIn(s,name,min,max){const t=String(s??'').replace(/[\s,|_]/g,'');if(!t)throw new Error(`Enter ${name}.`);if(!/^[01]+$/.test(t))throw new Error(`${cap(name)} can only contain 0s and 1s.`);if(t.length<min||t.length>max)throw new Error(`${cap(name)} needs ${min===max?min:`${min} to ${max}`} bits (it has ${t.length}).`);return t;}
+function intIn(s,name,min,max){const n=Number(s);if(!Number.isInteger(n)||n<min||n>max)throw new Error(`${cap(name)} must be a whole number from ${min} to ${max}.`);return n;}
+function numIn(s,name,min,max){const n=Number(String(s).replace(MINUS,'-'));if(!Number.isFinite(n)||n<min||n>max)throw new Error(`${cap(name)} must be a number from ${min} to ${max}.`);return n;}
+function chipsIn(s,name){const toks=String(s??'').replace(/[−–]/g,'-').split(/[\s,<>()]+/).filter(Boolean);if(!toks.length)throw new Error(`Enter ${name}.`);const v=toks.map(x=>{if(/^\+?1$/.test(x))return 1;if(x==='-1')return -1;throw new Error(`${cap(name)} can only use +1 and −1 (found "${x}").`);});if(v.length<2||v.length>16)throw new Error(`${cap(name)} needs 2 to 16 chips.`);return v;}
+const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* convolutional code helpers */
+const STATES=['00','01','10','11'];
+const convOut=(G,s,b)=>{const reg=[b,+s[0],+s[1]];return G.map(g=>xor(g.map((c,j)=>c&reg[j]))).join('');};
+const convNext=(s,b)=>`${b}${s[0]}`;
+const genIn=(s,name)=>bitsIn(s,name,3,3).split('').map(Number);
+const ham=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d;};
+
+function makeTrellis(host,L,G,{metrics=false,colLabels=null}={}){
+  const colW=118,rowH=66,padL=58,padR=40,padT=42,r=17;
+  const W=padL+padR+L*colW,H=padT+3*rowH+46;
+  const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,class:'trellis',role:'img','aria-label':'Trellis diagram with states 00, 01, 10, 11'});
+  const gE=sv('g'),gO=sv('g'),gL=sv('g'),gN=sv('g'),gC=sv('g');
+  const X=t=>padL+t*colW,Y=s=>padT+STATES.indexOf(s)*rowH;
+  const edges={},bms={},outs={},nodes={},mets={},clabs=[];
+  for(let t=0;t<L;t++)for(const s of STATES)for(const b of [0,1]){
+    const ns=convNext(s,b),key=`${t}|${s}|${b}`;
+    const x1=X(t)+r,y1=Y(s),x2=X(t+1)-r,y2=Y(ns);
+    const ln=sv('line',{x1,y1,x2,y2,class:'e'});gE.append(ln);edges[key]=ln;
+    const fx=x1+(x2-x1)*0.68,fy=y1+(y2-y1)*0.68;
+    const o=sv('text',{x:fx,y:fy-6,class:'elab'},convOut(G,s,b));gL.append(o);outs[key]=o;
+    if(metrics){const bx=x1+(x2-x1)*0.3,by=y1+(y2-y1)*0.3;const g=sv('g',{class:'bm'});const tx=sv('text',{x:bx,y:by+3.6},'');g.append(sv('circle',{cx:bx,cy:by,r:8.5}),tx);gL.append(g);bms[key]={g,tx};}
+  }
+  for(let t=0;t<=L;t++)for(const s of STATES){
+    const g=sv('g',{class:'node'});g.append(sv('circle',{cx:X(t),cy:Y(s),r}),sv('text',{x:X(t),y:Y(s)+4},s));gN.append(g);nodes[`${t}|${s}`]=g;
+    if(metrics){const m=sv('text',{x:X(t),y:Y(s)-r-6,class:'pm'},'');gN.append(m);mets[`${t}|${s}`]=m;}
+  }
+  for(let t=0;t<L;t++){const tx=sv('text',{x:(X(t)+X(t+1))/2,y:H-12,class:'clab'},colLabels?colLabels[t]:'');gC.append(tx);clabs.push(tx);}
+  gC.append(sv('text',{x:6,y:padT-24,class:'ylab'},'state'));
+  svg.append(gE,gO,gL,gN,gC);
+  const wrap=h('div',{class:'scrollx'},svg);host.append(wrap);
+  return {svg,edges,bms,outs,nodes,mets,clabs,X,Y,r,gO,L};
+}
+function trellisReset(T){
+  for(const k in T.edges)T.edges[k].setAttribute('class','e');
+  for(const k in T.outs)T.outs[k].classList.remove('show');
+  for(const k in T.bms)T.bms[k].g.classList.remove('show');
+  for(const k in T.nodes)T.nodes[k].setAttribute('class','node');
+  for(const k in T.mets){T.mets[k].textContent='';T.mets[k].setAttribute('class','pm');}
+  T.clabs.forEach(c=>c.classList.remove('cur'));
+  T.gO.replaceChildren();
+}
+
+/* ================= calculators ================= */
+const CALCS=[];const defCalc=o=>CALCS.push(o);
+
+/* ---- Hamming distance ---- */
+defCalc({id:'hamming-distance',group:'Error coding',lec:'Lec 14',title:'Hamming distance',
+  blurb:'Count the positions where two codewords differ, then read off how many errors that distance lets a code detect and correct.',
+  inputs:[{id:'a',label:'Codeword v',value:'1011010'},{id:'b',label:'Codeword w',value:'1110011'}],
+  presets:[{label:'d = 3 example',v:{a:'1011010',b:'1110011'}},{label:'Sent vs received (Lec 14)',v:{a:'011100100110110',b:'011100000110110'}}],
+  build(v){
+    const a=bitsIn(v.a,'codeword v',1,24),b=bitsIn(v.b,'codeword w',1,24);
+    if(a.length!==b.length)throw new Error(`Both codewords need the same length (v has ${a.length} bits, w has ${b.length}).`);
+    const n=a.length,steps=[];let cnt=0;
+    steps.push({t:'Line them up',n:'Write v above w so matching positions share a column. d(v, w) is the number of columns where the bits differ.',snap:{cur:-1,upto:-1,cnt:0}});
+    for(let i=0;i<n;i++){const diff=a[i]!==b[i];if(diff)cnt++;steps.push({t:`Position ${i+1}`,n:diff?`${a[i]} ≠ ${b[i]}, so this position counts. Differences so far: <b>${cnt}</b>.`:`${a[i]} = ${b[i]}, so skip it. Differences so far: <b>${cnt}</b>.`,snap:{cur:i,upto:i,cnt}});}
+    const det=Math.max(cnt-1,0),cor=Math.max(Math.floor((cnt-1)/2),0);
+    steps.push({t:`d(v, w) = ${cnt}`,n:`The codewords differ in ${plural(cnt,'position')}. A code whose minimum distance is ${cnt} can <b>detect ${det}</b> error${det===1?'':'s'} (needs d ≥ k + 1) and <b>correct ${cor}</b> (needs d ≥ 2k + 1).`,snap:{cur:-1,upto:n-1,cnt,done:true}});
+    return {steps,
+      setup(st){
+        const g=h('div',{class:'hdgrid',style:`grid-template-columns:2.4em repeat(${n},2.2em)`});const A=[],B=[],M=[];
+        g.append(h('div',{class:'hl'},'v'));for(const ch of a){const c=h('div',{class:'bit'},ch);A.push(c);g.append(c);}
+        g.append(h('div',{class:'hl'},'w'));for(const ch of b){const c=h('div',{class:'bit'},ch);B.push(c);g.append(c);}
+        g.append(h('div'));for(let i=0;i<n;i++){const c=h('div',{class:'mk'});M.push(c);g.append(c);}
+        const tally=h('div',{class:'tally'});st.append(h('div',{class:'scrollx'},g),tally);return {A,B,M,tally};
+      },
+      paint(c,s){
+        for(let i=0;i<n;i++){const diff=a[i]!==b[i],seen=i<=s.upto;for(const t of [c.A[i],c.B[i]]){t.classList.toggle('is-cur',i===s.cur);t.classList.toggle('is-bad',seen&&diff);t.classList.toggle('is-dim',seen&&!diff);}c.M[i].textContent=seen?(diff?'≠':'='):'';c.M[i].classList.toggle('bad',seen&&diff);}
+        c.tally.innerHTML=`<span class="tally-k">d(v, w)</span><span class="tally-v">${s.cnt}</span>${s.done?'':'<span class="tally-s">counting…</span>'}`;
+      }};
+  }});
+
+/* ---- parity bits needed ---- */
+defCalc({id:'parity-bits',group:'Error coding',lec:'Lec 14',title:'How many parity bits?',
+  blurb:'For single-error correction every source symbol needs its correct code symbol plus n one-bit-wrong versions, which leads to m + r ≤ 2^r − 1.',
+  inputs:[{id:'m',label:'Data bits m',value:'11',type:'number',min:1,max:57}],
+  presets:[{label:'m = 3 (handwritten extra)',v:{m:'3'}},{label:'m = 4',v:{m:'4'}},{label:'m = 11',v:{m:'11'}}],
+  build(v){
+    const m=intIn(v.m,'m',1,57);const rows=[];let r=1;
+    for(;;){const ok=m+r<=2**r-1;rows.push({r,lhs:m+r,rhs:2**r-1,ok});if(ok)break;r++;}
+    const R=rows.length,steps=[];
+    steps.push({t:'Set up the inequality',n:`There are 2^m source symbols. Each needs 1 correct code symbol and n incorrect ones (one per flipped bit), and all must fit in 2^n codewords: (n + 1)·2^m ≤ 2^n. With n = m + r this becomes <b>m + r ≤ 2^r − 1</b>. Try r = 1, 2, 3, … until it holds.`,snap:{k:-1}});
+    rows.forEach((x,i)=>steps.push({t:`Try r = ${x.r}`,n:x.ok?`${m} + ${x.r} = ${x.lhs} ≤ ${x.rhs}. It holds, so r = ${x.r} is the smallest that works.`:`${m} + ${x.r} = ${x.lhs}, but 2^${x.r} − 1 = ${x.rhs}. ${x.lhs} > ${x.rhs}, so ${x.r} parity bit${x.r===1?' is':'s are'} not enough.`,snap:{k:i}}));
+    steps.push({t:`r = ${R}, n = ${m+R}`,n:`Use <b>${R} parity bits</b>. The codeword is n = m + r = ${m} + ${R} = <b>${m+R}</b> bits long.`,snap:{k:R-1,done:true}});
+    return {steps,
+      setup(st){
+        const tb=h('tbody');const trs=rows.map(x=>{const tr=h('tr',null,h('td',{class:'mono'},x.r),h('td',{class:'mono'},`${m} + ${x.r} = ${x.lhs}`),h('td',{class:'mono'},`2^${x.r} − 1 = ${x.rhs}`),h('td',{class:x.ok?'yes':'no'},x.ok?'holds':'fails'));tb.append(tr);return tr;});
+        const res=h('div',{class:'result'},h('span',{class:'lbl'},'Result'),`r = ${R} parity bits, n = ${m+R}`);
+        st.append(h('div',{class:'scrollx'},h('table',{class:'t'},h('thead',null,h('tr',null,h('th',null,'r'),h('th',null,'m + r'),h('th',null,'2^r − 1'),h('th',null,'m + r ≤ 2^r − 1?'))),tb)),res);
+        return {trs,res};
+      },
+      paint(c,s){c.trs.forEach((tr,i)=>{tr.hidden=i>s.k;tr.classList.toggle('cur',i===s.k&&!s.done);tr.classList.toggle('win',!!s.done&&i===s.k);});c.res.hidden=!s.done;}};
+  }});
+
+/* ---- Hamming grid helper ---- */
+function hammingGrid(st,n,P,{extra=false,rowsAfter=[]}={}){
+  const cols=`5.4em repeat(${n},2.15em)${extra?' auto':''}`;
+  const g=h('div',{class:'hgrid',style:`grid-template-columns:${cols}`});
+  const row=(label,cellCls)=>{const l=h('div',{class:'hl'},label);g.append(l);const cells=[];for(let j=1;j<=n;j++){const c=h('div',{class:cellCls});g.append(c);cells.push(c);}let x=null;if(extra){x=h('div',{class:'hx'});g.append(x);}return {l,cells,x};};
+  const pos=row('Position','hc');pos.cells.forEach((c,i)=>c.textContent=i+1);
+  const bin=row('Binary','hc');
+  const code=row('Codeword','bit');
+  const after={};rowsAfter.forEach(nm=>after[nm]=row(nm,'bit'));
+  const prow={};for(const p of P){prow[p]=row(`P${p}`,'hc');}
+  st.append(h('div',{class:'scrollx'},g));
+  return {g,pos,bin,code,prow,after};
+}
+
+/* ---- Hamming encode ---- */
+defCalc({id:'hamming-encode',group:'Error coding',lec:'Lec 14',title:'Build a Hamming codeword',
+  blurb:'Place parity bits at the powers of two, then set each one so the positions it covers have even (or odd) parity.',
+  inputs:[{id:'data',label:'Data word',value:'10010110110',cls:'w-wide'},{id:'par',label:'Parity',type:'select',value:'even',options:[['even','Even'],['odd','Odd']]}],
+  presets:[{label:'Lec 14 (n = 15)',v:{data:'10010110110',par:'even'}},{label:'Handwritten (000)',v:{data:'000',par:'even'}},{label:'4 data bits (n = 7)',v:{data:'1011',par:'even'}}],
+  build(v){
+    const d=bitsIn(v.data,'the data word',1,26),even=v.par!=='odd',m=d.length;let r=1;while(m+r>2**r-1)r++;const n=m+r;
+    const P=[];for(let p=1;p<=n;p<<=1)P.push(p);
+    const bw=n.toString(2).length,bin=j=>j.toString(2).padStart(bw,'0');
+    const code=Array(n+1).fill(0);let di=0;for(let j=1;j<=n;j++)if(!isPow2(j))code[j]=+d[di++];
+    const info={};for(const p of P){const cov=[];for(let j=1;j<=n;j++)if(j&p)cov.push(j);const ones=cov.filter(j=>j!==p).reduce((s,j)=>s+code[j],0);info[p]={cov,ones,val:even?ones%2:1-ones%2};}
+    for(const p of P)code[p]=info[p].val;
+    const cw=code.slice(1).join(''),steps=[];
+    steps.push({t:'Size the code',n:`m = ${m} data bits. The smallest r with m + r ≤ 2^r − 1 is r = ${r}, so the codeword has n = ${n} positions.`,snap:{ph:0,done:[]}});
+    steps.push({t:'Number the positions',n:`Number the positions 1 to ${n} <b>from left to right</b> and write each number in binary (${bw} bits).`,snap:{ph:1,done:[]}});
+    steps.push({t:'Place the bits',n:`Parity bits go at the powers of two: ${P.join(', ')}. The data bits ${d} fill the remaining positions in order.`,snap:{ph:2,done:[]}});
+    P.forEach((p,i)=>{const x=info[p];steps.push({t:`Parity bit P${p}`,n:`P${p} is binary ${bin(p)}, so it covers every position with a 1 in that bit: ${x.cov.join(', ')}. The data bits there contain ${plural(x.ones,'one')}. For ${even?'even':'odd'} parity, P${p} = <b>${x.val}</b>.`,snap:{ph:3,active:p,done:P.slice(0,i+1)}});});
+    steps.push({t:'Codeword',n:`Codeword: <b class="mono">${cw}</b>. Every parity group now holds ${even?'an even':'an odd'} number of 1s.`,snap:{ph:4,done:P}});
+    return {steps,
+      setup(st){const G=hammingGrid(st,n,P,{extra:true});const res=h('div',{class:'result'},h('span',{class:'lbl'},'Codeword'),cw);st.append(res);return {...G,res};},
+      paint(c,s){
+        for(let j=1;j<=n;j++){
+          c.bin.cells[j-1].textContent=s.ph>=1?bin(j):'';
+          const t=c.code.cells[j-1];t.className='bit';
+          if(s.ph<2){t.textContent='';t.classList.add('is-empty');}
+          else if(isPow2(j)){t.textContent=s.done.includes(j)?code[j]:'?';t.classList.add('is-p');}
+          else t.textContent=code[j];
+          if(s.active&&(j&s.active))t.classList.add('is-cov');
+          if(s.active===j)t.classList.add('is-cur');
+        }
+        for(const p of P){const R=c.prow[p],show=s.done.includes(p)||s.active===p;R.cells.forEach((cell,i)=>{const cov=((i+1)&p)!==0;cell.textContent=show&&cov?'X':'';cell.className='hc'+(show&&cov?' x':'');});R.l.classList.toggle('on',s.active===p);c.g.classList.toggle('hrow-on',!!s.active);R.x.textContent=s.done.includes(p)?`P${p} = ${info[p].val}`:'';R.x.className='hx'+(s.active===p?' ok':'');
+          R.cells.forEach(cell=>cell.style.background=s.active===p&&cell.textContent?'var(--hot-soft)':'');}
+        c.res.hidden=s.ph<4;
+      }};
+  }});
+
+/* ---- Hamming check ---- */
+defCalc({id:'hamming-check',group:'Error coding',lec:'Lec 14',title:'Find a flipped bit',
+  blurb:'Recheck every parity group on the received codeword. One failing check means the parity bit itself flipped; several means a data bit flipped at the sum of their positions.',
+  inputs:[{id:'code',label:'Received codeword',value:'011100000110110',cls:'w-wide'},{id:'par',label:'Parity',type:'select',value:'even',options:[['even','Even'],['odd','Odd']]}],
+  presets:[{label:'Ex. 2: data bit flipped',v:{code:'011100000110110'}},{label:'Ex. 1: parity bit flipped',v:{code:'001100100110110'}},{label:'No error',v:{code:'011100100110110'}},{label:'HW3 Q4c',v:{code:'010011100011100'}}],
+  build(v){
+    const cw=bitsIn(v.code,'the received codeword',3,31),even=v.par!=='odd',n=cw.length;
+    const P=[];for(let p=1;p<=n;p<<=1)P.push(p);const bw=n.toString(2).length,bin=j=>j.toString(2).padStart(bw,'0');
+    const res={};for(const p of P){const cov=[];for(let j=1;j<=n;j++)if(j&p)cov.push(j);const ones=cov.reduce((s,j)=>s+(+cw[j-1]),0);res[p]={cov,ones,ok:even?ones%2===0:ones%2===1};}
+    const fails=P.filter(p=>!res[p].ok),syn=fails.reduce((a,b)=>a+b,0);
+    let fixed=cw,fin;
+    if(syn===0)fin=`All checks pass, so the codeword is accepted as received.`;
+    else if(syn>n)fin=`The failing checks add up to ${syn}, which is past the end of the codeword. More than one bit must have flipped, and a single-error-correcting code can't repair that.`;
+    else{fixed=cw.slice(0,syn-1)+(cw[syn-1]==='1'?'0':'1')+cw.slice(syn);fin=fails.length===1?`Only P${fails[0]} fails. A flipped data bit would break at least two checks, so <b>parity bit P${syn} itself</b> flipped. Corrected: <b class="mono">${fixed}</b>.`:`P${fails.join(', P')} fail. Add their positions: ${fails.join(' + ')} = <b>${syn}</b> (binary ${bin(syn)}). <b>Data bit ${syn}</b> flipped. Corrected: <b class="mono">${fixed}</b>.`;}
+    const data=[...fixed].filter((_,i)=>!isPow2(i+1)).join('');
+    const steps=[];
+    steps.push({t:'Recheck every group',n:`Received ${n} bits. Positions are numbered 1 to ${n} from the left. Each parity group (parity bit included) should hold ${even?'an even':'an odd'} number of 1s.`,snap:{ph:0,done:[]}});
+    P.forEach((p,i)=>{const x=res[p];steps.push({t:`Check P${p}`,n:`P${p} covers ${x.cov.join(', ')}. Those bits contain ${plural(x.ones,'one')}, which is ${x.ones%2?'odd':'even'}: ${x.ok?'<b>pass</b>':'<b>fail</b>'}.`,snap:{ph:1,active:p,done:P.slice(0,i+1)}});});
+    steps.push({t:syn===0?'No error':syn>n?'Uncorrectable':`Error at position ${syn}`,n:fin+(syn<=n?` Data bits: <span class="mono">${data}</span>.`:''),snap:{ph:2,done:P}});
+    return {steps,
+      setup(st){const G=hammingGrid(st,n,P,{extra:true,rowsAfter:['Corrected']});G.bin.cells.forEach((c,i)=>c.textContent=bin(i+1));G.code.cells.forEach((c,i)=>c.textContent=cw[i]);G.after.Corrected.cells.forEach((c,i)=>c.textContent=fixed[i]);return G;},
+      paint(c,s){
+        for(let j=1;j<=n;j++){const t=c.code.cells[j-1];t.className='bit'+(isPow2(j)?' is-p':'');if(s.active&&(j&s.active))t.classList.add('is-cov');if(s.ph===2&&j===syn)t.className='bit is-bad';
+          const f=c.after.Corrected.cells[j-1];f.className='bit'+(s.ph===2?(j===syn?' is-good':''):' is-empty');f.textContent=s.ph===2?fixed[j-1]:'';}
+        c.after.Corrected.l.style.opacity=s.ph===2?1:.4;
+        for(const p of P){const R=c.prow[p],show=s.done.includes(p);R.cells.forEach((cell,i)=>{const cov=((i+1)&p)!==0;cell.textContent=show&&cov?'X':'';cell.className='hc'+(show&&cov?' x':'');cell.style.background=s.active===p&&cov?'var(--hot-soft)':'';});R.l.classList.toggle('on',s.active===p);R.x.textContent=show?`${res[p].ones} ones ${res[p].ok?'✓ pass':'✗ fail'}`:'';R.x.className='hx'+(show?(res[p].ok?' ok':' no'):'');}
+      }};
+  }});
+
+/* ---- convolutional encoder ---- */
+const GEN_PRESETS={trellis:{g1:'111',g2:'011',g3:'110'},slide:{g1:'111',g2:'011',g3:'101'}};
+defCalc({id:'conv-encode',group:'Error coding',lec:'Lec 16',title:'Convolutional encoder',
+  blurb:'A rate 1/3, K = 3 encoder: each input bit enters m1, every generator XORs the register cells it selects, then the registers shift right.',
+  inputs:[{id:'bits',label:'Information word',value:'101'},{id:'start',label:'Start state',type:'select',value:'00',options:STATES.map(s=>[s,s])},{id:'g1',label:'G1',value:'111'},{id:'g2',label:'G2',value:'011'},{id:'g3',label:'G3',value:'110'},{id:'tail',label:'Add K − 1 tail zeros',type:'check',value:false}],
+  presets:[{label:'Lec 16 trellis: 101',v:{bits:'101',start:'00',...GEN_PRESETS.trellis,tail:false}},{label:'Encoder slide (G3 = 101)',v:{bits:'101',start:'00',...GEN_PRESETS.slide,tail:false}},{label:'HW4 1b: 010 from 11',v:{bits:'010',start:'11',...GEN_PRESETS.trellis,tail:false}},{label:'With tail bits',v:{bits:'1101',start:'00',...GEN_PRESETS.trellis,tail:true}}],
+  build(v){
+    const bits=bitsIn(v.bits,'the information word',1,10),G=[genIn(v.g1,'G1'),genIn(v.g2,'G2'),genIn(v.g3,'G3')],start=v.start||'00';
+    const seq=bits.split('').map(Number);if(v.tail)seq.push(0,0);const L=seq.length;
+    let s=start;const rec=[];for(let i=0;i<L;i++){const b=seq[i],reg=[b,+s[0],+s[1]],ns=convNext(s,b);rec.push({b,reg,out:convOut(G,s,b),s,ns,tail:i>=bits.length});s=ns;}
+    const code=rec.map(x=>x.out).join(' ');const names=['m1','m0','m−1'];
+    const eqText=(k,reg,showRes)=>{const idx=[0,1,2].filter(j=>G[k][j]);const terms=idx.length?idx.map(j=>names[j]).join(' ⊕ '):'0';if(!reg)return `n${k+1} = ${terms}`;const vals=idx.length?idx.map(j=>reg[j]).join(' ⊕ '):'0';const r=xor(idx.map(j=>reg[j]));return `n${k+1} = ${terms} = ${vals} = <span class="r${showRes?' on':''}">${showRes?r:'?'}</span>`;};
+    const steps=[];
+    steps.push({t:'Start',n:`The state is the register pair (m0, m−1), starting at <b>${start}</b>. Generators G1 = (${G[0].join(',')}), G2 = (${G[1].join(',')}), G3 = (${G[2].join(',')}) say which of m1, m0, m−1 each output bit XORs.`,snap:{t:-1}});
+    rec.forEach((x,i)=>{
+      steps.push({t:`${x.tail?'Tail bit':'Bit'} ${i+1}: ${x.b} enters`,n:`${x.tail?'Tail zero':'Input bit'} <b>${x.b}</b> goes into m1. The registers now read m1 m0 m−1 = ${x.reg.join(' ')}.`,snap:{t:i,sub:0}});
+      steps.push({t:`Output ${x.out}`,n:`XOR the selected cells: ${[0,1,2].map(k=>eqText(k,x.reg,true).replace(/<[^>]+>/g,'')).join('; ')}. Output <b>${x.out}</b>. Shift right (m1 → m0, m0 → m−1): state ${x.s} → <b>${x.ns}</b>.`,snap:{t:i,sub:1}});
+    });
+    steps.push({t:'Codeword',n:`Codeword: <b class="mono">${code}</b>. States visited: ${[start,...rec.map(x=>x.ns)].join(' → ')}.${v.tail?' The tail zeros return the encoder to 00.':''}`,snap:{t:L,done:true}});
+    return {steps,
+      setup(st){
+        const inB=h('div',{class:'reg-in'},'in',h('b',null,'–'));
+        const regs=names.map(nm=>{const val=h('div',{class:'reg-v'},'0');const box=h('div',{class:'reg'},h('div',{class:'reg-n'},nm),val);return {box,val};});
+        const stTag=h('div',{class:'state-tag'});
+        const eqs=[0,1,2].map(()=>h('div',{class:'eq'}));
+        const top=h('div',{class:'conv-top'},h('div',null,h('div',{class:'sec-l'},'Shift register'),h('div',{class:'regwrap'},inB,h('div',{class:'regs'},regs.map(r=>r.box))),stTag),h('div',null,h('div',{class:'sec-l'},'Output bits (mod-2 sums)'),h('div',{class:'eqs'},eqs)));
+        const groups=rec.map(x=>h('span',{class:'grp'+(x.tail?' tail':'')},x.out));
+        const stream=h('div',null,h('div',{class:'sec-l'},'Code stream'),h('div',{class:'stream'},groups));
+        const trH=h('div',null,h('div',{class:'sec-l'},'Trellis path (0 = upper edge, 1 = lower edge)'));
+        st.append(top,stream,trH);
+        const T=makeTrellis(trH,L,G,{colLabels:rec.map(x=>`in ${x.b}`)});
+        return {inB,regs,stTag,eqs,groups,T};
+      },
+      paint(c,s){
+        const cur=s.t>=0&&s.t<L?rec[s.t]:null;
+        if(!cur){const st=s.done?rec[L-1].ns:start;c.inB.lastChild.textContent='–';c.regs[0].val.textContent='–';c.regs[1].val.textContent=st[0];c.regs[2].val.textContent=st[1];c.regs.forEach((r,j)=>{r.box.className='reg'+(j?' st':'');});c.eqs.forEach((e,k)=>e.innerHTML=eqText(k,null));c.stTag.innerHTML=`state <b>${st}</b>`;}
+        else{const shown=s.sub===1;c.inB.lastChild.textContent=cur.b;cur.reg.forEach((x,j)=>{c.regs[j].val.textContent=x;c.regs[j].box.className='reg'+(j===0?' hot':' st');});c.eqs.forEach((e,k)=>e.innerHTML=eqText(k,cur.reg,shown));c.stTag.innerHTML=shown?`state ${cur.s} → <b>${cur.ns}</b>`:`state <b>${cur.s}</b>`;}
+        const emitted=s.done?L:(cur?(s.sub===1?s.t+1:s.t):0);
+        c.groups.forEach((g,i)=>{g.classList.toggle('ghost-g',i>=emitted);g.classList.toggle('new',!s.done&&cur&&s.sub===1&&i===s.t);});
+        const T=c.T;trellisReset(T);
+        for(let t=0;t<L;t++){const x=rec[t];const k=`${t}|${x.s}|${x.b}`;if(t<emitted){T.edges[k].setAttribute('class','e path');T.outs[k].classList.add('show');T.nodes[`${t}|${x.s}`].setAttribute('class','node on');T.nodes[`${t+1}|${x.ns}`].setAttribute('class','node on');}}
+        if(cur){for(const b of [0,1]){const k=`${s.t}|${cur.s}|${b}`;if(s.sub===0||b!==cur.b){T.edges[k].setAttribute('class','e cur');T.outs[k].classList.add('show');}}T.nodes[`${s.t}|${cur.s}`].setAttribute('class','node here');T.clabs[s.t].classList.add('cur');}
+        else T.nodes[`${s.done?L:0}|${s.done?rec[L-1].ns:start}`].setAttribute('class','node here');
+      }};
+  }});
+
+/* ---- Viterbi ---- */
+defCalc({id:'viterbi',group:'Error coding',lec:'Lec 16 · HW4',title:'Viterbi decoding',
+  blurb:'For each received group, score every trellis edge by Hamming distance, keep the cheapest path into each state, then trace back. The last step shows the as-is reading the lecture and HW4 key use.',
+  inputs:[{id:'recv',label:'Received bits (groups of 3)',value:'101 101 011',cls:'w-wide'},{id:'start',label:'Start state',type:'select',value:'00',options:STATES.map(s=>[s,s])},{id:'g1',label:'G1',value:'111'},{id:'g2',label:'G2',value:'011'},{id:'g3',label:'G3',value:'110'}],
+  presets:[{label:'Lec 16 Ex. 2 (one flipped bit)',v:{recv:'101 101 011',start:'00',...GEN_PRESETS.trellis}},{label:'Lec 16 Ex. 1 (no errors)',v:{recv:'101 111 011',start:'00',...GEN_PRESETS.trellis}},{label:'HW4 1c',v:{recv:'001 011 101',start:'11',...GEN_PRESETS.trellis}}],
+  build(v){
+    const raw=bitsIn(v.recv,'the received bits',3,24);if(raw.length%3)throw new Error(`The received bits must split into groups of 3 (you have ${raw.length} bits).`);
+    const G=[genIn(v.g1,'G1'),genIn(v.g2,'G2'),genIn(v.g3,'G3')],start=v.start||'00';
+    const R=raw.match(/.{3}/g),L=R.length,INF=Infinity;
+    const PM=[Object.fromEntries(STATES.map(s=>[s,s===start?0:INF]))],SURV=[null],BM=[];
+    for(let t=0;t<L;t++){const pm={},sv_={},bm={};for(const s of STATES)for(const b of [0,1])bm[`${s}|${b}`]=ham(convOut(G,s,b),R[t]);
+      for(const ns of STATES){let best=null;for(const s of STATES)for(const b of [0,1]){if(convNext(s,b)!==ns)continue;const m=PM[t][s]+bm[`${s}|${b}`];if(m===INF)continue;if(!best||m<best.m)best={s,b,m,tie:false};else if(m===best.m)best.tie=true;}pm[ns]=best?best.m:INF;sv_[ns]=best;}
+      PM.push(pm);SURV.push(sv_);BM.push(bm);}
+    let end=STATES[0];for(const s of STATES)if(PM[L][s]<PM[L][end])end=s;
+    const path=[];let cur=end;for(let t=L;t>0;t--){const x=SURV[t][cur];path.unshift({t:t-1,s:x.s,b:x.b,ns:cur});cur=x.s;}
+    const decoded=path.map(x=>x.b).join(''),pathStates=[path[0].s,...path.map(x=>x.ns)];
+    const asis=[];let a=start;for(let t=0;t<L;t++){let hit=null;for(const b of [0,1])if(convOut(G,a,b)===R[t])hit={s:a,b,jump:false};if(!hit){for(const s of STATES)for(const b of [0,1])if(!hit&&convOut(G,s,b)===R[t])hit={s,b,jump:true};}if(!hit){let bb=0;if(ham(convOut(G,a,1),R[t])<ham(convOut(G,a,0),R[t]))bb=1;hit={s:a,b:bb,jump:false,approx:true};}asis.push({t,from:a,...hit,ns:convNext(hit.s,hit.b)});a=convNext(hit.s,hit.b);}
+    const asisWord=asis.map(x=>x.b).join(''),asisStates=[start,...asis.map(x=>x.ns)];
+    const fm=x=>x===INF?'∞':x;
+    const steps=[];
+    steps.push({t:'Start',n:`The decoder knows the trellis and the received bits, not the encoder's real states. Start in <b>${start}</b> with path metric 0; every other state gets ∞.`,snap:{ph:'init',t:0}});
+    for(let t=0;t<L;t++){
+      const reach=STATES.filter(s=>PM[t][s]<INF);
+      steps.push({t:`Group ${t+1}: ${R[t]}`,n:`Compare ${R[t]} with the output of every edge leaving a reachable state (${reach.join(', ')}). The orange badges are the Hamming distances (branch metrics).`,snap:{ph:'bm',t}});
+      const parts=STATES.filter(s=>SURV[t+1][s]).map(s=>`${s}: ${SURV[t+1][s].m}${SURV[t+1][s].tie?' (tie, kept first)':''}`);
+      steps.push({t:`Keep survivors (${t+1})`,n:`Each state keeps only its cheapest incoming path: path metric = previous metric + branch metric. New metrics → ${parts.join(', ')}. Dashed edges are discarded.`,snap:{ph:'pm',t}});
+    }
+    steps.push({t:'Trace back',n:`State <b>${end}</b> has the smallest final metric (${PM[L][end]}), meaning ${plural(PM[L][end],'bit')} differ from a valid codeword. Tracing its survivors back gives states ${pathStates.join(' → ')} and the decoded word <b class="mono">${decoded}</b>.`,snap:{ph:'tb'}});
+    const jumps=asis.filter(x=>x.jump);
+    steps.push({t:'As-is reading (lecture Ex. 2, HW4 key)',n:`The lecture's Example 2 and the HW4 key also read each group as-is against the state table, without checking that the path connects. That gives <b class="mono">${asisWord}</b> with decoder states ${asisStates.join(' → ')}.${jumps.length?` Orange dashed edges mark the as-is choices; ${jumps.map(x=>`group ${x.t+1} (${R[x.t]}) only appears on the edge out of ${x.s}, not out of ${x.from}`).join('; ')}.`:' Here it matches the Viterbi path because no group was corrupted.'} The most probable sequence is still the Viterbi path above.`,snap:{ph:'asis'}});
+    return {steps,
+      setup(st){
+        const legend=h('div',{class:'legend'},h('span',null,h('i'),'decoded path'),h('span',null,h('i',{class:'l2'}),'discarded'),h('span',null,h('i',{class:'l3'}),'as-is reading'),h('span',null,h('i',{class:'l4'}),'branch metric'),h('span',null,'teal numbers = path metric'));
+        const trH=h('div',null,h('div',{class:'sec-l'},'Trellis (received groups under each column)'));
+        const out=h('div',{class:'result'});st.append(legend,trH,out);
+        const T=makeTrellis(trH,L,G,{metrics:true,colLabels:R});return {T,out};
+      },
+      paint(c,s){
+        const T=c.T;trellisReset(T);
+        const doneStages=s.ph==='init'?0:s.ph==='bm'?s.t:s.ph==='pm'?s.t+1:L;
+        for(let t=0;t<=L;t++)for(const st_ of STATES){if(t<=doneStages){const m=T.mets[`${t}|${st_}`];m.textContent=fm(PM[t][st_]);m.setAttribute('class','pm'+(PM[t][st_]===INF?' inf':''));}}
+        for(let t=0;t<doneStages;t++)for(const st_ of STATES)for(const b of [0,1]){const k=`${t}|${st_}|${b}`;if(PM[t][st_]===INF){T.edges[k].setAttribute('class','e dead');continue;}const ns=convNext(st_,b),sv0=SURV[t+1][ns];T.edges[k].setAttribute('class',sv0&&sv0.s===st_&&sv0.b===b?'e surv':'e lose');}
+        if(s.ph==='bm'||s.ph==='pm'){const t=s.t;T.clabs[t].classList.add('cur');for(const st_ of STATES){if(PM[t][st_]===INF)continue;for(const b of [0,1]){const k=`${t}|${st_}|${b}`;T.bms[k].tx.textContent=BM[t][`${st_}|${b}`];T.bms[k].g.classList.add('show');T.outs[k].classList.add('show');if(s.ph==='bm')T.edges[k].setAttribute('class','e cur');}T.nodes[`${t}|${st_}`].setAttribute('class','node on');}}
+        if(s.ph==='init')T.nodes[`0|${start}`].setAttribute('class','node here');
+        if(s.ph==='tb'||s.ph==='asis'){
+          for(const x of path){const k=`${x.t}|${x.s}|${x.b}`;T.edges[k].setAttribute('class','e path');if(s.ph==='tb')T.outs[k].classList.add('show');T.nodes[`${x.t}|${x.s}`].setAttribute('class','node on');}
+          T.nodes[`${L}|${end}`].setAttribute('class','node here');
+        }
+        if(s.ph==='asis'){
+          for(const x of asis){const k=`${x.t}|${x.s}|${x.b}`;T.edges[k].setAttribute('class','e asis');T.outs[k].classList.add('show');
+            if(x.jump){const y1=T.Y(x.from),y2=T.Y(x.s),xx=T.X(x.t);T.gO.append(sv('path',{d:`M ${xx-24} ${y1} C ${xx-44} ${y1}, ${xx-44} ${y2}, ${xx-24} ${y2}`,class:'jump'}));T.nodes[`${x.t}|${x.s}`].setAttribute('class','node jmp');}}
+        }
+        if(s.ph==='tb')c.out.innerHTML=`<span class="lbl">Viterbi (most probable)</span>${decoded} · states ${pathStates.join(' → ')}`;
+        else if(s.ph==='asis')c.out.innerHTML=`<span class="lbl">Viterbi (most probable)</span>${decoded} · states ${pathStates.join(' → ')}<span class="lbl" style="margin-top:8px">As-is reading</span>${asisWord} · states ${asisStates.join(' → ')}`;
+        else c.out.innerHTML=`<span class="lbl">Path metrics</span>${STATES.map(st_=>`${st_}: ${fm(PM[doneStages][st_])}`).join('   ')}`;
+      }};
+  }});
+
+/* ---- OFDM orthogonality ---- */
+defCalc({id:'ofdm-orthogonality',group:'OFDM & PHY',lec:'Lec 15 · extra',title:'OFDM orthogonality',
+  blurb:'Two subcarriers carry α1 and α2. The receiver multiplies the sum by each subcarrier and integrates over the window; the other subcarrier integrates to zero. Add a frequency offset to see ICI.',
+  inputs:[{id:'a1',label:'α1 (data on f1)',type:'range',min:0,max:1,step:0.05,value:1},{id:'a2',label:'α2 (data on f2)',type:'range',min:0,max:1,step:0.05,value:0.5},{id:'k1',label:'f1 cycles in window',type:'select',value:'1',options:[['1','1'],['2','2'],['3','3'],['4','4']]},{id:'k2',label:'f2 cycles in window',type:'select',value:'2',options:[['1','1'],['2','2'],['3','3'],['4','4']]},{id:'d',label:'Offset on f2 (ICI)',type:'range',min:0,max:0.5,step:0.05,value:0}],
+  presets:[{label:'Handwritten extra (α = 1, ½)',v:{a1:1,a2:0.5,k1:'1',k2:'2',d:0}},{label:'Doppler offset Δ = 0.25',v:{a1:1,a2:0.5,k1:'1',k2:'2',d:0.25}}],
+  build(v){
+    const a1=numIn(v.a1,'α1',0,1),a2=numIn(v.a2,'α2',0,1),k1=+v.k1,k2=+v.k2,d=numIn(v.d,'offset',0,0.5);
+    if(k1===k2)throw new Error('Pick different cycle counts for f1 and f2.');
+    const N=900,TW=2*Math.PI;
+    const F={f1:t=>Math.sin(TW*k1*t),f2:t=>Math.sin(TW*k2*t)};
+    F.a1f1=t=>a1*F.f1(t);F.a2f2=t=>a2*Math.sin(TW*(k2+d)*t);F.g=t=>F.a1f1(t)+F.a2f2(t);
+    F.f1f2=t=>F.f1(t)*F.f2(t);F.gf1=t=>F.g(t)*F.f1(t);F.gf2=t=>F.g(t)*F.f2(t);
+    const integ=fn=>{let s=0;for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N;s+=(fn(t0)+fn(t1))/2/N;}return s;};
+    const I12=integ(F.f1f2),I11=integ(t=>F.f1(t)**2),I22=integ(t=>F.f2(t)**2),Ig1=integ(F.gf1),Ig2=integ(F.gf2),r1=Ig1/I11,r2=Ig2/I22;
+    const steps=[
+      {t:'Two subcarriers',n:`f1 = sin(2π·${k1}·t) and f2 = sin(2π·${k2}·t). Each fits a whole number of cycles in the integration window [0, 1].`,snap:{curves:['f1','f2']}},
+      {t:'Orthogonal?',n:`Multiply f1 by f2 and integrate over the window. Area above the axis cancels the area below: ∫ f1·f2 dt = <b>${fnum(I12)}</b>, so f1 and f2 are orthogonal.`,snap:{curves:['f1','f2'],prod:'f1f2',val:I12}},
+      {t:'Modulate',n:`Each subcarrier carries a data value: α1 = ${a1}, α2 = ${a2}.${d?` Subcarrier 2 arrives off by ${d} cycles (a frequency offset from Doppler or mismatched oscillators).`:''}`,snap:{curves:['a1f1','a2f2']}},
+      {t:'Sum on the channel',n:'The receiver only sees the sum g(t) = α1·f1(t) + α2·f2(t).',snap:{curves:['g'],faint:['a1f1','a2f2']}},
+      {t:'Recover α1',n:`Multiply g by f1 and integrate: ∫ g·f1 dt = ${fnum(Ig1)}. Divide by ∫ f1·f1 dt = ${fnum(I11)}: α1 = <b>${fnum(r1)}</b>${Math.abs(r1-a1)>1e-3?` (sent ${a1})`:''}.`,snap:{curves:['g','f1'],prod:'gf1',val:Ig1}},
+      {t:'Recover α2',n:`Multiply g by f2 and integrate: ∫ g·f2 dt = ${fnum(Ig2)}. Divide by ∫ f2·f2 dt = ${fnum(I22)}: α2 = <b>${fnum(r2)}</b>${Math.abs(r2-a2)>1e-3?` (sent ${a2})`:''}.`,snap:{curves:['g','f2'],prod:'gf2',val:Ig2}},
+      d?{t:'That error is ICI',n:`With the offset, subcarrier 2 no longer completes whole cycles in the window, so it stops integrating to zero against f1. It leaks into α1 (got ${fnum(r1)} instead of ${a1}). That leakage is <b>inter-carrier interference</b>.`,snap:{curves:['g'],faint:['a1f1','a2f2'],res:true}}
+       :{t:'Both values recovered',n:`α1 = ${fnum(r1)} and α2 = ${fnum(r2)} come back exactly. Overlapping subcarriers can still be separated because each one integrates to zero against the others. Try the offset slider to break it.`,snap:{curves:['g'],faint:['a1f1','a2f2'],res:true}}
+    ];
+    const COL={f1:'--accent',f2:'--hot',a1f1:'--accent',a2f2:'--hot',g:'--good',f1f2:'--ink',gf1:'--ink',gf2:'--ink'};
+    const NAME={f1:'f1',f2:'f2',a1f1:'α1·f1',a2f2:'α2·f2',g:'g(t)',f1f2:'f1·f2',gf1:'g·f1',gf2:'g·f2'};
+    return {steps,
+      setup(st){const cv=h('canvas',{class:'wave',role:'img','aria-label':'Waveforms over the integration window'});const lg=h('div',{class:'wave-legend'});const res=h('div',{class:'result'});st.append(cv,lg,res);const c={cv,lg,res,raf:0,snap:null};const ro=new ResizeObserver(()=>{if(c.snap)draw(c,c.snap,1);});ro.observe(cv);return c;},
+      paint(c,s){c.snap=s;cancelAnimationFrame(c.raf);
+        c.lg.replaceChildren(...[...(s.faint||[]),...s.curves,...(s.prod?[s.prod]:[])].map(k=>h('span',null,h('i',{style:`background:var(${COL[k]})`}),NAME[k])));
+        c.res.innerHTML=s.res?`<span class="lbl">Recovered</span>α1 = ${fnum(r1)} (sent ${a1}) · α2 = ${fnum(r2)} (sent ${a2})`:`<span class="lbl">Window</span>integrate from t = 0 to t = 1`;
+        if(s.prod&&!reduceMotion()){const t0=performance.now();const tick=now=>{const p=Math.min(1,(now-t0)/1500);draw(c,s,p);if(p<1)c.raf=requestAnimationFrame(tick);};c.raf=requestAnimationFrame(tick);}else draw(c,s,1);
+      }};
+    function draw(c,s,p){
+      const cv=c.cv,dpr=window.devicePixelRatio||1,w=cv.clientWidth||600,hh=cv.clientHeight||280;cv.width=w*dpr;cv.height=hh*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,hh);
+      const keys=[...(s.faint||[]),...s.curves,...(s.prod?[s.prod]:[])];let mx=0.2;for(const k of keys)for(let i=0;i<=200;i++)mx=Math.max(mx,Math.abs(F[k](i/200)));mx*=1.15;
+      const L=36,Rr=14,T=14,B=26,pw=w-L-Rr,ph=hh-T-B,X=t=>L+t*pw,Y=y=>T+ph/2-y/mx*ph/2;
+      x.strokeStyle=css('--line');x.lineWidth=1;x.beginPath();x.moveTo(L,Y(0));x.lineTo(L+pw,Y(0));x.stroke();
+      x.fillStyle=css('--muted');x.font='11px "IBM Plex Mono", monospace';x.textAlign='center';for(const t of [0,0.25,0.5,0.75,1])x.fillText(String(t),X(t),hh-8);x.textAlign='right';x.fillText(fnum(mx/1.15,2),L-6,Y(mx/1.15)+4);x.fillText(fnum(-mx/1.15,2),L-6,Y(-mx/1.15)+4);
+      if(s.prod){const fn=F[s.prod];const n=Math.max(2,Math.round(400*p));let run=0;for(let i=0;i<n;i++){const t0=i/400,t1=(i+1)/400,y0=fn(t0),y1=fn(t1);run+=(y0+y1)/2/400;x.fillStyle=(y0+y1)>=0?css('--accent-soft'):css('--hot-soft');x.beginPath();x.moveTo(X(t0),Y(0));x.lineTo(X(t0),Y(y0));x.lineTo(X(t1),Y(y1));x.lineTo(X(t1),Y(0));x.closePath();x.fill();}
+        x.strokeStyle=css('--hot');x.lineWidth=1;x.setLineDash([3,3]);x.beginPath();x.moveTo(X(p),T);x.lineTo(X(p),T+ph);x.stroke();x.setLineDash([]);
+        x.fillStyle=css('--ink');x.font='600 13px "IBM Plex Mono", monospace';x.textAlign='left';x.fillText(`∫ ${NAME[s.prod]} dt = ${fnum(run)}`,L+8,T+16);}
+      const line=(k,alpha,wd)=>{x.globalAlpha=alpha;x.strokeStyle=css(COL[k]);x.lineWidth=wd;x.beginPath();for(let i=0;i<=N;i++){const t=i/N,yy=Y(F[k](t));i?x.lineTo(X(t),yy):x.moveTo(X(t),yy);}x.stroke();x.globalAlpha=1;};
+      (s.faint||[]).forEach(k=>line(k,.35,1.5));s.curves.forEach(k=>line(k,s.prod?.55:1,2.2));if(s.prod)line(s.prod,1,2.4);
+    }
+  }});
+
+/* ---- 802.11a data rate ---- */
+defCalc({id:'ofdm-rate',group:'OFDM & PHY',lec:'Lec 16',title:'802.11a data rate',
+  blurb:'Data rate = 250,000 OFDM symbols per second × data bits per symbol, where data bits = 48 subcarriers × bits per subcarrier × coding rate.',
+  inputs:[{id:'mod',label:'Modulation',type:'select',value:'6',options:[['1','BPSK (1 bit)'],['2','QPSK (2 bits)'],['4','16-QAM (4 bits)'],['6','64-QAM (6 bits)']]},{id:'R',label:'Coding rate R',type:'select',value:'3/4',options:[['1/2','1/2'],['2/3','2/3'],['3/4','3/4']]}],
+  presets:[{label:'6 Mbps',v:{mod:'1',R:'1/2'}},{label:'24 Mbps',v:{mod:'4',R:'1/2'}},{label:'48 Mbps',v:{mod:'6',R:'2/3'}},{label:'54 Mbps',v:{mod:'6',R:'3/4'}}],
+  build(v){
+    const b=+v.mod,[rn,rd]=v.R.split('/').map(Number),R=rn/rd,MOD={1:'BPSK',2:'QPSK',4:'16-QAM',6:'64-QAM'}[b];
+    const coded=48*b,data=coded*R,rate=data*250000/1e6;
+    const std={'1|1/2':6,'1|3/4':9,'2|1/2':12,'2|3/4':18,'4|1/2':24,'4|3/4':36,'6|2/3':48,'6|3/4':54}[`${b}|${v.R}`];
+    const idx=[];for(let k=-26;k<=26;k++)if(k)idx.push(k);const pilots=new Set([-21,-7,7,21]);
+    const steps=[
+      {t:'52 subcarriers',n:'A 20 MHz 802.11a channel has 52 subcarriers spaced 0.3125 MHz apart. Four (at −21, −7, 7, 21) are <b>pilots</b> for tracking; the other <b>48 carry data</b>.',snap:{ph:0}},
+      {t:`${MOD}: ${b} bit${b>1?'s':''} each`,n:`${MOD} puts ${plural(b,'coded bit')} on each subcarrier: 48 × ${b} = <b>${coded} coded bits</b> per OFDM symbol.`,snap:{ph:1}},
+      {t:`Coding rate ${v.R}`,n:`Coding rate R = ${v.R} means ${v.R} of the coded bits are data; the rest is redundancy from the convolutional code: ${coded} × ${v.R} = <b>${data} data bits</b> per symbol.`,snap:{ph:2}},
+      {t:`${rate} Mbps`,n:`The PHY sends 250,000 OFDM symbols per second: ${data} × 250,000 = <b>${rate} Mbps</b>.${std?'':' This combination is not one of the eight standard 802.11a rates.'}`,snap:{ph:3}}
+    ];
+    return {steps,
+      setup(st){
+        const strip=h('div',{class:'sc-strip'});const cols=idx.map(k=>{const cells=[];const col=h('div',{class:'sc'+(pilots.has(k)?' pilot':'')});for(let i=0;i<6;i++){const c=h('i');cells.push(c);col.append(c);}col.append(h('div',{class:'lab'},k%7===0?k:''));strip.append(col);return {k,cells,pilot:pilots.has(k)};});
+        const lines=[h('div'),h('div'),h('div'),h('div',{class:'big'})];
+        st.append(h('div',null,h('div',{class:'sec-l'},'Subcarriers −26 … 26 (orange = pilot, teal = data bit, grey = redundancy)'),h('div',{class:'scrollx'},strip)),h('div',{class:'calc-lines'},lines));
+        return {cols,lines};
+      },
+      paint(c,s){
+        let n=0;const dataCells=Math.round(coded*R);
+        for(const col of c.cols){col.cells.forEach((cell,i)=>{cell.className='';cell.style.opacity=i<(col.pilot?1:b)||s.ph===0?'':'0.15';if(col.pilot)return;if(s.ph>=1&&i<b){cell.className='coded';}});}
+        if(s.ph>=2){for(let i=0;i<6;i++)for(const col of c.cols){if(col.pilot||i>=b)continue;if(n<dataCells)col.cells[i].className='data';n++;}}
+        c.lines[0].textContent=`data subcarriers = 52 − 4 pilots = 48`;
+        c.lines[1].textContent=s.ph>=1?`coded bits / symbol = 48 × ${b} = ${coded}`:'';
+        c.lines[2].textContent=s.ph>=2?`data bits / symbol = ${coded} × ${v.R} = ${data}`:'';
+        c.lines[3].textContent=s.ph>=3?`${data} × 250,000 /s = ${rate} Mbps`:'';
+      }};
+  }});
+
+/* ---- channel overlap ---- */
+defCalc({id:'channels-24',group:'OFDM & PHY',lec:'Lec 15',title:'2.4 GHz channel overlap',
+  blurb:'Channel n is centered at 2407 + 5n MHz, but each DSSS signal is about 22 MHz wide. Two channels overlap when their centers are less than 22 MHz apart.',
+  inputs:[{id:'ch',label:'Channels (1–13)',value:'1, 4, 7, 11',cls:'w-wide'}],
+  presets:[{label:'1, 4, 7, 11',v:{ch:'1, 4, 7, 11'}},{label:'1, 6, 11',v:{ch:'1, 6, 11'}},{label:'1, 5, 9, 13 (Europe)',v:{ch:'1, 5, 9, 13'}}],
+  build(v){
+    const ch=[...new Set(String(v.ch).split(/[\s,;]+/).filter(Boolean).map(x=>{const n=Number(x);if(!Number.isInteger(n)||n<1||n>13)throw new Error(`"${x}" is not a channel from 1 to 13.`);return n;}))].sort((a,b)=>a-b);
+    if(ch.length<2)throw new Error('Enter at least two channels.');
+    const c=n=>2407+5*n,pairs=[];for(let i=0;i<ch.length-1;i++){const gap=c(ch[i+1])-c(ch[i]);pairs.push({a:ch[i],b:ch[i+1],gap,ov:gap<22});}
+    const any=pairs.some(p=>p.ov),steps=[];
+    steps.push({t:'Center frequencies',n:`Channel n is centered at 2407 + 5n MHz: ${ch.map(n=>`ch ${n} → ${c(n)} MHz`).join(', ')}.`,snap:{ph:0}});
+    steps.push({t:'22 MHz wide',n:'An 11 Mchip/s DSSS signal occupies about 22 MHz, so each channel spans its center ± 11 MHz.',snap:{ph:1}});
+    pairs.forEach((p,i)=>steps.push({t:`ch ${p.a} vs ch ${p.b}`,n:`Centers are ${c(p.b)} − ${c(p.a)} = <b>${p.gap} MHz</b> apart. ${p.ov?`That is less than 22 MHz, so the spectra <b>overlap</b> by ${22-p.gap} MHz.`:'That is at least 22 MHz, so they do not overlap.'}`,snap:{ph:2,i}}));
+    steps.push({t:any?'Overlap':'No overlap',n:any?`At least one pair overlaps. In the US, channels <b>1, 6, 11</b> are the standard choice: 25 MHz apart, so they never overlap.`:`These channels are all at least 22 MHz apart. In the US the standard set is <b>1, 6, 11</b> (25 MHz apart).`,snap:{ph:3}});
+    return {steps,
+      setup(st){
+        const W=760,H=200,L=30,Rr=20,f0=2397,f1=2487,X=f=>L+(f-f0)/(f1-f0)*(W-L-Rr),base=150,top=40;
+        const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart',role:'img','aria-label':'Channel spectra'});
+        svg.append(sv('rect',{x:X(2400),y:top-14,width:X(2483.5)-X(2400),height:base-top+14,fill:'var(--panel-2)'}),sv('text',{x:X(2400)+4,y:top-2},'2.4 GHz ISM band 2400–2483.5 MHz'));
+        svg.append(sv('line',{x1:L,y1:base,x2:W-Rr,y2:base,class:'ax'}));
+        for(let f=2400;f<=2480;f+=10){svg.append(sv('line',{x1:X(f),y1:base,x2:X(f),y2:base+5,class:'ax'}),sv('text',{x:X(f),y:base+18,'text-anchor':'middle'},f));}
+        const ovG=sv('g');svg.append(ovG);
+        const bumps={},ctrs={};
+        for(const n of ch){const cc=c(n);let d='';for(let i=0;i<=40;i++){const f=cc-11+22*i/40,y=base-(base-top)*Math.cos((f-cc)/11*Math.PI/2);d+=(i?'L':'M')+X(f).toFixed(1)+' '+y.toFixed(1);}
+          const p=sv('path',{d:d+'Z',fill:'var(--accent)','fill-opacity':'0.16',stroke:'var(--accent)','stroke-width':'2'});svg.append(p);bumps[n]=p;
+          const g=sv('g');g.append(sv('line',{x1:X(cc),y1:top-2,x2:X(cc),y2:base,stroke:'var(--accent)','stroke-dasharray':'3 3'}),sv('text',{x:X(cc),y:top-8,'text-anchor':'middle',style:'font-weight:600;fill:var(--accent)'},`ch ${n}`),sv('text',{x:X(cc),y:base+32,'text-anchor':'middle'},cc));svg.append(g);ctrs[n]=g;}
+        st.append(h('div',{class:'scrollx'},svg));return {bumps,ctrs,ovG,X,base,top};
+      },
+      paint(k,s){
+        for(const n of ch){k.bumps[n].style.opacity=s.ph>=1?1:0;k.bumps[n].setAttribute('stroke','var(--accent)');k.ctrs[n].style.opacity=1;}
+        k.ovG.replaceChildren();
+        const show=s.ph===2?[pairs[s.i]]:s.ph===3?pairs:[];
+        for(const p of show){if(s.ph===2){k.bumps[p.a].setAttribute('stroke','var(--hot)');k.bumps[p.b].setAttribute('stroke','var(--hot)');}if(p.ov){const x1=k.X(c(p.b)-11),x2=k.X(c(p.a)+11);k.ovG.append(sv('rect',{x:x1,y:k.top,width:x2-x1,height:k.base-k.top,fill:'var(--bad)','fill-opacity':'0.25'}));}
+          if(s.ph===2){const y=k.top+18;k.ovG.append(sv('line',{x1:k.X(c(p.a)),y1:y,x2:k.X(c(p.b)),y2:y,stroke:'var(--hot)','stroke-width':2}),sv('text',{x:(k.X(c(p.a))+k.X(c(p.b)))/2,y:y-5,'text-anchor':'middle',style:'fill:var(--hot);font-weight:600'},`${p.gap} MHz`));}}
+      }};
+  }});
+
+/* ---- EIRP ---- */
+defCalc({id:'eirp',group:'Antennas',lec:'Lec 17b',title:'EIRP and dB math',
+  blurb:'Convert the transmitter power to dBm, add the antenna gain in dBi, subtract cable loss, and compare the EIRP with the US 2.4 GHz limit of 36 dBm (4 W).',
+  inputs:[{id:'p',label:'Transmitter power',type:'number',value:'1',min:0.001,step:'any'},{id:'pu',label:'Unit',type:'select',value:'W',options:[['W','W'],['mW','mW']]},{id:'g',label:'Antenna gain',type:'number',value:'8',step:'any'},{id:'gu',label:'Gain unit',type:'select',value:'dBi',options:[['dBi','dBi'],['dBd','dBd']]},{id:'l',label:'Cable loss (dB)',type:'number',value:'2',step:'any',min:0}],
+  presets:[{label:'Lec 17b example',v:{p:'1',pu:'W',g:'8',gu:'dBi',l:'2'}},{label:'3 dBd antenna, 100 mW',v:{p:'100',pu:'mW',g:'3',gu:'dBd',l:'1'}}],
+  build(v){
+    const P=numIn(v.p,'transmitter power',0.000001,1e6),mw=v.pu==='W'?P*1000:P,g=numIn(v.g,'antenna gain',-20,60),l=numIn(v.l,'cable loss',0,60);
+    const pdbm=10*Math.log10(mw),gdbi=v.gu==='dBd'?g+2.15:g,sys=gdbi-l,eirp=pdbm+sys,eW=10**(eirp/10)/1000;
+    const r=x=>fnum(x,2),steps=[];
+    steps.push({t:'Power in dBm',n:`dBm compares power with 1 mW: P = 10·log10(${fnum(mw,3)} mW / 1 mW) = <b>${r(pdbm)} dBm</b>.`,snap:{ph:0}});
+    steps.push({t:'Gain in dBi',n:v.gu==='dBd'?`A dipole is 0 dBd = 2.15 dBi, so add 2.15: ${g} dBd + 2.15 = <b>${r(gdbi)} dBi</b>.`:`The gain is already relative to an isotropic radiator: <b>${r(gdbi)} dBi</b>.`,snap:{ph:1}});
+    steps.push({t:'System gain',n:`System gain = antenna gain − cable loss = ${r(gdbi)} − ${r(l)} = <b>${r(sys)} dB</b>.`,snap:{ph:2}});
+    steps.push({t:'EIRP',n:`EIRP = transmitter power + system gain = ${r(pdbm)} + ${r(sys)} = <b>${r(eirp)} dBm</b>.`,snap:{ph:3}});
+    steps.push({t:`≈ ${fnum(eW,2)} W`,n:`Back to watts: 10^(${r(eirp)}/10) mW = ${fnum(eW*1000,0)} mW ≈ <b>${fnum(eW,2)} W</b>. Rule of thumb: +3 dB ≈ double the power, +10 dB = 10×. The US 2.4 GHz limit is 36 dBm (4 W): this is ${eirp>36.005?'<b>over</b>':'within'} the limit.`,snap:{ph:4}});
+    return {steps,
+      setup(st){
+        const lo=Math.floor(Math.min(0,pdbm-3,eirp-3)/5)*5,hi=Math.ceil(Math.max(40,pdbm+gdbi+3,eirp+3)/5)*5;
+        const W=760,H=190,Lm=24,Rm=24,X=d=>Lm+(d-lo)/(hi-lo)*(W-Lm-Rm),ay=150;
+        const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart',role:'img','aria-label':'Power levels in dBm'});
+        svg.append(sv('line',{x1:Lm,y1:ay,x2:W-Rm,y2:ay,class:'ax'}));
+        for(let d=lo;d<=hi;d+=5){svg.append(sv('line',{x1:X(d),y1:ay,x2:X(d),y2:ay+5,class:'ax'}),sv('text',{x:X(d),y:ay+19,'text-anchor':'middle'},String(d).replace('-',MINUS)));}
+        svg.append(sv('text',{x:W-Rm,y:ay+34,'text-anchor':'end'},'dBm'));
+        const lim=sv('g');lim.append(sv('line',{x1:X(36),y1:24,x2:X(36),y2:ay,stroke:'var(--bad)','stroke-dasharray':'5 4','stroke-width':1.5}),sv('text',{x:X(36)+4,y:22,style:'fill:var(--bad)'},'US limit 36 dBm (4 W)'));svg.append(lim);
+        const mk=(d,y,col,label)=>{const g=sv('g');g.append(sv('circle',{cx:X(d),cy:y,r:7,fill:`var(${col})`}),sv('text',{x:X(d),y:y-12,'text-anchor':'middle',style:`fill:var(${col});font-weight:600`},label));svg.append(g);return g;};
+        const arrow=(d1,d2,y,col,label)=>{const g=sv('g');g.append(sv('line',{x1:X(d1),y1:y,x2:X(d2),y2:y,stroke:`var(${col})`,'stroke-width':3}),sv('path',{d:`M ${X(d2)} ${y} l ${d2>d1?-9:9} -6 l 0 12 z`,fill:`var(${col})`}),sv('text',{x:(X(d1)+X(d2))/2,y:y+18,'text-anchor':'middle',style:`fill:var(${col});font-weight:600`},label));svg.append(g);return g;};
+        const r=x=>fnum(x,2);
+        const tx=mk(pdbm,120,'--ink',`Tx ${r(pdbm)} dBm`),ga=arrow(pdbm,pdbm+gdbi,64,'--accent',`+${r(gdbi)} dBi`),lo_=arrow(pdbm+gdbi,eirp,96,'--neg',`${MINUS}${r(l)} dB`),ei=mk(eirp,120,'--accent',`EIRP ${r(eirp)} dBm`);
+        st.append(h('div',{class:'scrollx'},svg));return {tx,ga,lo:lo_,ei,lim};
+      },
+      paint(c,s){c.tx.style.opacity=1;c.ga.style.opacity=s.ph>=1?1:0;c.lo.style.opacity=s.ph>=2?1:0;c.ei.style.opacity=s.ph>=3?1:0;c.lim.style.opacity=s.ph>=4?1:.25;c.tx.style.transition=c.ga.style.transition=c.lo.style.transition=c.ei.style.transition='opacity .4s';}};
+  }});
+
+/* ---- CDMA ---- */
+defCalc({id:'cdma',group:'Multiple access',lec:'Lec 19b · HW5',title:'CDMA: encode, combine, decode',
+  blurb:'Check that the key codes are orthogonal, spread each user’s bits with their key, add the signals chip by chip, then recover each user with a dot product divided by M.',
+  inputs:[{id:'ka',label:'Key code A',value:'+1 -1 +1 -1 +1 -1 +1 -1',cls:'w-wide'},{id:'kb',label:'Key code B',value:'+1 +1 -1 -1 +1 +1 -1 -1',cls:'w-wide'},{id:'ba',label:'Bits from A',value:'101'},{id:'bb',label:'Bits from B',value:'101'}],
+  presets:[{label:'HW5 (k2, k3, 101)',v:{ka:'+1 -1 +1 -1 +1 -1 +1 -1',kb:'+1 +1 -1 -1 +1 +1 -1 -1',ba:'101',bb:'101'}},{label:'Lecture handwritten (01)',v:{ka:'+1 -1 -1 +1 -1 +1',kb:'+1 +1 -1 -1 +1 +1',ba:'01',bb:'01'}},{label:'Different bits',v:{ka:'+1 -1 -1 +1 -1 +1',kb:'+1 +1 -1 -1 +1 +1',ba:'10',bb:'11'}},{label:'Not orthogonal (k1, k2)',v:{ka:'+1 +1 -1 +1 +1 -1 +1 -1',kb:'+1 -1 +1 -1 +1 -1 +1 -1',ba:'101',bb:'101'}}],
+  build(v){
+    const A=chipsIn(v.ka,'key code A'),B=chipsIn(v.kb,'key code B');if(A.length!==B.length)throw new Error(`Both key codes need the same length (A has ${A.length} chips, B has ${B.length}).`);
+    const ba=bitsIn(v.ba,'the bits from A',1,4),bb=bitsIn(v.bb,'the bits from B',1,4);if(ba.length!==bb.length)throw new Error('Both users need the same number of bits.');
+    const M=A.length,L=ba.length,dA=[...ba].map(x=>x==='1'?1:-1),dB=[...bb].map(x=>x==='1'?1:-1);
+    const AB=A.map((x,i)=>x*B[i]),dot=AB.reduce((a,b)=>a+b,0),orth=dot===0;
+    const tA=dA.map(d=>A.map(c=>d*c)),tB=dB.map(d=>B.map(c=>d*c)),ch=tA.map((blk,j)=>blk.map((x,m)=>x+tB[j][m]));
+    const pA=ch.map(blk=>blk.map((x,m)=>x*A[m])),pB=ch.map(blk=>blk.map((x,m)=>x*B[m]));
+    const sA=pA.map(b=>b.reduce((a,c)=>a+c,0)),sB=pB.map(b=>b.reduce((a,c)=>a+c,0));
+    const bitOf=x=>x>0?1:x<0?0:'?';
+    const steps=[];
+    steps.push({t:orth?'Orthogonal keys':'Not orthogonal',n:`Multiply A and B chip by chip and add: ${AB.map(fs).join(' ')} = <b>${fs(dot)}</b>. ${orth?'The dot product is 0, so the codes are orthogonal and the receiver can separate the users.':'The dot product is not 0, so each user leaks into the other’s decoding.'}`,snap:{p:0}});
+    steps.push({t:'Spread A',n:`A bit 1 is sent as the key code; a bit 0 (−1) as the key code with every sign flipped. A sends ${ba} → ${dA.map(fs).join(', ')} × key A.`,snap:{p:1}});
+    steps.push({t:'Spread B',n:`B sends ${bb} → ${dB.map(fs).join(', ')} × key B.`,snap:{p:2}});
+    steps.push({t:'Add on the channel',n:'Both users transmit at once, so the channel adds their chips position by position. Values can be +2, 0 or −2.',snap:{p:3}});
+    for(let j=0;j<L;j++)steps.push({t:`Decode A, block ${j+1}`,n:`Multiply the ${M} received chips by key A and add: ${pA[j].map(fs).join(' ')} = ${fs(sA[j])}. Divide by M = ${M}: ${fs(sA[j])}/${M} = <b>${fnum(sA[j]/M)}</b> → bit <b>${bitOf(sA[j])}</b>.`,snap:{p:4+j}});
+    for(let j=0;j<L;j++)steps.push({t:`Decode B, block ${j+1}`,n:`Multiply by key B and add: ${pB[j].map(fs).join(' ')} = ${fs(sB[j])}. ${fs(sB[j])}/${M} = <b>${fnum(sB[j]/M)}</b> → bit <b>${bitOf(sB[j])}</b>.`,snap:{p:4+L+j}});
+    const recA=sA.map(bitOf).join(''),recB=sB.map(bitOf).join('');
+    steps.push({t:'Recovered',n:`A recovers <b>${recA}</b> (sent ${ba}); B recovers <b>${recB}</b> (sent ${bb}).${orth?' The other user’s chips summed to 0 in every block because the keys are orthogonal.':' Results drifted from ±1 because the keys are not orthogonal.'}`,snap:{p:4+2*L}});
+    return {steps,
+      setup(st){
+        const cell=v=>h('div',{class:'cc'});
+        // orth grid
+        const og=h('div',{class:'cgrid',style:`grid-template-columns:6.5em repeat(${M},2.4em) auto`});
+        const orow=lab=>{og.append(h('div',{class:'hl'},lab));const cs=[];for(let m=0;m<M;m++){const c=cell();og.append(c);cs.push(c);}const x=h('div',{class:'cspan'});og.append(x);return {cs,x};};
+        const oA=orow('Key A'),oB=orow('Key B'),oP=orow('A × B');
+        A.forEach((x,m)=>{oA.cs[m].textContent=fs(x);oA.cs[m].classList.add(x>0?'pos':'neg');});B.forEach((x,m)=>{oB.cs[m].textContent=fs(x);oB.cs[m].classList.add(x>0?'pos':'neg');});
+        // tx grid
+        const tcols=['7.5em'];for(let j=0;j<L;j++){tcols.push(`repeat(${M},2.4em)`);if(j<L-1)tcols.push('0.7em');}
+        const tg=h('div',{class:'cgrid',style:`grid-template-columns:${tcols.join(' ')}`});
+        const colOf=(j,m)=>2+j*(M+1)+m;
+        const hdr=lab=>{tg.append(h('div',{class:'hl',style:'grid-column:1'},lab));};
+        const trow=(lab,r)=>{const rr=[];tg.append(h('div',{class:'hl',style:`grid-column:1;grid-row:${r}`},lab));for(let j=0;j<L;j++){const blk=[];for(let m=0;m<M;m++){const c=cell();c.style.gridColumn=colOf(j,m);c.style.gridRow=r;tg.append(c);blk.push(c);}rr.push(blk);}return rr;};
+        const span=(r,lab)=>{tg.append(h('div',{class:'hl',style:`grid-column:1;grid-row:${r}`},lab));return Array.from({length:L},(_,j)=>{const x=h('div',{class:'cspan',style:`grid-column:${colOf(j,0)} / span ${M};grid-row:${r}`});tg.append(x);return x;});};
+        const heads=Array.from({length:L},(_,j)=>{const x=h('div',{class:'chead',style:`grid-column:${colOf(j,0)} / span ${M};grid-row:1`},`block ${j+1}`);tg.append(x);return x;});
+        tg.append(h('div',{style:'grid-column:1;grid-row:1'}));
+        const rA=trow(`A sends ${ba}`,2),rB=trow(`B sends ${bb}`,3),rC=trow('Channel',4),rPA=trow('Channel × A',5),sAx=span(6,'÷ M → A'),rPB=trow('Channel × B',7),sBx=span(8,'÷ M → B');
+        heads.forEach((x,j)=>x.textContent=`block ${j+1}: A ${ba[j]}, B ${bb[j]}`);
+        st.append(h('div',{class:'csec'},h('div',{class:'sec-l'},'1 · Orthogonality'),h('div',{class:'scrollx'},og)),h('div',{class:'csec'},h('div',{class:'sec-l'},'2 · Transmit, combine, decode'),h('div',{class:'scrollx'},tg)));
+        return {oP,rA,rB,rC,rPA,rPB,sAx,sBx,heads};
+      },
+      paint(c,s){
+        const set=(el,val,show,hl)=>{el.className='cc'+(show?(val>0?' pos':val<0?' neg':' zero'):' blank')+(hl?' hl':'');el.textContent=show?fs(val):'';};
+        AB.forEach((x,m)=>set(c.oP.cs[m],x,true,s.p===0));c.oP.x.textContent=`sum ${fs(dot)}`;c.oP.x.className='cspan '+(orth?'on':'warn');
+        for(let j=0;j<L;j++){const decA=s.p>=4+j,decB=s.p>=4+L+j,curA=s.p===4+j,curB=s.p===4+L+j;
+          for(let m=0;m<M;m++){set(c.rA[j][m],tA[j][m],s.p>=1,s.p===1);set(c.rB[j][m],tB[j][m],s.p>=2,s.p===2);set(c.rC[j][m],ch[j][m],s.p>=3,s.p===3||curA||curB);set(c.rPA[j][m],pA[j][m],decA,curA);set(c.rPB[j][m],pB[j][m],decB,curB);}
+          c.sAx[j].textContent=decA?`${fs(sA[j])}/${M} = ${fnum(sA[j]/M)} → ${bitOf(sA[j])}`:'';c.sAx[j].className='cspan'+(decA?(sA[j]/M===1||sA[j]/M===-1?' on':' warn'):'');
+          c.sBx[j].textContent=decB?`${fs(sB[j])}/${M} = ${fnum(sB[j]/M)} → ${bitOf(sB[j])}`:'';c.sBx[j].className='cspan'+(decB?(sB[j]/M===1||sB[j]/M===-1?' on':' warn'):'');}
+      }};
+  }});
+
+/* ---- LFSR ---- */
+defCalc({id:'lfsr',group:'Multiple access',lec:'Lec 20',title:'LFSR m-sequence',
+  blurb:'Each clock: XOR the tapped stages to get the feedback bit, shift everything right, output the bit that falls out of stage 1, and insert the feedback on the left.',
+  inputs:[{id:'seed',label:'Seed (b_n … b_1)',value:'101'},{id:'taps',label:'Tap stages',value:'3, 1'}],
+  presets:[{label:'x³ + x + 1, seed 101',v:{seed:'101',taps:'3, 1'}},{label:'x⁴ + x + 1, seed 1001',v:{seed:'1001',taps:'4, 1'}}],
+  build(v){
+    const seed=bitsIn(v.seed,'the seed',2,6),n=seed.length;if(!/1/.test(seed))throw new Error('The seed cannot be all zeros: the register would stay at 0 forever.');
+    const taps=[...new Set(String(v.taps).split(/[\s,;]+/).filter(Boolean).map(x=>{const t=Number(x);if(!Number.isInteger(t)||t<1||t>n)throw new Error(`Tap "${x}" must be a stage from 1 to ${n}.`);return t;}))].sort((a,b)=>b-a);
+    if(!taps.length)throw new Error('Enter at least one tap stage.');
+    const val=(st,t)=>st[n-t];
+    const states=[seed.split('').map(Number)],fb=[],out=[];let period=null;
+    for(let k=0;k<2**n;k++){const st=states[k];const f=xor(taps.map(t=>val(st,t)));fb.push(f);out.push(st[n-1]);const nx=[f,...st.slice(0,n-1)];states.push(nx);if(nx.join('')===seed){period=k+1;break;}}
+    const K=fb.length,steps=[];
+    steps.push({t:'Seed',n:`The register b${n} … b1 starts at the seed <b>${seed}</b>. Taps (from the polynomial) are stages ${taps.join(' and ')}; they are shaded orange.`,snap:{k:0}});
+    for(let k=1;k<=K;k++){const st=states[k-1];steps.push({t:`Clock ${k}`,n:`Feedback = ${taps.map(t=>`b${t}`).join(' ⊕ ')} = ${taps.map(t=>val(st,t)).join(' ⊕ ')} = <b>${fb[k-1]}</b>. Shift right: b1 = <b>${out[k-1]}</b> leaves as output chip ${k}, and the feedback enters b${n}. New state ${states[k].join('')}.`,snap:{k}});}
+    const seq=out.join('');
+    steps.push({t:period?`Period ${period}`:'No repeat',n:period?`The register is back at the seed after ${period} clocks, so the output <b class="mono">${seq}</b> repeats every ${period} chips.${period===2**n-1?` That is the maximum, 2^${n} − 1 = ${2**n-1}: an m-sequence.`:` That is shorter than the maximum 2^${n} − 1 = ${2**n-1}, so these taps don’t give an m-sequence.`}`:`After ${K} clocks the register never returned to the seed. With this shift-right convention, stage 1 must be a tap for the sequence to cycle back.`,snap:{k:K,done:true}});
+    return {steps,
+      setup(st){
+        const mkReg=()=>{const cells=[];const r=h('div',{class:'lfreg'});for(let i=n;i>=1;i--){const v_=h('div',{class:'v'});const c=h('div',{class:'lfc'+(taps.includes(i)?' tap':'')},h('div',{class:'n'},`b${i}`),v_);r.append(c);cells.push({c,v:v_,i});}return {r,cells};};
+        const before=mkReg(),after=mkReg();const fx=h('div',{class:'lfx'}),ox=h('div',{class:'lfx'});
+        const seqBits=out.map(b=>h('div',{class:'bit'},b));
+        st.append(h('div',{class:'lf'},h('div',{class:'lfrow'},h('span',{class:'tag'},'Before'),before.r,fx),h('div',{class:'lfrow'},h('span',{class:'tag'},'After'),after.r,ox),h('div',null,h('div',{class:'sec-l'},'Output sequence'),h('div',{class:'seq'},seqBits))));
+        return {before,after,fx,ox,seqBits};
+      },
+      paint(c,s){
+        const k=s.k,prev=states[Math.max(0,k-1)],cur=states[k];
+        c.before.cells.forEach((x,i)=>{x.v.textContent=k===0?'':prev[i];x.c.classList.remove('outc');if(k>0&&!s.done&&x.i===1)x.c.classList.add('outc');});
+        c.after.cells.forEach((x,i)=>{x.v.textContent=cur[i];x.c.classList.toggle('newc',k>0&&!s.done&&x.i===n);});
+        c.fx.innerHTML=k===0||s.done?'':`feedback = ${taps.map(t=>`b${t}`).join(' ⊕ ')} = <b>${fb[k-1]}</b>`;
+        c.ox.innerHTML=k===0?'state = seed':s.done?(period?`back at the seed after ${period} clocks`:''):`output chip ${k} = <b>${out[k-1]}</b>`;
+        c.seqBits.forEach((b,i)=>{b.className='bit'+(i<k?'':' is-empty')+(i===k-1&&!s.done?' is-cur':'');b.textContent=i<k?out[i]:'';});
+      }};
+  }});
+
+/* ---- 802.11 addressing ---- */
+const IC={sta:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M1 19h22"/></svg>',ap:'<svg viewBox="0 0 24 24"><rect x="4" y="13" width="16" height="6" rx="2"/><path d="M8 13 6 6M16 13l2-7M9 9c2-2 4-2 6 0"/></svg>',router:'<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 13h.01M11 13h.01M12 9V4m-3 2 3-2 3 2"/></svg>'};
+const ADDR={
+  wds:{label:'STA1 → AP1 → AP2 → STA2 (WDS)',devs:[['STA1','sta'],['AP1','ap'],['AP2','ap'],['STA2','sta']],sa:'STA1',da:'STA2',links:['wifi','wifi','wifi'],hops:[
+    {from:0,to:1,ds:[1,0],a:[['AP1','RA, BSSID'],['STA1','TA, SA'],['STA2','DA'],null],n:'STA1 sends to its own AP. The frame is entering the distribution system, so To DS = 1 and From DS = 0. The transmitter is also the source, so three addresses are enough.'},
+    {from:1,to:2,ds:[1,1],a:[['AP2','RA'],['AP1','TA'],['STA2','DA'],['STA1','SA']],n:'AP1 forwards over the wireless distribution system, so both flags are 1. Transmitter (AP1), receiver (AP2), source (STA1) and destination (STA2) are four different devices, so all four address fields are used.'},
+    {from:2,to:3,ds:[0,1],a:[['STA2','RA, DA'],['AP2','TA, BSSID'],['STA1','SA'],null],n:'AP2 delivers to STA2. The frame is leaving the distribution system: To DS = 0, From DS = 1. The receiver is also the final destination.'}]},
+  up:{label:'Host H1 → AP → router R1',devs:[['H1','sta'],['AP','ap'],['R1','router']],sa:'H1',da:'R1',links:['wifi','wired'],hops:[
+    {from:0,to:1,ds:[1,0],a:[['AP','RA, BSSID'],['H1','TA, SA'],['R1','DA'],null],n:'H1 sends toward the router through the AP: To DS = 1. Address 3 holds the router interface R1, the MAC-layer destination on this subnet.'},
+    {from:1,to:2,eth:[['R1','Destination'],['H1','Source']],n:'The AP converts the frame to an ordinary Ethernet (802.3) frame. R1 sees H1 as just another host on its subnet; it never knows an AP is in between.'}]},
+  down:{label:'Router R1 → AP → host H1',devs:[['R1','router'],['AP','ap'],['H1','sta']],sa:'R1',da:'H1',links:['wired','wifi'],hops:[
+    {from:0,to:1,eth:[['H1','Destination'],['R1','Source']],n:'R1 looks up H1’s MAC address with ARP and sends a normal Ethernet frame: destination H1, source R1.'},
+    {from:1,to:2,ds:[0,1],a:[['H1','RA, DA'],['AP','TA, BSSID'],['R1','SA'],null],n:'The AP converts to 802.11: To DS = 0, From DS = 1. Address 3 = R1 tells H1 which router interface sent the datagram.'}]},
+  adhoc:{label:'Ad hoc: STA A → STA B',devs:[['STA A','sta'],['STA B','sta']],sa:'STA A',da:'STA B',links:['wifi'],hops:[
+    {from:0,to:1,ds:[0,0],a:[['STA B','RA, DA'],['STA A','TA, SA'],['BSSID','IBSS ID'],null],n:'No distribution system is involved, so both flags are 0. Address 3 carries the BSSID of the independent BSS.'}]}
+};
+defCalc({id:'addressing',group:'MAC & networks',lec:'Lec 20 · HW5',title:'802.11 addressing, hop by hop',
+  blurb:'Follow one frame across each hop. The source (SA) and destination (DA) stay fixed; the transmitter (TA) and receiver (RA) change on every hop, and the To DS / From DS flags say how to read the address fields.',
+  inputs:[{id:'sc',label:'Scenario',type:'select',value:'wds',options:Object.entries(ADDR).map(([k,x])=>[k,x.label])}],
+  presets:[{label:'HW5 2b (WDS)',v:{sc:'wds'}},{label:'Host to router',v:{sc:'up'}},{label:'Router to host',v:{sc:'down'}},{label:'Ad hoc',v:{sc:'adhoc'}}],
+  build(v){
+    const S=ADDR[v.sc]||ADDR.wds,steps=[];
+    steps.push({t:'End to end',n:`The data starts at <b>${S.sa}</b> (SA) and ends at <b>${S.da}</b> (DA). It crosses ${plural(S.hops.length,'hop')}: ${S.hops.map(x=>`${S.devs[x.from][0]} → ${S.devs[x.to][0]}`).join(', ')}.`,snap:{k:-1}});
+    S.hops.forEach((x,i)=>steps.push({t:`Hop ${i+1}: ${S.devs[x.from][0]} → ${S.devs[x.to][0]}`,n:x.n,snap:{k:i}}));
+    steps.push({t:'Summary',n:`SA and DA never change. TA and RA change on every hop. Address 4 appears only when both To DS and From DS are 1 (WDS).`,snap:{k:S.hops.length,done:true}});
+    return {steps,
+      setup(st){
+        const devs=h('div',{class:'devs'});const links=S.links.map(t=>{const l=h('div',{class:'link'+(t==='wired'?' wired':'')});devs.append(l);return l;});
+        const nodes=S.devs.map(([nm,ic])=>{const role=h('div',{class:'role'});const d=h('div',{class:'dev'},role,h('div',{class:'ic',html:IC[ic]}),h('div',{class:'nm'},nm));devs.append(d);return {d,role};});
+        const env=h('div',{class:'env'},'frame');devs.append(env);
+        const hdrBox=h('div');const sumT=h('table',{class:'t'});
+        st.append(devs,h('div',null,h('div',{class:'sec-l'},'Header on this hop'),h('div',{class:'scrollx'},hdrBox)),h('div',null,h('div',{class:'sec-l'},'All hops'),h('div',{class:'scrollx'},sumT)));
+        const c={devs,links,nodes,env,hdrBox,sumT};
+        c.center=i=>{const x=nodes[i].d;return x.offsetLeft+x.offsetWidth/2;};
+        c.layout=()=>{links.forEach((l,i)=>{const a=c.center(i),b=c.center(i+1);l.style.left=(a+30)+'px';l.style.width=Math.max(0,b-a-60)+'px';});};
+        new ResizeObserver(()=>{c.layout();if(c.snap)c.paintEnv(c.snap,false);}).observe(devs);
+        c.paintEnv=(s,anim)=>{const i=s.k<0?0:s.done?S.hops[S.hops.length-1].to:S.hops[s.k].to;if(!anim){env.style.transition='none';}env.style.left=c.center(i)+'px';if(!anim){void env.offsetWidth;env.style.transition='';}};
+        return c;
+      },
+      paint(c,s){
+        c.snap=s;c.layout();c.paintEnv(s,true);
+        const hop=s.k>=0&&!s.done?S.hops[s.k]:null;
+        c.nodes.forEach((x,i)=>{x.d.className='dev'+(hop&&hop.from===i?' tx':'')+(hop&&hop.to===i?' rx':'');x.role.textContent=hop&&hop.from===i?'sends':hop&&hop.to===i?'receives':(S.devs[i][0]===S.sa?'source':S.devs[i][0]===S.da?'destination':'');});
+        c.env.textContent=hop?(hop.eth?'802.3 frame':'802.11 frame'):'data';
+        c.hdrBox.replaceChildren();
+        const ff=(k,v_,r,on,na)=>h('div',{class:'ff'+(on?' on':'')+(na?' na':'')},h('div',{class:'k'},k),h('div',{class:'v'},v_),h('div',{class:'r'},r||''));
+        if(!hop)c.hdrBox.append(h('p',{class:'dhint'},s.done?'Every hop is shown in the table below.':'Step forward to send the frame.'));
+        else if(hop.eth)c.hdrBox.append(h('div',{class:'fhdr eth'},hop.eth.map(([d,k])=>ff(k,d,'',true))));
+        else c.hdrBox.append(h('div',{class:'fhdr'},ff('To DS',hop.ds[0],'',true),ff('From DS',hop.ds[1],'',true),...hop.a.map((x,i)=>x?ff(`Address ${i+1}`,x[0],x[1],true):ff(`Address ${i+1}`,'not used','',false,true))));
+        const upto=s.done?S.hops.length:s.k+1;
+        c.sumT.replaceChildren(h('thead',null,h('tr',null,['Hop','To DS','From DS','Address 1','Address 2','Address 3','Address 4'].map(x=>h('th',null,x)))),h('tbody',null,S.hops.slice(0,Math.max(0,upto)).map((x,i)=>h('tr',{class:i===s.k&&!s.done?'cur':''},h('td',null,`${S.devs[x.from][0]} → ${S.devs[x.to][0]}`),...(x.eth?[h('td',{colspan:6},`Ethernet: destination ${x.eth[0][0]}, source ${x.eth[1][0]}`)]:[h('td',{class:'mono'},x.ds[0]),h('td',{class:'mono'},x.ds[1]),...x.a.map(a=>h('td',{class:'mono'},a?`${a[0]} (${a[1]})`:'—'))])))));
+      }};
+  }});
+
+/* ================= drills ================= */
+
+/* ================= wireless security (Lec 24–25) ================= */
+function bitRows(st,n,labels,{lw='9.5em',gap=null}={}){
+  const cols=`${lw} repeat(${n},1.95em)`+(gap?` 1.2em repeat(${gap},1.95em)`:'');
+  const g=h('div',{class:'hgrid',style:`grid-template-columns:${cols}`});const rows={};
+  for(const [key,label] of labels){const l=h('div',{class:'hl'},label);g.append(l);const cells=[];
+    const tot=n+(gap||0);for(let j=0;j<tot;j++){if(gap&&j===n)g.append(h('div',{class:'mk'},'|'));const c=h('div',{class:'bit is-empty'});g.append(c);cells.push(c);}
+    rows[key]={l,cells};}
+  st.append(h('div',{class:'scrollx'},g));return rows;
+}
+function fillRow(r,bits,{show=true,cls=''}={}){r.cells.forEach((c,i)=>{c.className='bit'+(show?(cls?' '+cls:''):' is-empty');c.textContent=show?bits[i]:'';});r.l.classList.toggle('on',show&&!!cls);}
+const xorStr=(a,b)=>[...a].map((x,i)=>x===b[i]?'0':'1').join('');
+function crcRem(bits,gen){const r=gen.length-1;let a=(bits+'0'.repeat(r)).split('').map(Number);const g=gen.split('').map(Number);for(let i=0;i<=a.length-g.length;i++)if(a[i])for(let j=0;j<g.length;j++)a[i+j]^=g[j];return a.slice(-r).join('');}
+
+/* ---- keystream reuse ---- */
+defCalc({id:'wep-keystream',group:'Wireless security',lec:'Lec 24a',title:'WEP keystream reuse',
+  blurb:'When two packets use the same IV and key, RC4 produces the same keystream. XOR the two ciphertexts and the keystream cancels, so one known plaintext reveals the other.',
+  inputs:[{id:'p1',label:'Plaintext P1 (known to the attacker)',value:'10110010'},{id:'p2',label:'Plaintext P2 (secret)',value:'01101100'},{id:'k',label:'Keystream from IV + key',value:'11010110'}],
+  presets:[{label:'8-bit example',v:{p1:'10110010',p2:'01101100',k:'11010110'}},{label:'12-bit example',v:{p1:'101011110000',p2:'110000111010',k:'011101001101'}}],
+  build(v){
+    const p1=bitsIn(v.p1,'plaintext P1',2,16),n=p1.length,p2=bitsIn(v.p2,'plaintext P2',n,n),k=bitsIn(v.k,'the keystream',n,n);
+    const c1=xorStr(p1,k),c2=xorStr(p2,k),x=xorStr(c1,c2),r2=xorStr(p1,x),rk=xorStr(p1,c1);
+    const steps=[
+      {t:'Same IV, same keystream',n:`WEP seeds RC4 with the 24-bit IV plus the shared key. With only 2^24 IVs, an IV soon repeats, and the same seed gives the <b>same keystream</b> for both packets.`,snap:{ph:0}},
+      {t:'Encrypt packet 1',n:`C1 = P1 ⊕ keystream = <b class="mono">${c1}</b>. Each bit flips wherever the keystream has a 1.`,snap:{ph:1}},
+      {t:'Encrypt packet 2',n:`C2 = P2 ⊕ keystream = <b class="mono">${c2}</b>, with the <b>same</b> keystream because the IV repeated.`,snap:{ph:2}},
+      {t:'XOR the ciphertexts',n:`The eavesdropper never sees the key, but C1 ⊕ C2 = P1 ⊕ K ⊕ P2 ⊕ K = <b>P1 ⊕ P2</b> = <b class="mono">${x}</b>, because K ⊕ K = 0.`,snap:{ph:3}},
+      {t:'Recover P2',n:`P1 is known (IP, ARP and ICMP headers are predictable), so P2 = P1 ⊕ (P1 ⊕ P2) = <b class="mono">${r2}</b>, which matches the secret plaintext.`,snap:{ph:4}},
+      {t:'Recover the keystream',n:`P1 ⊕ C1 = <b class="mono">${rk}</b> is the keystream itself. With it, the attacker can encrypt any message for this IV, which is how shared-key authentication is beaten without the key.`,snap:{ph:5}}];
+    return {steps,
+      setup(st){const rows=bitRows(st,n,[['p1','P1 (known)'],['p2','P2 (secret)'],['k','Keystream K'],['c1','C1 = P1 ⊕ K'],['c2','C2 = P2 ⊕ K'],['x','C1 ⊕ C2'],['r2','P1 ⊕ (C1 ⊕ C2)'],['rk','P1 ⊕ C1']]);return rows;},
+      paint(c,s){const p=s.ph;fillRow(c.p1,p1);fillRow(c.p2,p2);fillRow(c.k,k,{cls:p===1||p===2?'is-cov':''});
+        fillRow(c.c1,c1,{show:p>=1,cls:p===1?'is-p':''});fillRow(c.c2,c2,{show:p>=2,cls:p===2?'is-p':''});
+        fillRow(c.x,x,{show:p>=3,cls:p===3?'is-cur':''});fillRow(c.r2,r2,{show:p>=4,cls:p>=4?'is-good':''});fillRow(c.rk,rk,{show:p>=5,cls:p>=5?'is-bad':''});}};
+  }});
+
+/* ---- IV space ---- */
+defCalc({id:'iv-space',group:'Wireless security',lec:'Lec 24a · 25a',title:'How fast do IVs repeat?',
+  blurb:'Count the IVs, work out how long one packet takes on the air, and see how soon the IV space runs out, and how much sooner a repeat shows up by the birthday paradox.',
+  inputs:[{id:'b',label:'IV size',type:'select',value:'24',options:[['24','24 bits (WEP)'],['48','48 bits (TKIP TSC)']]},{id:'r',label:'Data rate (Mbps)',type:'number',value:'11',min:0.1,step:'any'},{id:'s',label:'Packet size (bytes)',type:'number',value:'1500',min:1,step:'1'}],
+  presets:[{label:'Lec 24a: 11 Mbps, 1500 B',v:{b:'24',r:'11',s:'1500'}},{label:'WEP at 54 Mbps',v:{b:'24',r:'54',s:'1500'}},{label:'TKIP at 54 Mbps',v:{b:'48',r:'54',s:'1500'}}],
+  build(v){
+    const b=+v.b,R=numIn(v.r,'data rate',0.1,100000),S=intIn(v.s,'packet size',1,100000);
+    const N=2**b,tp=S*8/(R*1e6),T=N*tp,bd=1.1774*Math.sqrt(N),tb=bd*tp;
+    const dur=t=>t<120?`${fnum(t,1)} s`:t<7200?`${fnum(t/60,1)} minutes`:t<172800?`${fnum(t/3600,1)} hours`:t<3.156e7*2?`${fnum(t/86400,1)} days`:`${Math.round(t/3.156e7).toLocaleString()} years`;
+    const big=x=>x>=1e7?x.toExponential(2).replace('e+',' × 10^'):Math.round(x).toLocaleString();
+    const steps=[
+      {t:'Count the IVs',n:`A ${b}-bit IV has 2^${b} = <b>${big(N)}</b> values.`,snap:{ph:0}},
+      {t:'Time per packet',n:`${S} bytes × 8 = ${(S*8).toLocaleString()} bits. At ${R} Mbps that takes ${(S*8).toLocaleString()} / ${R}·10^6 = <b>${fnum(tp*1e6,1)} µs</b> per packet.`,snap:{ph:1}},
+      {t:'Exhaust every IV',n:`2^${b} packets × ${fnum(tp*1e6,1)} µs = ${big(T)} s ≈ <b>${dur(T)}</b> of continuous traffic before the IVs must repeat.`,snap:{ph:2}},
+      {t:'Birthday paradox',n:`With random IVs, a repeat is 50% likely after about 1.18·√(2^${b}) ≈ <b>${big(bd)} packets</b>, only ≈ <b>${dur(tb)}</b>. (Lec 24a rounds the WEP case to about 5,000 packets.)`,snap:{ph:3}},
+      {t:b===24?'Why WEP fails':'Why TKIP is better',n:b===24?'A repeated IV means a repeated keystream (see “WEP keystream reuse”). Sequential IVs also restart at 0 whenever a card resets. TKIP widens the counter to 48 bits and never reuses it under one temporal key.':'A 48-bit TSC is a counter, not random, so it never repeats under one temporal key; the TK is renewed long before it could wrap. TKIP also rejects any frame whose TSC is not larger than the last one (replay protection).',snap:{ph:4}}];
+    return {steps,
+      setup(st){const L=[`IVs: 2^${b} = ${big(N)}`,`One packet: ${fnum(tp*1e6,1)} µs`,`All IVs used: ≈ ${dur(T)}`,`50% chance of a repeat: ≈ ${big(bd)} packets ≈ ${dur(tb)}`].map((t,i)=>h('div',{class:i===2||i===3?'big':''},t));
+        const box=h('div',{class:'calc-lines'},...L);st.append(box);return {L};},
+      paint(c,s){c.L.forEach((d,i)=>{d.style.opacity=i<=s.ph?1:.12;});}};
+  }});
+
+/* ---- CRC bit flipping ---- */
+defCalc({id:'crc-flip',group:'Wireless security',lec:'Lec 24a',title:'Bit flipping past the ICV',
+  blurb:'CRC is linear and RC4 encryption is XOR, so an attacker can flip chosen bits in an encrypted WEP frame and fix the ICV without knowing the key. Shown with a 4-bit CRC (x⁴ + x + 1); CRC-32 behaves the same way.',
+  inputs:[{id:'m',label:'Message M',value:'11010011'},{id:'d',label:'Bits the attacker flips (Δ)',value:'00010100'},{id:'k',label:'Keystream (|M| + 4 bits)',value:'011010011101'}],
+  presets:[{label:'8-bit message',v:{m:'11010011',d:'00010100',k:'011010011101'}},{label:'Flip one bit',v:{m:'10101010',d:'00000001',k:'110010101100'}}],
+  build(v){
+    const gen='10011',m=bitsIn(v.m,'message M',4,12),n=m.length,d=bitsIn(v.d,'the flip mask Δ',n,n),k=bitsIn(v.k,'the keystream',n+4,n+4);
+    const icv=crcRem(m,gen),pt=m+icv,ct=xorStr(pt,k),cd=crcRem(d,gen),mask=d+cd,c2=xorStr(ct,mask),dec=xorStr(c2,k),m2=dec.slice(0,n),icv2=dec.slice(n),chk=crcRem(m2,gen);
+    const steps=[
+      {t:'Sender adds the ICV',n:`ICV = CRC(M) = <b class="mono">${icv}</b>, appended to the payload: M ‖ ICV.`,snap:{ph:0}},
+      {t:'RC4 encrypts',n:`Ciphertext = (M ‖ ICV) ⊕ keystream = <b class="mono">${ct}</b>.`,snap:{ph:1}},
+      {t:'Attacker builds a patch',n:`No key needed: the attacker picks Δ = <b class="mono">${d}</b> and computes CRC(Δ) = <b class="mono">${cd}</b> in the open.`,snap:{ph:2}},
+      {t:'Patch the ciphertext',n:`C′ = C ⊕ (Δ ‖ CRC(Δ)) = <b class="mono">${c2}</b>. XOR passes straight through the encryption.`,snap:{ph:3}},
+      {t:'Receiver decrypts',n:`C′ ⊕ keystream = (M ⊕ Δ) ‖ (ICV ⊕ CRC(Δ)) = <b class="mono">${m2} ‖ ${icv2}</b>.`,snap:{ph:4}},
+      {t:chk===icv2?'ICV check passes':'ICV check',n:`CRC(M ⊕ Δ) = <b class="mono">${chk}</b> ${chk===icv2?'equals':'vs.'} the received ICV <b class="mono">${icv2}</b>${chk===icv2?', so the modified frame is <b>accepted</b>. CRC(A ⊕ B) = CRC(A) ⊕ CRC(B) is exactly the linearity WEP relied on. WPA adds the keyed Michael MIC to stop this.':'.'}`,snap:{ph:5}}];
+    return {steps,
+      setup(st){return bitRows(st,n,[['m','M ‖ ICV'],['k','Keystream'],['c','Ciphertext C'],['p','Δ ‖ CRC(Δ)'],['c2','C′ = C ⊕ patch'],['dec','Decrypted'],['chk','CRC check']],{gap:4});},
+      paint(c,s){const p=s.ph;fillRow(c.m,pt,{cls:p===0?'is-p':''});fillRow(c.k,k,{show:p>=1});fillRow(c.c,ct,{show:p>=1,cls:p===1?'is-cov':''});
+        fillRow(c.p,mask,{show:p>=2,cls:p===2||p===3?'is-cur':''});fillRow(c.c2,c2,{show:p>=3,cls:p===3?'is-cov':''});
+        fillRow(c.dec,dec,{show:p>=4,cls:p===4?'is-p':''});fillRow(c.chk,m2+chk,{show:p>=5,cls:p>=5?(chk===icv2?'is-good':'is-bad'):''});
+        if(p>=4)for(let i=0;i<n;i++)if(d[i]==='1')c.dec.cells[i].className='bit is-bad';}};
+  }});
+
+/* ---- TKIP sequence counter ---- */
+defCalc({id:'tkip-tsc',group:'Wireless security',lec:'Lec 24b · 25a',title:'TKIP sequence counter',
+  blurb:'Split the 48-bit TSC the way TKIP does: the upper 32 bits feed phase 1 key mixing and the Extended IV, the lower 16 bits feed phase 2 and the IV field. Then run the receiver’s replay check.',
+  inputs:[{id:'t',label:'TSC of this frame (decimal)',type:'number',value:'70000',min:1,step:'1'},{id:'l',label:'Last TSC the receiver accepted',type:'number',value:'69999',min:0,step:'1'}],
+  presets:[{label:'Next frame',v:{t:'70000',l:'69999'}},{label:'Replayed frame',v:{t:'65540',l:'70000'}},{label:'Crosses 65 536',v:{t:'65536',l:'65535'}}],
+  build(v){
+    const t=intIn(v.t,'the TSC',1,2**48-1),last=intIn(v.l,'the last TSC',0,2**48-1);
+    const bin=t.toString(2).padStart(48,'0'),up=bin.slice(0,32),lo=bin.slice(32),tsc1=parseInt(lo.slice(0,8),2),tsc0=parseInt(lo.slice(8),2),dummy=(tsc1|0x20)&0x7f,hx=x=>x.toString(16).toUpperCase().padStart(2,'0');
+    const ok=t>last;
+    const steps=[
+      {t:'48-bit counter',n:`TSC = ${t.toLocaleString()} = <span class="mono">${bin.replace(/(.{8})/g,'$1 ').trim()}</span>. It starts at 1 for each new temporal key and goes up by 1 every frame.`,snap:{ph:0}},
+      {t:'Upper 32 bits',n:`Upper 32 bits = ${parseInt(up,2).toLocaleString()}. They go into <b>phase 1</b> mixing (with the TK and the transmitter MAC address, making the TTAK) and into the 4-byte <b>Extended IV</b> field. Phase 1 only needs recomputing every 65 536 frames.`,snap:{ph:1}},
+      {t:'Lower 16 bits',n:`Lower 16 bits = ${parseInt(lo,2).toLocaleString()} (bytes TSC1 = 0x${hx(tsc1)}, TSC0 = 0x${hx(tsc0)}). They go into <b>phase 2</b> mixing every frame and into the IV field.`,snap:{ph:2}},
+      {t:'The 24-bit RC4 IV',n:`IV = TSC1 ‖ (TSC1 | 0x20) & 0x7F ‖ TSC0 = <b class="mono">0x${hx(tsc1)} 0x${hx(dummy)} 0x${hx(tsc0)}</b>. The counter sits in the first and third bytes; the middle byte is chosen to avoid weak RC4 IVs. The RC4 seed is this 24-bit IV + a 104-bit per-packet key.`,snap:{ph:3}},
+      {t:ok?'Accepted':'Rejected as a replay',n:ok?`${t.toLocaleString()} &gt; ${last.toLocaleString()}, the last accepted value, so the frame is <b>accepted</b> and the receiver remembers ${t.toLocaleString()}.`:`${t.toLocaleString()} ≤ ${last.toLocaleString()}, the last accepted value, so the receiver <b>discards</b> the frame as a replay.`,snap:{ph:4}}];
+    return {steps,
+      setup(st){const g=h('div',{class:'tsc-wrap'});const cells=[];const names=['upper 32 bits → phase 1 + Extended IV','lower 16 bits → phase 2 + IV field'];
+          [[0,32],[32,48]].forEach(([a,b2],gi)=>{const grp=h('div',{class:'tsc-grp'},h('div',{class:'hl'},names[gi]));const row=h('div',{class:'tsc-row'});for(let i=a;i<b2;i+=8){const by=h('div',{class:'tsc-byte'});for(let j=i;j<i+8;j++){const c=h('div',{class:'bit'},bin[j]);by.append(c);cells.push(c);}row.append(by);}grp.append(row);g.append(grp);});
+        const lines=h('div',{class:'calc-lines',style:'margin-top:14px'});const L=['Phase 1 + Extended IV ← upper 32 bits','Phase 2 + IV field ← lower 16 bits',`IV bytes: 0x${hx(tsc1)} · 0x${hx(dummy)} · 0x${hx(tsc0)}`,ok?'Replay check: accepted':'Replay check: rejected'].map(x=>{const d=h('div',null,x);lines.append(d);return d;});
+        st.append(g,lines);return {cells,L};},
+      paint(c,s){c.cells.forEach((b,i)=>{b.className='bit'+(s.ph===1&&i<32?' is-cov':'')+(s.ph===2&&i>=32?' is-p':'')+(s.ph===3&&i>=32?' is-p':'')+(s.ph===4?(ok?' is-good':' is-bad'):'');});c.L.forEach((d,i)=>d.style.opacity=i<s.ph?1:.12);}};
+  }});
+
+/* ---- 4-way handshake ---- */
+defCalc({id:'four-way',group:'Wireless security',lec:'Lec 24b · 25a',title:'WPA 4-way handshake',
+  blurb:'Follow the four EAPOL-Key messages between the station and the AP: where the PMK comes from, how both sides derive the same PTK without sending it, and what each message proves.',
+  inputs:[{id:'mode',label:'WPA mode',type:'select',value:'psk',options:[['psk','Personal (PSK)'],['ent','Enterprise (802.1X/EAP)']]}],
+  presets:[{label:'WPA-Personal',v:{mode:'psk'}},{label:'WPA-Enterprise',v:{mode:'ent'}}],
+  build(v){
+    const psk=v.mode!=='ent';
+    const steps=[
+      {t:'Both sides hold the PMK',n:psk?'WPA-Personal: PMK = PBKDF2(passphrase, SSID, 4096 iterations) → 256 bits. The passphrase is 8–63 characters, and the SSID acts as the salt.':'WPA-Enterprise: the client and the RADIUS server run an EAP method through the AP (802.1X). It produces the MSK; the server hands keying material to the AP, so both hold the PMK.',snap:{m:0}},
+      {t:'Pick fresh nonces',n:'The AP picks a random 256-bit <b>ANonce</b>, and the station picks a random 256-bit <b>SNonce</b>. Fresh nonces make every session’s PTK different.',snap:{m:0,n:1}},
+      {t:'Message 1: ANonce',n:'The AP sends its ANonce in the clear. Nothing here is secret.',snap:{m:1}},
+      {t:'Station derives the PTK',n:'PTK = PRF(PMK, "Pairwise key expansion", min/max of the two MAC addresses, min/max of ANonce and SNonce) → 512 bits, split into KCK, KEK, TK and two MIC keys.',snap:{m:1,ptkS:1}},
+      {t:'Message 2: SNonce + MIC',n:'The station sends its SNonce with a <b>MIC computed with the KCK</b>. Only someone who knows the PMK could produce that MIC.',snap:{m:2,ptkS:1}},
+      {t:'AP derives and checks',n:'With both nonces the AP derives the same PTK and verifies the MIC, which proves the station knows the PMK. It prepares the group key, GTK.',snap:{m:2,ptkS:1,ptkA:1}},
+      {t:'Message 3: MIC + encrypted GTK',n:'The AP sends a MIC (proving it knows the PMK too) and the <b>GTK encrypted with the KEK</b>, for broadcast and multicast traffic.',snap:{m:3,ptkS:1,ptkA:1}},
+      {t:'Message 4: MIC',n:'The station confirms with a final MIC. Both sides install their keys.',snap:{m:4,ptkS:1,ptkA:1}},
+      {t:'Encrypted data flows',n:psk?'Data is now protected with the TK (TKIP in WPA, AES-CCMP in WPA2). Weak spot: anyone who captures messages 1–2 can test passphrase guesses <b>offline</b> against the MIC, so weak passphrases fall to dictionary attacks.':'Data is now protected with the TK. Each user has their own credentials and their own PMK, so one leaked password does not expose everyone, unlike a shared PSK.',snap:{m:5,ptkS:1,ptkA:1}}];
+    return {steps,
+      setup(st){const W=720,H=410,xs=140,xa=580;const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart hs',role:'img','aria-label':'4-way handshake sequence diagram'});
+        const box=(x,t1,t2)=>{const g=sv('g');g.append(sv('rect',{x:x-95,y:8,width:190,height:44,rx:8,class:'hs-box'}),sv('text',{x,y:27,'text-anchor':'middle',class:'hs-t'},t1),sv('text',{x,y:44,'text-anchor':'middle'},t2));return g;};
+        svg.append(box(xs,'Station (supplicant)','SNonce · MAC SA'),box(xa,'AP (authenticator)','ANonce · MAC AA'),sv('line',{x1:xs,y1:52,x2:xs,y2:H-10,class:'hs-life'}),sv('line',{x1:xa,y1:52,x2:xa,y2:H-10,class:'hs-life'}));
+        const tag=(x,y,t)=>{const g=sv('g');g.append(sv('rect',{x:x-78,y:y-14,width:156,height:24,rx:6,class:'hs-tag'}),sv('text',{x,y:y+3,'text-anchor':'middle'},t));svg.append(g);return g;};
+        const pmkS=tag(xs,74,'PMK'),pmkA=tag(xa,74,'PMK'),nS=tag(xs,104,'SNonce'),nA=tag(xa,104,'ANonce');
+        const msg=(y,dir,t)=>{const g=sv('g',{class:'hs-msg'});const x1=dir>0?xs:xa,x2=dir>0?xa:xs;g.append(sv('line',{x1,y1:y,x2:x2-dir*8,y2:y}),sv('path',{d:`M ${x2} ${y} l ${-dir*12} -6 l 0 12 z`}),sv('text',{x:(xs+xa)/2,y:y-8,'text-anchor':'middle'},t));svg.append(g);return g;};
+        const M=[msg(150,-1,'1. EAPOL-Key (ANonce)'),msg(214,1,'2. EAPOL-Key (SNonce, MIC)'),msg(278,-1,'3. EAPOL-Key (MIC, encrypted GTK)'),msg(330,1,'4. EAPOL-Key (MIC)')];
+        const ptkS=tag(xs,182,'derive PTK'),ptkA=tag(xa,246,'derive PTK · check MIC');
+        const done=sv('g');done.append(sv('rect',{x:150,y:358,width:420,height:34,rx:8,class:'hs-done'}),sv('text',{x:360,y:380,'text-anchor':'middle'},'Install PTK + GTK → encrypted data'));svg.append(done);
+        st.append(h('div',{class:'scrollx'},svg));return {pmkS,pmkA,nS,nA,M,ptkS,ptkA,done};},
+      paint(c,s){const z=s.snap||s;const on=(e,b)=>{e.style.opacity=b?1:.1;e.style.transition='opacity .4s';};
+        on(c.pmkS,1);on(c.pmkA,1);on(c.nS,z.n||z.m>=1);on(c.nA,z.n||z.m>=1);c.M.forEach((g,i)=>{on(g,z.m>i);g.classList.toggle('cur',z.m===i+1);});on(c.ptkS,z.ptkS);on(c.ptkA,z.ptkA);on(c.done,z.m>=5);}};
+  }});
+
+const DRILLS=[];
+const match=(id,title,lec,prompt,pairs,o={})=>DRILLS.push({id,title,lec,prompt,kind:'match',items:pairs.map(p=>p[0]),slots:pairs.map(p=>({label:p[1],answer:[p[0]]})),...o});
+const sortD=(id,title,lec,prompt,buckets,items)=>DRILLS.push({id,title,lec,prompt,kind:'sort',items:items.map(x=>x[0]),slots:buckets.map((b,i)=>({label:b,multi:true,answer:items.filter(x=>x[1]===i).map(x=>x[0])}))});
+const order=(id,title,lec,prompt,items)=>DRILLS.push({id,title,lec,prompt,kind:'order',items:[...items],slots:items.map((x,i)=>({label:String(i+1),answer:[x]}))});
+
+match('multiple-access','What does each method split?','Lec 19b','Drag each multiple-access method onto the resource it divides among users.',[['FDMA','Frequency: one band per user for the whole connection'],['TDMA','Time: each user gets the full band in its own slot'],['SDMA','Space: smart antennas, MIMO and beamforming'],['CDMA','Code: everyone uses the same band at the same time']]);
+sortD('antenna-families','Antenna families','Lec 17b','Sort each antenna into its family.',['Omnidirectional','Semi-directional','Highly directional'],[['Whip',0],['Dipole',0],['Yagi',1],['Sector',1],['Panel (patch)',1],['Parabolic dish',2],['Horn',2]]);
+match('mimo-uses','What each MIMO technique buys you','Lec 18','Match each technique with what it improves.',[['Spatial multiplexing','Higher data rate: parallel streams on one channel'],['Beamforming','Stronger signal toward one receiver, longer range'],['Spatial diversity','Reliability against fading, not extra rate'],['MU-MIMO','Different streams to several stations at once'],['Channel bonding','Two 20 MHz channels joined into one 40 MHz channel']]);
+sortD('isi-ici','ISI or ICI?','Lec 15','Is each item about inter-symbol or inter-carrier interference?',['ISI (inter-symbol)','ICI (inter-carrier)'],[['Multipath echoes arrive late',0],['A delayed copy spills into the next symbol',0],['Cured by a guard time longer than the delay spread',0],['Doppler effect',1],['Transmitter and receiver oscillators out of sync',1],['A frequency offset breaks subcarrier orthogonality',1]]);
+match('conv-terms','Convolutional coding terms','Lec 16','Match each term with its meaning.',[['Constraint length K','How many consecutive input bits affect each output'],['Code rate k/n','Input data bits per output coded bit'],['Tail bits','K − 1 zeros that return the encoder to state 00'],['Trellis diagram','The state diagram unrolled over time'],['Viterbi algorithm','Finds the most likely path through the trellis'],['Interleaving','Spreads consecutive coded bits over non-adjacent subcarriers']]);
+match('standards','802.11 standards and their hallmark','Lec 17a, 18, 19a','Match each standard with what defines it.',[['802.11a','OFDM at 5 GHz, up to 54 Mbps'],['802.11b','DSSS/CCK at 2.4 GHz, up to 11 Mbps'],['802.11g','OFDM at 2.4 GHz, backward compatible with b'],['802.11n','Up to 4×4 MIMO, 40 MHz bonding, 600 Mbps'],['802.11ac','5 GHz only, downlink MU-MIMO, 160 MHz'],['802.11ad','60 GHz WiGig, short range, about 7 Gbps'],['802.11ah','Below 1 GHz (HaLow), long-range IoT'],['802.11af','Unused TV channels (white spaces)'],['802.11be','Wi-Fi 7: MLO, 4096-QAM, 320 MHz']]);
+match('protection','802.11g protection modes','Lec 17a','Match each statement with the mechanism it describes.',[['CTS-to-self','Station sends a CTS to its own address; lower overhead'],['Full RTS/CTS','Sender and receiver both reserve the medium; best against hidden nodes'],['NAV','Timer stations set from the Duration field, then stay quiet'],['Beacon protection bit','Tells every station in the BSS that protection is on']]);
+sortD('code-types','PN sequence or orthogonal code?','Lec 19b–20','Sort the spreading codes.',['PN sequence','Orthogonal code'],[['Barker code',0],['m-sequence (LFSR)',0],['Gold code',0],['Walsh code',1],['OVSF code',1]]);
+order('interframe-spaces','Interframe spaces, shortest first','Lec 21','The shortest gap has the highest priority. Put them in order, shortest first.',['SIFS (ACK, CTS)','PIFS (point coordinator)','DIFS (normal DCF access)','EIFS (after a corrupted frame)']);
+match('csma','CSMA variants','Lec 21','What does each variant do?',[['1-persistent','Busy: keep sensing, send the instant it goes idle'],['Non-persistent','Busy: wait a random time without sensing, then retry'],['p-persistent','Idle: send with probability p, else wait one slot'],['CSMA/CD','Detects a collision while sending, aborts, backs off'],['CSMA/CA','Senses, random backoff, ACKs, optional RTS/CTS']]);
+match('ds-flags','To DS / From DS','Lec 20 · HW5','Match each flag pair with the kind of frame.',[['To DS 1, From DS 0','Station to AP: entering the DS'],['To DS 0, From DS 1','AP to station: leaving the DS'],['To DS 1, From DS 1','AP to AP over a WDS (uses Address 4)'],['To DS 0, From DS 0','Ad hoc, station to station']]);
+DRILLS.push({id:'wds-addresses',title:'Fill in the WDS address fields',lec:'Lec 20 · HW5',kind:'fields',prompt:'STA1 (on AP1) sends to STA2 (on AP2) over a WDS link. Drop a device into every address field that is used.',
+  items:['AP1','STA1','STA2','AP2','AP1','STA2','STA1','STA2','AP2','STA1'],
+  slots:[{group:'Hop 1: STA1 → AP1',sub:'To DS 1, From DS 0',label:'Address 1 (RA, BSSID)',answer:['AP1']},{group:'Hop 1: STA1 → AP1',label:'Address 2 (TA, SA)',answer:['STA1']},{group:'Hop 1: STA1 → AP1',label:'Address 3 (DA)',answer:['STA2']},
+    {group:'Hop 2: AP1 → AP2',sub:'To DS 1, From DS 1',label:'Address 1 (RA)',answer:['AP2']},{group:'Hop 2: AP1 → AP2',label:'Address 2 (TA)',answer:['AP1']},{group:'Hop 2: AP1 → AP2',label:'Address 3 (DA)',answer:['STA2']},{group:'Hop 2: AP1 → AP2',label:'Address 4 (SA)',answer:['STA1']},
+    {group:'Hop 3: AP2 → STA2',sub:'To DS 0, From DS 1',label:'Address 1 (RA, DA)',answer:['STA2']},{group:'Hop 3: AP2 → STA2',label:'Address 2 (TA, BSSID)',answer:['AP2']},{group:'Hop 3: AP2 → STA2',label:'Address 3 (SA)',answer:['STA1']}]});
+order('generations','Cellular generations, oldest first','Lec 21','Put the systems in order.',['AMPS (1G, analog)','GSM (2G, digital voice)','UMTS (3G, WCDMA)','LTE (4G, all-IP)','NR (5G)']);
+sortD('components','Which network is it part of?','Lec 21–22a','Sort each component into its generation.',['GSM (2G)','LTE (4G)','5G NR'],[['BTS',0],['BSC',0],['MSC',0],['HLR',0],['VLR',0],['eNodeB',1],['MME',1],['SGW',1],['PGW',1],['HSS',1],['gNB',2],['AMF',2],['SMF',2],['UPF',2],['UDM',2],['AUSF',2],['PCF',2]]);
+match('lte-roles','LTE core: who does what?','Lec 21','Match each LTE element with its job.',[['eNodeB','Radio link to the phone; encrypts it'],['MME','Paging, handover instructions, authentication'],['SGW','Routes the UE’s IP traffic, QoS, data billing'],['PGW','Gateway to external networks; assigns IP addresses'],['HSS','Subscriber database and key material (HLR + AuC)'],['IMS','Voice over IP with SIP and RTP']]);
+match('lte-5g','5G functions and their LTE counterpart','Lec 22a','Drag each 5G name onto the LTE element whose job it took over.',[['gNB','eNodeB'],['AMF','MME (access, mobility, paging)'],['UPF','SGW + PGW (user-plane routing)'],['UDM','HSS (subscriber data)']]);
+order('gsm-handoff','GSM handoff with a common MSC','Lec 22b','Put the eight handoff steps in order.',['Old BTS warns the MSC and lists candidate BTSs','MSC sets up a path to the new BTS','New BTS allocates a radio channel','New BTS tells the MSC and old BTS it is ready','Old BTS tells the mobile to hand off','Mobile and new BTS activate the channel','Mobile reports completion; MSC reroutes the call','Old BTS resources are released']);
+match('mobile-ip','Mobility vocabulary','Lec 22b','Match each term with its definition.',[['Home agent','Forwards packets for the mobile while it is away'],['Foreign agent','Handles mobility inside the visited network'],['Care-of address','The mobile’s address in the visited network'],['Permanent address','Always reaches the mobile, from its home network'],['Correspondent','The host that wants to talk to the mobile'],['Anchor MSC','First MSC of a call; stays in the path as you move']]);
+sortD('switching','Circuit or packet switching?','Lec 21 · HW5','Sort each statement.',['Circuit switching','Packet switching'],[['Dedicated connection for the whole call',0],['Resources stay reserved during silence',0],['Traditional GSM voice',0],['Shares resources among many users',1],['Efficient for bursty data',1],['Delay varies with congestion',1],['LTE data and VoLTE',1],['GPRS',1]]);
+match('security-goals','Security goals and their tools','Lec 23','Match each goal with how it is achieved.',[['Confidentiality','Encryption (AES, RSA)'],['Integrity','Hash-based MAC or HMAC'],['Availability','Firewalls, IDS, load balancers'],['Authenticity','Digital signatures (RSA, DSA, ECDSA)'],['Accountability','Logging and auditing']]);
+sortD('ciphers','Symmetric or asymmetric?','Lec 23','Sort the ciphers and ideas.',['Symmetric (shared key)','Asymmetric (public/private key)'],[['DES',0],['AES',0],['IDEA',0],['Caesar cipher',0],['RSA',1],['Anyone encrypts with the receiver’s public key',1],['Signing with a private key',1]]);
+match('wep-frame','Parts of a WEP frame','Lec 24a','Match each field of a WEP-encrypted frame with what it holds.',[['MAC header','Unencrypted 802.11 header'],['IV','24 bits, sent in plaintext'],['Key ID','2 bits picking one of up to four WEP keys'],['Payload','Frame body, encrypted with RC4'],['ICV','Encrypted CRC-32 of the plaintext payload']]);
+match('wep-flaws','Why WEP breaks','Lec 24a','Match each WEP weakness with what an attacker does with it.',[['24-bit IV space','IVs repeat, so keystreams repeat'],['Weak IVs in RC4','Recover the secret key from many packets'],['CRC-32 ICV','Flip bits and fix the checksum without the key'],['No replay protection','Re-send captured ARP packets'],['Static, manual keys','One leaked key exposes the whole network'],['Shared-key authentication','Reuse a sniffed keystream to authenticate'],['Unauthenticated beacons','Lure stations to a rogue AP']]);
+sortD('wep-vs-tkip','WEP or WPA (TKIP)?','Lec 24a–25a','Sort each feature into the protocol that has it.',['WEP','WPA with TKIP','Both'],[['24-bit IV',0],['No key management protocol',0],['Same static key for every packet',0],['48-bit IV / sequence counter',1],['Per-packet key mixing',1],['Michael MIC',1],['4-way handshake',1],['Replay protection',1],['RC4 stream cipher',2],['CRC-32 ICV',2]]);
+match('key-hierarchy','WPA key hierarchy','Lec 24b','Match each key with where it comes from or what it does.',[['MSK','Made by EAP authentication in WPA-Enterprise'],['PMK','256-bit master key; PBKDF2(passphrase, SSID) in PSK mode'],['PTK','512 bits from PMK, both nonces and both MAC addresses'],['GTK','Temporal key for broadcast and multicast'],['TTAK','Phase 1 output: TK mixed with the transmitter address']]);
+match('ptk-parts','Slicing the PTK','Lec 24b','The 64-byte PTK is split into five keys. Match each one with its job.',[['KCK (16 bytes)','Protects the 4-way handshake messages (their MIC)'],['KEK (16 bytes)','Encrypts key material such as the GTK'],['TK (16 bytes)','Encrypts the data frames'],['Tx MIC key (8 bytes)','Michael MIC, one direction'],['Rx MIC key (8 bytes)','Michael MIC, the other direction']]);
+order('handshake-order','The 4-way handshake','Lec 25a','Put the handshake in order.',['Both sides already hold the PMK','AP → STA: ANonce','STA derives the PTK','STA → AP: SNonce + MIC','AP derives the PTK and checks the MIC','AP → STA: MIC + encrypted GTK','STA → AP: MIC','Both install keys; encrypted data flows']);
+order('dot1x-order','802.1X authentication','Lec 25a','Put the 802.1X steps in order.',['Client associates with the AP','AP blocks normal traffic and starts EAP','AP sends EAP-Request/Identity','Client answers; AP forwards it to the server','Client and server run the EAP method','Server and client share the MSK; AP gets keying material','Client and AP run the 4-way handshake']);
+match('dot1x-roles','802.1X roles','Lec 25a','Match each 802.1X role with its example.',[['Supplicant','The wireless client'],['Authenticator','The access point'],['Authentication server','A RADIUS server']]);
+match('eap-methods','EAP methods','Lec 25a','Match each EAP method with its description.',[['EAP-TLS','Certificates on both sides; mutual authentication'],['EAP-TTLS','TLS tunnel with a server certificate; any inner login'],['PEAP','TLS tunnel, usually with MSCHAPv2 inside'],['LEAP','Cisco legacy; falls to offline dictionary attacks'],['EAP-MD5','No mutual auth and no session keys; unsuitable for WPA'],['EAP-SIM','Uses GSM SIM credentials']]);
+sortD('psk-vs-ent','WPA-Personal or WPA-Enterprise?','Lec 25a','Sort each statement.',['Personal (PSK)','Enterprise (802.1X)'],[['No authentication server needed',0],['PMK from a passphrase and the SSID',0],['Everyone shares one passphrase',0],['Captured handshakes allow offline guessing',0],['Needs a RADIUS server',1],['Uses EAP methods such as EAP-TLS',1],['Per-user credentials, managed centrally',1],['PMK comes from the MSK',1]]);
+sortD('rsn-algos','RSN: which service does each algorithm serve?','Lec 25a','Sort each algorithm under the RSN service it provides.',['Confidentiality','Integrity & data origin authentication','Key generation'],[['TKIP (RC4)',0],['CCM (AES-CTR)',0],['NIST Key Wrap',0],['HMAC-MD5',1],['TKIP (Michael MIC)',1],['CCM (AES-CBC-MAC)',1],['RFC 1750',2]]);
+order('android-stack','Android software stack, bottom up','Lec 25b','Put the layers in order, starting with the lowest.',['Linux kernel','Hardware Abstraction Layer (HAL)','Native libraries + Android Runtime (ART)','Android framework (APIs)','Applications']);
+match('android-isolation','How Android keeps apps apart','Lec 25b','Match each mechanism with what it does.',[['DAC (unique UID per app)','File permissions keep app A out of app B’s files'],['MAC (SELinux)','System-wide rules that even root services must obey'],['Process isolation','Each app gets its own virtual address space'],['Verified Boot','Checks system software at startup; blocks rollback'],['ASLR','Randomizes memory locations'],['NX','Blocks running code from data memory'],['App signing','Proves integrity and lets updates come from the same developer']]);
+sortD('android-perms','Android permission categories','Lec 25b','Sort each permission into its category.',['Normal','Dangerous','Signature','Special'],[['INTERNET',0],['CAMERA',1],['Location and microphone access',1],['A service only the same developer’s apps may use',2],['WRITE_SETTINGS',3]]);
+match('android-components','Inside an Android app','Lec 25b','Match each part of an app with its role.',[['AndroidManifest.xml','Declares components, permissions and android:exported'],['Activity','A screen the user interacts with'],['Service','Background work with no UI (music playback)'],['Broadcast receiver','Reacts to system or app events (device startup)'],['Content provider','Controlled access to app data (contacts)'],['SharedPreferences','Key-value settings, not encrypted by default']]);
+sortD('android-tools','Android security analysis tools','Lec 25b','Sort each tool by the kind of analysis it is for.',['Static analysis','Dynamic analysis & forensics','Network analysis','Automated'],[['AAPT',0],['JADX GUI',0],['Apktool / Dex2jar',0],['ADB',1],['Logcat / dumpsys',1],['SQLite Database Browser',1],['Burp Suite',2],['Packet Capture / Blokada',2],['MobSF',3]]);
+match('owasp','OWASP Mobile Top 10 (sample)','Lec 25b','Match each OWASP Mobile risk with an example of it.',[['M1 Improper Credential Usage','API keys hard-coded in the app'],['M5 Insecure Communication','Sending data over plain HTTP'],['M9 Insecure Data Storage','Tokens saved unencrypted in SharedPreferences'],['M10 Insufficient Cryptography','Weak or home-made encryption'],['M8 Security Misconfiguration','A component left android:exported="true"']]);
+
+
+/* ================= explanations for every drill ================= */
+const WHY={
+'multiple-access':{tip:'Ask “what gets sliced up?” The first letter tells you: Frequency, Time, Space, Code. Only CDMA lets everyone share the same frequency at the same time; the codes keep them apart.',
+ why:{'FDMA':'Frequency division: each user owns a slice of the spectrum for the whole call, like radio stations on different frequencies.',
+ 'TDMA':'Time division: users take turns on the full band in short slots. GSM combines this with FDMA.',
+ 'SDMA':'Space division: aim different beams at users in different places, so the same frequency serves several of them. That is why smart antennas and MIMO belong here.',
+ 'CDMA':'Code division: everyone transmits on the same band at the same time; each receiver pulls out its user with an orthogonal key code (HW5).'}},
+'antenna-families':{tip:'The narrower the beam, the farther it reaches and the more aiming it needs. Omni = everywhere nearby; semi-directional = one side or one sector; highly directional = point-to-point links.',
+ why:{'Whip':'A vertical rod radiates equally all around (360° horizontally), so it is omnidirectional.',
+ 'Dipole':'The basic omni antenna: a donut-shaped pattern around the element. Its gain is the 0 dBd reference (2.15 dBi).',
+ 'Yagi':'Rows of elements focus energy one way: semi-directional, good across a parking lot or down a hallway.',
+ 'Sector':'Covers a slice (for example 120°) of a full circle, like on cell towers: semi-directional.',
+ 'Panel (patch)':'A flat antenna that radiates forward from a wall. That is why it suited the long meeting room in HW4.',
+ 'Parabolic dish':'A dish concentrates the signal into a very narrow beam for long building-to-building links: highly directional.',
+ 'Horn':'A flared waveguide with a tight beam, used at high frequencies: highly directional.'}},
+'mimo-uses':{tip:'MIMO buys one of three things: more speed (parallel streams), more reach (beamforming), or more reliability (diversity). MU-MIMO spreads the streams across users; channel bonding isn’t MIMO at all, it’s a wider channel.',
+ why:{'Spatial multiplexing':'Sends different data streams from different antennas on the same channel, so the rate multiplies with the number of streams.',
+ 'Beamforming':'Adjusts each antenna’s phase so the signals add up toward one receiver: more signal strength and range, not more streams.',
+ 'Spatial diversity':'Sends or receives the same data over several paths; if one fades, another gets through. It adds reliability, not speed.',
+ 'MU-MIMO':'Multi-user MIMO serves several stations at once with separate streams (802.11ac: downlink only).',
+ 'Channel bonding':'Joins two adjacent 20 MHz channels into 40 MHz (802.11n). It widens the channel; it is not an antenna technique.'}},
+'isi-ici':{tip:'ISI is a TIME problem: late echoes overlap the next symbol, fixed by a guard time / cyclic prefix. ICI is a FREQUENCY problem: subcarriers drift and lose orthogonality (Doppler, oscillator mismatch). HW4 tested both.',
+ why:{'Multipath echoes arrive late':'Echoes arrive after the direct signal and smear into the next symbol. That is inter-SYMBOL interference.',
+ 'A delayed copy spills into the next symbol':'This is the definition of ISI: one symbol bleeding into the next one in time.',
+ 'Cured by a guard time longer than the delay spread':'If the guard time is longer than the longest echo delay, all the echoes die out before the next symbol is sampled. That cures ISI, not ICI.',
+ 'Doppler effect':'Movement shifts the frequency of each subcarrier, so they no longer line up: inter-CARRIER interference.',
+ 'Transmitter and receiver oscillators out of sync':'A mismatched local oscillator shifts every subcarrier in frequency, breaking orthogonality: ICI.',
+ 'A frequency offset breaks subcarrier orthogonality':'OFDM only works because subcarriers are orthogonal; any frequency offset lets them leak into each other. That is ICI.'}},
+'conv-terms':{tip:'Picture the encoder as a shift register: K is its length, the code rate counts bits in vs. bits out, tail bits empty the register, the trellis draws its states over time, and Viterbi walks that trellis backwards to decode (HW4).',
+ why:{'Constraint length K':'K = the number of input bits that influence one output (the current bit plus K − 1 remembered bits). K = 3 gives 2^(K−1) = 4 states.',
+ 'Code rate k/n':'k data bits in, n coded bits out. R = 1/3 means three coded bits per data bit.',
+ 'Tail bits':'K − 1 zeros flush the shift register back to state 00, so the decoder knows where the path ends.',
+ 'Trellis diagram':'The state diagram copied once per time step, so every possible input sequence becomes a path you can follow.',
+ 'Viterbi algorithm':'Keeps only the best (lowest-error) path into each state at every step, then traces back the most likely input.',
+ 'Interleaving':'Burst errors hit neighbouring subcarriers; interleaving spreads consecutive coded bits apart so a burst becomes scattered single errors the code can fix.'}},
+'standards':{tip:'Sort them by band and technique: b = 2.4 GHz DSSS; a = 5 GHz OFDM; g = a’s OFDM brought to 2.4 GHz; n adds MIMO; ac adds MU-MIMO and wider channels at 5 GHz; be (Wi-Fi 7) adds MLO. ad, ah and af are the odd bands: 60 GHz, below 1 GHz, TV white space.',
+ why:{'802.11a':'The first OFDM Wi-Fi: 5 GHz, 48 data subcarriers, up to 54 Mbps.',
+ '802.11b':'DSSS/CCK in the crowded 2.4 GHz band, up to 11 Mbps.',
+ '802.11g':'Same OFDM rates as a, but at 2.4 GHz, so it needs protection modes for b stations.',
+ '802.11n':'Introduced MIMO (up to 4 streams) and 40 MHz channel bonding, up to 600 Mbps.',
+ '802.11ac':'5 GHz only, up to 160 MHz channels, and downlink MU-MIMO.',
+ '802.11ad':'WiGig at 60 GHz: multi-gigabit but only across a room.',
+ '802.11ah':'HaLow below 1 GHz: low rate but long range, made for IoT sensors.',
+ '802.11af':'Uses unused TV channels (white spaces), which travel far.',
+ '802.11be':'Wi-Fi 7: Multi-Link Operation, 4096-QAM and 320 MHz channels.'}},
+'protection':{tip:'Protection exists because 802.11b stations can’t decode OFDM. So before an OFDM frame, the g station sends something b CAN read (a CTS, or RTS/CTS) whose Duration sets everyone’s NAV, and b stations stay quiet.',
+ why:{'CTS-to-self':'One short CTS addressed to yourself reserves the medium. Cheapest option, but it doesn’t solve hidden nodes near the receiver.',
+ 'Full RTS/CTS':'The receiver answers with a CTS too, so stations hidden from the sender also hear the reservation. More overhead, better protection.',
+ 'NAV':'The Network Allocation Vector is a countdown each station sets from the Duration field; while it runs, the station treats the medium as busy.',
+ 'Beacon protection bit':'The AP announces in its beacons that a b station is present, so every g station turns protection on.'}},
+'code-types':{tip:'PN sequences only LOOK random and have good autocorrelation (great for sync and spreading); orthogonal codes cancel each other exactly when lined up (great for separating users, as in HW5).',
+ why:{'Barker code':'A short pseudo-noise sequence (11 chips in 802.11b DSSS) with sharp autocorrelation.',
+ 'm-sequence (LFSR)':'Generated by a linear feedback shift register; an n-bit LFSR repeats after 2^n − 1 chips. Pseudo-random, not orthogonal.',
+ 'Gold code':'Built by combining two m-sequences; used in GPS. Still PN, with low cross-correlation but not zero.',
+ 'Walsh code':'Rows of a Hadamard matrix: every pair has dot product 0, so they are truly orthogonal (used in CDMA systems).',
+ 'OVSF code':'Orthogonal Variable Spreading Factor codes (UMTS) keep orthogonality even with different code lengths.'}},
+'interframe-spaces':{tip:'Shorter wait = higher priority. SIFS lets the ACK or CTS go first without anyone cutting in; PIFS lets the point coordinator in next; DIFS is everyone’s normal wait; EIFS is the long, cautious wait after a bad frame. Remember “S-P-D-E”.',
+ why:{'SIFS (ACK, CTS)':'Shortest, so the reply to a frame (ACK, CTS) always wins the medium immediately.',
+ 'PIFS (point coordinator)':'SIFS + one slot: the point coordinator (PCF) can grab the medium before normal stations.',
+ 'DIFS (normal DCF access)':'SIFS + two slots: the regular wait before a station contends with backoff.',
+ 'EIFS (after a corrupted frame)':'Longest: after a corrupted frame, a station waits long enough for any ACK it couldn’t decode.'}},
+'csma':{tip:'The persistent variants differ in what they do when the channel is BUSY (1-persistent: pounce; non-persistent: walk away) or IDLE (p-persistent: roll a die). CD detects collisions on a wire; CA avoids them on radio, where you can’t hear while sending.',
+ why:{'1-persistent':'Keeps listening and sends with probability 1 the moment it goes idle, so everyone waiting collides at once.',
+ 'Non-persistent':'If busy, waits a random time before sensing again: fewer collisions, more delay.',
+ 'p-persistent':'When idle, sends with probability p, otherwise waits a slot. Used in slotted channels.',
+ 'CSMA/CD':'Ethernet: listens while sending, stops on a collision, sends a jam signal and backs off.',
+ 'CSMA/CA':'Wi-Fi: can’t detect collisions while transmitting, so it avoids them with backoff, ACKs and optional RTS/CTS.'}},
+'ds-flags':{tip:'Read the flags as directions relative to the Distribution System: To DS = heading into the wired side through an AP; From DS = coming out of it. Both = AP to AP, the only case that needs a 4th address (HW5).',
+ why:{'To DS 1, From DS 0':'A station hands its frame to its AP to go into the DS. Address 1 = AP (RA, BSSID), Address 3 = final DA.',
+ 'To DS 0, From DS 1':'The AP delivers a frame out of the DS to a station. Address 2 = AP (TA, BSSID), Address 3 = original SA.',
+ 'To DS 1, From DS 1':'The frame stays inside the DS on a wireless AP-to-AP (WDS) link: RA, TA, DA and SA are four different devices, so Address 4 holds the SA.',
+ 'To DS 0, From DS 0':'No DS involved: two stations talk directly (ad hoc / IBSS). Address 3 holds the BSSID.'}},
+'wds-addresses':{tip:'Address 1 is ALWAYS who receives this hop (RA), Address 2 ALWAYS who transmits it (TA). The end points STA1 (SA) and STA2 (DA) never change; they fill whichever fields are left. Only the AP-to-AP hop needs all four (HW5 2b).',
+ slots:['AP1 receives the first hop, so it is the RA, and as STA1’s AP it is also the BSSID.','STA1 sends this hop (TA) and created the data (SA).','The final destination STA2 goes in Address 3 when To DS = 1, From DS = 0.',
+ 'AP2 receives the WDS hop: RA.','AP1 transmits the WDS hop: TA.','With both flags set, Address 3 is the DA: STA2.','Address 4 exists only for 1/1 frames and carries the original SA: STA1.',
+ 'STA2 receives this hop and is the final destination: RA and DA.','AP2 transmits the last hop and, as STA2’s AP, is the BSSID.','With To DS 0, From DS 1, Address 3 holds the original source STA1, so STA2 knows who sent it.']},
+'generations':{tip:'Each generation fixed the last one’s limit: 1G analog voice → 2G digital voice (GSM) → 3G faster data with WCDMA → 4G all-IP (even voice is packets, VoLTE) → 5G more speed, lower latency, many devices.',
+ why:{'AMPS (1G, analog)':'Analog FDMA voice, no encryption: the first cellular generation.',
+ 'GSM (2G, digital voice)':'Digital voice with FDMA + TDMA and SIM-based authentication.',
+ 'UMTS (3G, WCDMA)':'Wideband CDMA for higher data rates; voice still circuit switched.',
+ 'LTE (4G, all-IP)':'All-IP core: no circuit-switched domain, which is why early LTE needed CSFB for calls (HW5).',
+ 'NR (5G)':'New Radio with a service-based core (AMF, SMF, UPF…).'}},
+'components':{tip:'Learn one row per job and map it across generations: radio station BTS → eNodeB → gNB; control MSC → MME → AMF/SMF; user data routing → SGW/PGW → UPF; subscriber database HLR → HSS → UDM.',
+ why:{'BTS':'GSM base transceiver station: the radio tower.','BSC':'GSM base station controller: manages several BTSs.','MSC':'GSM mobile switching center: sets up calls, handles mobility, connects to the phone network.','HLR':'GSM home location register: permanent subscriber database in the home network.','VLR':'GSM visitor location register: who is currently in this area.',
+ 'eNodeB':'LTE base station; it took over the BSC’s job too.','MME':'LTE control: paging, handover, authentication.','SGW':'LTE serving gateway: routes the user’s IP packets.','PGW':'LTE packet gateway to the internet; assigns IP addresses.','HSS':'LTE subscriber server: HLR + AuC.',
+ 'gNB':'5G base station.','AMF':'5G access and mobility management (MME’s role).','SMF':'5G session management: sets up sessions, picks the UPF, DHCP.','UPF':'5G user plane function: routes the data (SGW + PGW).','UDM':'5G unified data management: the subscriber database.','AUSF':'5G authentication server function.','PCF':'5G policy control: who may use which service and with what bandwidth.'}},
+'lte-roles':{tip:'Split LTE into the radio (eNodeB), the control plane (MME), the data path (SGW → PGW → internet), the database (HSS) and voice (IMS).',
+ why:{'eNodeB':'The only radio element; it also encrypts the radio link.','MME':'The control brain: wakes phones (paging), tells them where to hand over, authenticates them with the HSS.','SGW':'Carries the user’s packets inside the network and anchors them during handovers.','PGW':'The door to the internet: hands out the IP address.','HSS':'Holds subscriber profiles and key material, like GSM’s HLR + AuC.','IMS':'Adds telephony to an all-IP network using SIP and RTP (VoLTE).'}},
+'lte-5g':{tip:'5G split LTE’s boxes into functions, but each old job still has a home: radio, control, data path, database.',
+ why:{'gNB':'The 5G radio station, successor of the eNodeB.','AMF':'Access and mobility: paging and handover, the MME’s control job.','UPF':'The user plane: forwards the data packets, the job of SGW + PGW.','UDM':'Unified data management: the subscriber database, like the HSS.'}},
+'gsm-handoff':{tip:'Prepare before you move: the old BTS asks, the MSC and new BTS get ready, and only THEN is the phone told to switch. Release the old resources last, so the call never drops.',
+ why:{'Old BTS warns the MSC and lists candidate BTSs':'The old BTS sees a weak signal (or wants to balance load) and starts the handoff.','MSC sets up a path to the new BTS':'The MSC reserves resources toward the new BTS first.','New BTS allocates a radio channel':'A free channel is reserved for the mobile.','New BTS tells the MSC and old BTS it is ready':'Only now is everything in place.','Old BTS tells the mobile to hand off':'The mobile is told to switch to the new BTS.','Mobile and new BTS activate the channel':'They exchange signals to bring the new channel up.','Mobile reports completion; MSC reroutes the call':'The MSC switches the call to the new path.','Old BTS resources are released':'Cleanup comes last.'}},
+'mobile-ip':{tip:'Think of moving house: the permanent address stays on your mail, the home agent forwards it, the foreign agent receives it at your new place, and the care-of address is the new place. A call’s anchor MSC is the same idea in GSM.',
+ why:{'Home agent':'Lives in the home network, intercepts packets for the mobile and tunnels them to the care-of address (indirect routing).','Foreign agent':'In the visited network: registers the mobile and unwraps the forwarded packets.','Care-of address':'The temporary address in the visited network; the home agent forwards to it.','Permanent address':'Never changes, so correspondents can always use it.','Correspondent':'Whoever is trying to reach the mobile.','Anchor MSC':'The first MSC of a call stays in the path while new MSCs chain on as the mobile moves.'}},
+'switching':{tip:'Circuit = a reserved lane for the whole trip, even when empty. Packet = shared roads used only while you drive. Bursty data loves packets; this was HW5 3c.',
+ why:{'Dedicated connection for the whole call':'Circuit switching sets the path up first and keeps it until hang-up.','Resources stay reserved during silence':'The core weakness of circuit switching: idle capacity nobody else can use.','Traditional GSM voice':'GSM calls run over the circuit-switched MSC domain.','Shares resources among many users':'Packets from many users interleave on the same links.','Efficient for bursty data':'Capacity is used only when there are packets to send.','Delay varies with congestion':'Packets may queue when links are busy, so delay and jitter vary.','LTE data and VoLTE':'LTE is all-IP: even voice is packets.','GPRS':'The packet-data add-on to GSM (2.5G).'}},
+'security-goals':{tip:'CIA + 2: Confidentiality hides, Integrity detects changes, Availability keeps it reachable, Authenticity proves who sent it, Accountability traces who did it.',
+ why:{'Confidentiality':'Only the intended parties can read it: encryption.','Integrity':'Any change is detected: a MAC or HMAC over the data.','Availability':'The service stays reachable: firewalls, IDS, load balancers against overload and attacks.','Authenticity':'Proves the source: only the private-key holder could make the signature.','Accountability':'Actions trace back to someone: logs, audits and signatures.'}},
+'ciphers':{tip:'Symmetric = one shared key, fast (DES, AES, WEP’s RC4). Asymmetric = a key pair: encrypt with the public key, sign with the private key (RSA).',
+ why:{'DES':'Symmetric 56-bit key on 64-bit blocks; breakable in hours today.','AES':'Symmetric 128-bit blocks, 128/192/256-bit keys; still secure, used by WPA2.','IDEA':'Symmetric 64-bit blocks with a 128-bit key.','Caesar cipher':'Shift every letter by the same secret amount: a (very weak) shared-key cipher.','RSA':'The classic public/private key algorithm.','Anyone encrypts with the receiver’s public key':'The public key is published; only the private key can decrypt.','Signing with a private key':'Only the owner can sign; anyone with the public key can verify.'}},
+'wep-frame':{tip:'Only the payload and its ICV are encrypted. Everything an attacker needs to start, the IV and Key ID, travels in the clear.',
+ why:{'MAC header':'Must stay readable so stations know where the frame goes.','IV':'24 bits sent in plaintext; combined with the key it seeds RC4. Too small, so it repeats.','Key ID':'2 bits select one of four static keys (6 bits reserved).','Payload':'The data, XORed with the RC4 keystream.','ICV':'A CRC-32 of the plaintext, encrypted with the payload. Linear and unkeyed, so it can be forged.'}},
+'wep-flaws':{tip:'Every WEP attack traces back to three design choices: a tiny IV, a linear unkeyed checksum, and one static shared key. WPA/TKIP fixes each one.',
+ why:{'24-bit IV space':'Only 16.7 million IVs: they run out in about 5 hours at 11 Mbps, and random IVs repeat after about 5,000 packets. Same IV = same keystream.','Weak IVs in RC4':'Certain IVs (first byte 3–7, second byte 255) leak key bytes; collect enough and the key falls out.','CRC-32 ICV':'CRC(A ⊕ B) = CRC(A) ⊕ CRC(B), and no key is involved, so flipped bits can be patched into the checksum.','No replay protection':'Nothing marks a frame as old, so captured ARP requests can be replayed to generate traffic.','Static, manual keys':'No key management protocol: everyone shares the same key and it is rarely changed.','Shared-key authentication':'One sniffed challenge/response reveals a keystream, which can answer any later challenge.','Unauthenticated beacons':'Stations can’t tell a real AP from a fake one, and forged deauth frames can kick clients off.'}},
+'wep-vs-tkip':{tip:'TKIP kept WEP’s RC4 hardware (so old devices could upgrade by firmware) but wrapped it in fixes: a 48-bit counter, per-packet keys, the Michael MIC and real key management.',
+ why:{'24-bit IV':'WEP’s IV is too small and repeats.','No key management protocol':'WEP keys are typed in by hand and never rotated.','Same static key for every packet':'WEP feeds the same key plus a short IV into RC4 for every frame.','48-bit IV / sequence counter':'TKIP’s TSC counts frames and never repeats under one key.','Per-packet key mixing':'Two-phase mixing makes a fresh RC4 key for every frame.','Michael MIC':'A keyed 64-bit integrity code that blocks the CRC bit-flipping trick.','4-way handshake':'Derives fresh session keys (PTK) from the PMK.','Replay protection':'Frames with a TSC that is not higher than the last one are dropped.','RC4 stream cipher':'TKIP kept RC4 so existing WEP hardware could run it.','CRC-32 ICV':'TKIP still carries the old 4-byte ICV, with the MIC added on top.'}},
+'key-hierarchy':{tip:'Top to bottom: authentication gives a master key (PMK, from the MSK or passphrase + SSID); the 4-way handshake turns it into temporal keys (PTK for unicast, GTK for broadcast); TKIP then mixes the TK into per-packet keys (TTAK).',
+ why:{'MSK':'WPA-Enterprise: the EAP exchange with the RADIUS server produces the Master Session Key, and the PMK is taken from it.','PMK':'The 256-bit master key both sides share. In PSK mode: PBKDF2(passphrase, SSID, 4096 iterations).','PTK':'Pairwise Transient Key: PRF of PMK, ANonce, SNonce and both MAC addresses, 512 bits, fresh every session.','GTK':'Group Temporal Key for broadcast/multicast, sent to stations in handshake message 3.','TTAK':'TKIP phase 1 output: TK + transmitter address + upper 32 bits of the TSC.'}},
+'ptk-parts':{tip:'16 + 16 + 16 + 8 + 8 = 64 bytes. Two keys protect the handshake itself (KCK signs, KEK wraps), one encrypts data (TK), two sign data (Michael, one per direction).',
+ why:{'KCK (16 bytes)':'Key Confirmation Key: computes the MIC on handshake messages 2–4, proving each side has the PMK.','KEK (16 bytes)':'Key Encryption Key: encrypts the GTK in message 3.','TK (16 bytes)':'Temporal Key: the key TKIP (or CCMP) encrypts data with.','Tx MIC key (8 bytes)':'Michael key for frames this side sends.','Rx MIC key (8 bytes)':'Michael key for frames this side receives. Separate keys per direction.'}},
+'handshake-order':{tip:'Nonces cross first (ANonce down, SNonce up), each side derives the PTK as soon as it has both nonces, MICs prove possession of the PMK, and the GTK rides in message 3. Message 4 is just “got it”.',
+ why:{'Both sides already hold the PMK':'From the passphrase (PSK) or from 802.1X/EAP (Enterprise), before the handshake starts.','AP → STA: ANonce':'Message 1: the AP’s random nonce, in the clear.','STA derives the PTK':'The station now has both nonces and both MAC addresses.','STA → AP: SNonce + MIC':'Message 2: the station’s nonce plus a MIC made with the KCK.','AP derives the PTK and checks the MIC':'A valid MIC proves the station knows the PMK.','AP → STA: MIC + encrypted GTK':'Message 3: the AP proves it knows the PMK too and sends the GTK under the KEK.','STA → AP: MIC':'Message 4 confirms.','Both install keys; encrypted data flows':'Now the TK protects data.'}},
+'dot1x-order':{tip:'802.1X is a locked door: you can reach the AP, but nothing else passes until a server vouches for you. Then the keys it hands out feed the same 4-way handshake as PSK.',
+ why:{'Client associates with the AP':'Association happens first; network access is still blocked.','AP blocks normal traffic and starts EAP':'Port-based access control: only EAP gets through.','AP sends EAP-Request/Identity':'The AP asks who the client is.','Client answers; AP forwards it to the server':'The AP relays the identity to the RADIUS server.','Client and server run the EAP method':'For example EAP-TLS with certificates; the AP just passes messages.','Server and client share the MSK; AP gets keying material':'Both ends derive the MSK; the server sends key material to the AP.','Client and AP run the 4-way handshake':'With the shared PMK, they derive the PTK exactly as in PSK mode.'}},
+'dot1x-roles':{tip:'Supplicant asks, authenticator guards the door, the authentication server decides.',
+ why:{'Supplicant':'The client that wants access and supplies credentials.','Authenticator':'The AP: blocks traffic and relays EAP messages, but does not check the credentials itself.','Authentication server':'Usually RADIUS: checks the credentials and hands key material to the AP.'}},
+'eap-methods':{tip:'Secure methods build a TLS tunnel first (TLS, TTLS, PEAP). The ones without a tunnel (LEAP, EAP-MD5) let an eavesdropper guess passwords offline.',
+ why:{'EAP-TLS':'Both client and server present X.509 certificates: mutual authentication, the strongest option.','EAP-TTLS':'Only the server needs a certificate; inside the tunnel the client can log in with a password.','PEAP':'Like TTLS, but the inner method is EAP, usually MSCHAPv2.','LEAP':'Cisco’s old password challenge-response with no tunnel: crackable offline.','EAP-MD5':'Password hash only: no mutual authentication and no keys, so unusable for WPA.','EAP-SIM':'Reuses GSM SIM authentication (Lec 21) for Wi-Fi.'}},
+'psk-vs-ent':{tip:'Personal = one shared password for everyone, no server. Enterprise = a RADIUS server checks each user, and keys come from EAP.',
+ why:{'No authentication server needed':'The AP and clients share the passphrase directly.','PMK from a passphrase and the SSID':'PMK = PBKDF2(passphrase, SSID, 4096).','Everyone shares one passphrase':'Leak it once and every client is exposed; changing it means reconfiguring all clients.','Captured handshakes allow offline guessing':'An attacker records messages 1–2 and tests passphrases against the MIC at home.','Needs a RADIUS server':'Enterprise mode authenticates every user centrally.','Uses EAP methods such as EAP-TLS':'802.1X carries EAP between client and server.','Per-user credentials, managed centrally':'Suits companies and universities: accounts can be revoked one by one.','PMK comes from the MSK':'The EAP exchange produces the MSK, which gives the PMK.'}},
+'rsn-algos':{tip:'RSN (802.11i) offers three services. Confidentiality hides the data, integrity proves it is unchanged and from the right sender, and key generation makes the keys. CCM appears twice because AES-CTR encrypts while AES-CBC-MAC authenticates.',
+ why:{'TKIP (RC4)':'TKIP’s encryption half, still RC4.','CCM (AES-CTR)':'The counter-mode part of CCMP encrypts the data.','NIST Key Wrap':'Encrypts key material such as the GTK.','HMAC-MD5':'A keyed hash for integrity (used on handshake messages).','TKIP (Michael MIC)':'TKIP’s integrity half.','CCM (AES-CBC-MAC)':'The CBC-MAC part of CCMP computes the integrity code.','RFC 1750':'Guidance for generating good random numbers, needed for keys and nonces.'}},
+'android-stack':{tip:'Build it like a house: the Linux kernel is the foundation, the HAL wires it to the hardware, ART and native libraries run the code, the framework offers APIs, and apps sit on top.',
+ why:{'Linux kernel':'Bottom layer: drivers, processes, UIDs and SELinux enforcement.','Hardware Abstraction Layer (HAL)':'Standard interfaces so the layers above don’t depend on specific hardware.','Native libraries + Android Runtime (ART)':'Runs app bytecode (DEX) and provides core C/C++ libraries.','Android framework (APIs)':'System services apps call, and where permissions are checked.','Applications':'Top layer: they reach everything through the framework.'}},
+'android-isolation':{tip:'Sandboxing happens at three levels: files (DAC with a UID per app), the whole system (MAC/SELinux), and memory (process isolation). Then Verified Boot, ASLR, NX and signing protect the system and the app updates.',
+ why:{'DAC (unique UID per app)':'Each app is its own Linux user, so file permissions keep app A out of app B’s private files.','MAC (SELinux)':'Rules the system defines and nobody can override, not even a root service.','Process isolation':'Each app has its own address space, so it can’t read another app’s memory.','Verified Boot':'Checks the system software at startup; rollback protection blocks older, vulnerable versions.','ASLR':'Randomizes where code and data sit in memory, so exploits can’t aim.','NX':'Marks data memory as non-executable, so injected code won’t run.','App signing':'Proves integrity, and Android only accepts updates signed with the same key.'}},
+'android-perms':{tip:'The categories follow the risk: harmless → granted at install (normal); private data or sensors → user approves at runtime (dangerous); same-developer sharing → signature; system-level changes → special, via Settings.',
+ why:{'INTERNET':'Low risk, granted automatically at install. That is why “zero-permission” apps can still send your data out.','CAMERA':'Private sensor, so the user approves it at runtime.','Location and microphone access':'Private data, so the user approves it at runtime.','A service only the same developer’s apps may use':'Signature permissions are granted only to apps signed with the same certificate.','WRITE_SETTINGS':'Changes system settings, so the user must enable it in Settings.'}},
+'android-components':{tip:'The manifest is the app’s ID card: it lists the four component types (activities, services, receivers, providers) and says which ones other apps may use. SharedPreferences is just storage, and it is not encrypted.',
+ why:{'AndroidManifest.xml':'Every app has one; android:exported decides whether other apps can reach a component.','Activity':'One screen, such as a login page.','Service':'Runs in the background without a screen.','Broadcast receiver':'Listens for events like boot completed.','Content provider':'Shares app data with other apps under access control.','SharedPreferences':'Key-value XML files in the app’s private folder: sandboxed, but plaintext.'}},
+'android-tools':{tip:'Static = read the APK without running it. Dynamic = run it and watch the device. Network = watch its traffic. Automated = MobSF does both for you.',
+ why:{'AAPT':'Reads the APK’s metadata and declared permissions.','JADX GUI':'Decompiles the APK back to readable Java and shows the manifest.','Apktool / Dex2jar':'Unpack resources and Smali code, convert DEX to JAR.','ADB':'Command line into a running device: install apps, pull app data.','Logcat / dumpsys':'Read live system logs and service state.','SQLite Database Browser':'Opens the databases an app stored.','Burp Suite':'A proxy that intercepts the app’s HTTP/HTTPS traffic.','Packet Capture / Blokada':'Watch or filter what the phone sends.','MobSF':'An automated framework running static and dynamic checks.'}},
+'owasp':{tip:'Each OWASP risk is a mistake developers make. Tie each one to an Android feature from the lecture: credentials in code, HTTP instead of TLS, plaintext SharedPreferences, home-made crypto, a careless android:exported.',
+ why:{'M1 Improper Credential Usage':'Secrets inside the APK can be pulled out with JADX.','M5 Insecure Communication':'Plain HTTP can be read or changed in transit; apps should use TLS.','M9 Insecure Data Storage':'SharedPreferences isn’t encrypted, so tokens there are exposed if the file is read.','M10 Insufficient Cryptography':'Weak or custom algorithms break; use vetted libraries.','M8 Security Misconfiguration':'An exported component lets any other app call it.'}}
+};
+
+/* ================= drill engine ================= */
+let rngSeed=7;const rnd=()=>{rngSeed=(rngSeed*16807)%2147483647;return rngSeed/2147483647;};
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+function mountDrill(D,host){
+  host.replaceChildren();
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},`${D.lec} · drag & drop`),h('h2',null,D.title),h('p',{class:'lede'},D.prompt)));
+  const items=D.items.map((label,i)=>({id:`${D.id}-${i}`,label}));
+  const score=h('span',{class:'score'},'');
+  const bar=h('div',{class:'panel dbar'},h('button',{class:'btn primary',type:'button',onclick:check},'Check'),h('button',{class:'btn',type:'button',onclick:reveal},'Show answers'),h('button',{class:'btn',type:'button',onclick:()=>reset(true)},'Shuffle & reset'),h('span',{class:'spacer'}),score,h('button',{class:'btn why-btn',type:'button',onclick:()=>{if(rev.hidden)check();rev.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'});}},'Why? ↓'));
+  const pool=h('div',{class:'pool','data-zone':'pool',role:'list','aria-label':'Cards to place'});
+  const slotsEl=h('div',{class:'slots'+(D.kind==='order'?' order':'')});
+  const zones=[];let lastGroup=null;
+  D.slots.forEach((s,i)=>{if(s.group&&s.group!==lastGroup){slotsEl.append(h('div',{class:'slot-grp'},s.group,s.sub?h('span',null,s.sub):null));lastGroup=s.group;}
+    const z=h('div',{class:'zone','data-zone':String(i),tabindex:'0',role:'button','aria-label':`Drop zone: ${s.label}`});zones.push(z);slotsEl.append(h('div',{class:'slot'},h('div',{class:'slot-l'},s.label),z));});
+  const hint=h('p',{class:'dhint'},'Drag a card onto a box, or tap a card and then tap a box. Tap a placed card to send it back.');
+  const rev=h('section',{class:'review panel',hidden:true,'aria-live':'polite'});
+  host.append(h('div',{class:'drill'},bar,hint,pool,slotsEl,rev));
+  const chips={};let selected=null,suppress=false;
+  for(const it of items){const c=h('button',{class:'chip',type:'button','aria-pressed':'false','data-id':it.id},it.label);chips[it.id]=c;
+    c.addEventListener('click',()=>{if(suppress)return;if(c.parentElement!==pool&&selected!==it.id){moveTo(it.id,pool);return;}select(selected===it.id?null:it.id);});
+    c.addEventListener('pointerdown',e=>startDrag(e,it.id));}
+  const zoneEl=z=>z==='pool'?pool:zones[+z];
+  function select(id){selected=id;for(const k in chips)chips[k].setAttribute('aria-pressed',String(k===id));}
+  function clearMarks(){for(const k in chips){chips[k].classList.remove('ok','no');chips[k].querySelector('.chip-fix')?.remove();}score.textContent='';score.className='score';rev.hidden=true;rev.replaceChildren();}
+  function moveTo(id,zone){const chip=chips[id],from=chip.parentElement;const slot=zone===pool?null:D.slots[zones.indexOf(zone)];
+    if(slot&&!slot.multi){const occ=[...zone.children].find(x=>x!==chip);if(occ)from.append(occ);}
+    zone.append(chip);select(null);clearMarks();}
+  [pool,...zones].forEach(z=>{z.addEventListener('click',e=>{if(e.target!==z)return;if(selected)moveTo(selected,z);});z.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===z&&selected){e.preventDefault();moveTo(selected,z);}});});
+  let drag=null;
+  function startDrag(e,id){if(e.pointerType==='mouse'&&e.button!==0)return;const chip=chips[id],r=chip.getBoundingClientRect();drag={id,chip,sx:e.clientX,sy:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,ghost:null,pid:e.pointerId,over:null};try{chip.setPointerCapture(e.pointerId);}catch(_){}
+    chip.addEventListener('pointermove',onMove);chip.addEventListener('pointerup',onUp);chip.addEventListener('pointercancel',onCancel);}
+  function zoneAt(x,y){const el=document.elementFromPoint(x,y);return el?el.closest('[data-zone]'):null;}
+  function onMove(e){if(!drag||e.pointerId!==drag.pid)return;if(!drag.ghost){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;const g=drag.chip.cloneNode(true);g.classList.add('ghost');g.classList.remove('ok','no');g.removeAttribute('aria-pressed');g.style.width=drag.w+'px';document.body.append(g);drag.ghost=g;drag.chip.classList.add('dragging');}
+    drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';const z=zoneAt(e.clientX,e.clientY);if(z!==drag.over){if(drag.over)drag.over.classList.remove('over');if(z&&host.contains(z))z.classList.add('over');drag.over=z;}}
+  function finish(){if(!drag)return;const c=drag.chip;c.removeEventListener('pointermove',onMove);c.removeEventListener('pointerup',onUp);c.removeEventListener('pointercancel',onCancel);if(drag.ghost){drag.ghost.remove();c.classList.remove('dragging');suppress=true;setTimeout(()=>suppress=false,0);}if(drag.over)drag.over.classList.remove('over');drag=null;}
+  function onUp(e){if(!drag)return;if(drag.ghost){const z=zoneAt(e.clientX,e.clientY);if(z&&host.contains(z))moveTo(drag.id,z);}finish();}
+  function onCancel(){finish();}
+  function check(){let ok=0;const total=items.length;
+    D.slots.forEach((s,i)=>{const want=[...s.answer];[...zones[i].children].forEach(c=>{const lab=items.find(x=>x.id===c.dataset.id).label;const k=want.indexOf(lab);if(k>=0){want.splice(k,1);c.classList.add('ok');c.classList.remove('no');ok++;}else{c.classList.add('no');c.classList.remove('ok');}});});
+    [...pool.children].forEach(c=>c.classList.remove('ok','no'));
+    score.textContent=`${ok} / ${total} correct${pool.children.length?` · ${pool.children.length} not placed`:''}`;score.className='score '+(ok===total?'good':ok>=total/2?'mid':'');
+    buildReview(ok===total);}
+  function slotName(i){const s=D.slots[i];return D.kind==='order'?`position ${s.label}`:(s.group?`${s.group}: ${s.label}`:s.label);}
+  function buildReview(all){const W=WHY[D.id]||{};const wrong=[],right=[],missing=[];
+    for(const k in chips)chips[k].querySelector('.chip-fix')?.remove();
+    zones.forEach((z,i)=>[...z.children].forEach(c=>{if(!c.classList.contains('no'))return;const lab=items.find(x=>x.id===c.dataset.id).label;
+      const t=D.kind==='fields'?`→ ${D.slots[i].answer[0]} goes here`:`→ ${D.slots.map((s,j)=>s.answer.includes(lab)?(D.kind==='order'?`position ${s.label}`:s.label):null).filter(Boolean).join(' or ')}`;
+      c.append(h('span',{class:'chip-fix'},t));}));
+    if(D.kind==='fields'){D.slots.forEach((s,i)=>{const c=zones[i].firstElementChild;const got=c?items.find(x=>x.id===c.dataset.id).label:null;const e={card:slotName(i),where:s.answer[0],got,why:(W.slots||[])[i]};(got===s.answer[0]?right:got?wrong:missing).push(e);});}
+    else{for(const it of items){const c=chips[it.id],par=c.parentElement;const homes=D.slots.map((s,i)=>s.answer.includes(it.label)?i:-1).filter(i=>i>=0);
+      const e={card:it.label,where:homes.map(slotName).join(' or '),why:(W.why||{})[it.label]};
+      if(par===pool)missing.push(e);else{const zi=zones.indexOf(par);e.got=slotName(zi);(c.classList.contains('ok')?right:wrong).push(e);}}}
+    const row=(e,kind)=>h('li',{class:'rv-item rv-'+kind},h('div',{class:'rv-head'},h('span',{class:'rv-mark','aria-hidden':'true'},kind==='ok'?'✓':kind==='no'?'✗':'○'),h('span',{class:'rv-card'},e.card)),
+      kind==='ok'?null:h('div',{class:'rv-move'},kind==='no'?[h('span',null,D.kind==='fields'?`You put ${e.got}. Correct: `:`You put it in ${e.got}. It goes in `),h('b',null,e.where),'.']:[h('span',null,D.kind==='fields'?'Empty. Correct: ':'Not placed. It goes in '),h('b',null,e.where),'.']),
+      kind==='ok'&&D.kind!=='fields'?h('div',{class:'rv-move'},h('span',null,'In '),h('b',null,e.where)):(kind==='ok'?h('div',{class:'rv-move'},h('b',null,e.where)):null),
+      e.why?h('p',{class:'rv-why'},e.why):null);
+    rev.replaceChildren(...[h('h3',{class:'rv-title',id:`rv-${D.id}`},all?'All correct. Here is why.':'Why each answer goes where it does'),
+      W.tip?h('div',{class:'rv-tip'},h('span',{class:'rv-tip-k'},'Remember'),h('p',null,W.tip)):null,
+      wrong.length||missing.length?h('div',null,h('h4',{class:'rv-sub'},`To fix (${wrong.length+missing.length})`),h('ul',{class:'rv-list'},...wrong.map(e=>row(e,'no')),...missing.map(e=>row(e,'miss')))):null,
+      right.length?h('details',{class:'rv-right',open:all||null},h('summary',null,`What you got right (${right.length}), and why`),h('ul',{class:'rv-list'},...right.map(e=>row(e,'ok')))):null].filter(Boolean));
+    rev.hidden=false;}
+  function reveal(){for(const id in chips)pool.append(chips[id]);D.slots.forEach((s,i)=>{for(const lab of s.answer){const c=[...pool.children].find(x=>items.find(y=>y.id===x.dataset.id).label===lab);if(c)zones[i].append(c);}});select(null);check();}
+  function reset(sh){clearMarks();select(null);const order_=sh?shuffle(items):items;pool.replaceChildren(...order_.map(x=>chips[x.id]));}
+  reset(true);
+  return {check,reveal,items,zones,pool};
+}
+
+/* ================= calc player ================= */
+let current=null;
+function mountCalc(def,host){
+  host.replaceChildren();
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},`${def.lec} · step-through`),h('h2',null,def.title),h('p',{class:'lede'},def.blurb)));
+  const ctls={};const fields=h('div',{class:'fields'});
+  for(const inp of def.inputs){const id=`in-${def.id}-${inp.id}`;let ctl,extra=null;
+    if(inp.type==='select'){ctl=h('select',{id},inp.options.map(([v,l])=>h('option',{value:v,selected:String(v)===String(inp.value)},l)));}
+    else if(inp.type==='check'){ctl=h('input',{id,type:'checkbox',checked:!!inp.value});}
+    else if(inp.type==='range'){ctl=h('input',{id,type:'range',min:inp.min,max:inp.max,step:inp.step,value:inp.value});extra=h('span',{class:'rangev'},String(inp.value));ctl.addEventListener('input',()=>extra.textContent=ctl.value);}
+    else ctl=h('input',{id,type:inp.type||'text',value:inp.value,class:inp.cls||null,min:inp.min??null,max:inp.max??null,step:inp.step??null,autocomplete:'off',spellcheck:'false'});
+    ctls[inp.id]={ctl,extra,inp};
+    ctl.addEventListener('change',run);
+    if(inp.type==='check')fields.append(h('label',{class:'fld fld-check',for:id},ctl,h('span',{class:'fld-l'},inp.label)));
+    else fields.append(h('label',{class:'fld',for:id},h('span',{class:'fld-l'},inp.label),extra?h('span',{class:'rangebox'},ctl,extra):ctl));}
+  const read=()=>{const v={};for(const k in ctls){const {ctl,inp}=ctls[k];v[k]=inp.type==='check'?ctl.checked:ctl.value;}return v;};
+  const setVals=vals=>{for(const k in vals){const c=ctls[k];if(!c)continue;if(c.inp.type==='check')c.ctl.checked=!!vals[k];else c.ctl.value=vals[k];if(c.extra)c.extra.textContent=c.ctl.value;}};
+  const presets=h('div',{class:'presets'},h('span',{class:'lbl'},'Examples'),(def.presets||[]).map(p=>h('button',{class:'pre',type:'button',onclick:()=>{setVals(p.v);run();}},p.label)));
+  const err=h('div',{class:'err',role:'alert'});err.hidden=true;
+  const form=h('form',{class:'panel inputs',onsubmit:e=>{e.preventDefault();run();}},fields,h('div',{class:'row-acts'},h('button',{class:'btn primary',type:'submit'},'Restart steps'),presets),err);
+  const stage=h('div',{class:'panel stage','aria-live':'off'});
+  const noteK=h('div',{class:'note-k'}),noteT=h('div',{class:'note-t'}),noteP=h('p');
+  const icon=p=>h('span',{html:`<svg viewBox="0 0 16 16"><path d="${p}"/></svg>`,style:'display:inline-flex'});
+  const bFirst=h('button',{class:'btn',type:'button','aria-label':'First step',title:'First step'},icon('M3 2h2v12H3zM14 2v12L6 8z'));
+  const bPrev=h('button',{class:'btn',type:'button','aria-label':'Previous step',title:'Previous (←)'},icon('M11 2v12L3 8z'));
+  const bPlay=h('button',{class:'btn primary',type:'button',title:'Play / pause (space)'},'Play');
+  const bNext=h('button',{class:'btn',type:'button','aria-label':'Next step',title:'Next (→)'},icon('M5 2v12l8-6z'));
+  const speed=h('select',{id:`speed-${def.id}`,'aria-label':'Speed'},h('option',{value:'2600'},'Slow'),h('option',{value:'1700',selected:true},'Normal'),h('option',{value:'900'},'Fast'));
+  const dots=h('div',{class:'dots'});
+  const narr=h('div',{class:'panel narr'},h('div',{class:'note','aria-live':'polite'},noteK,noteT,noteP),h('div',{class:'ctrls'},bFirst,bPrev,bPlay,bNext,h('span',{class:'spacer'}),speed),dots,h('div',{class:'kbd-hint'},'Keys: ← → to step, space to play.'));
+  host.append(form,h('div',{class:'bench'},stage,narr));
+  let steps=[],k=0,ctx=null,paint=null,timer=null;
+  function stop(){clearInterval(timer);timer=null;bPlay.textContent='Play';}
+  function play(){if(timer){stop();return;}if(k>=steps.length-1)go(0);bPlay.textContent='Pause';timer=setInterval(()=>{if(k>=steps.length-1){stop();return;}go(k+1);},+speed.value);}
+  speed.addEventListener('change',()=>{if(timer){stop();play();}});
+  function go(i){if(!steps.length)return;k=Math.max(0,Math.min(steps.length-1,i));try{paint(ctx,steps[k].snap,k);}catch(e){console.error(e);}
+    noteK.textContent=`Step ${k+1} of ${steps.length}`;noteT.textContent=steps[k].t;noteP.innerHTML=steps[k].n;
+    bPrev.disabled=bFirst.disabled=k===0;bNext.disabled=k===steps.length-1;
+    [...dots.children].forEach((d,j)=>{d.className='dot'+(j===k?' on':j<k?' past':'');d.setAttribute('aria-current',j===k?'step':'false');});}
+  function run(){stop();err.hidden=true;let built;try{built=def.build(read());}catch(e){err.textContent=e.message;err.hidden=false;return;}
+    stage.replaceChildren();ctx=built.setup(stage);paint=built.paint;steps=built.steps;
+    dots.replaceChildren(...steps.map((s,j)=>h('button',{class:'dot',type:'button','aria-label':`Step ${j+1}: ${s.t}`,title:s.t,onclick:()=>{stop();go(j);}})));go(0);}
+  bFirst.onclick=()=>{stop();go(0);};bPrev.onclick=()=>{stop();go(k-1);};bNext.onclick=()=>{stop();go(k+1);};bPlay.onclick=play;
+  run();
+  return {next:()=>{stop();go(k+1);},prev:()=>{stop();go(k-1);},play,stop,get count(){return steps.length;},get index(){return k;},go,run,err};
+}
+
+/* ================= navigation ================= */
+const ROUTES=[...CALCS.map(c=>({key:`calc-${c.id}`,kind:'calc',def:c})),...DRILLS.map(d=>({key:`drill-${d.id}`,kind:'drill',def:d}))];
+const DRILL_GROUPS=[['Coding & PHY',['multiple-access','isi-ici','conv-terms','code-types']],['Antennas & 802.11',['antenna-families','mimo-uses','standards','protection','ds-flags','wds-addresses']],['MAC & cellular',['interframe-spaces','csma','generations','components','lte-roles','lte-5g','switching']],['Mobility & security',['gsm-handoff','mobile-ip','security-goals','ciphers']],['WEP & WPA',['wep-frame','wep-flaws','wep-vs-tkip','key-hierarchy','ptk-parts','handshake-order','dot1x-order','dot1x-roles','eap-methods','psk-vs-ent','rsn-algos']],['Android security',['android-stack','android-isolation','android-perms','android-components','android-tools','owasp']]];
+function buildNav(){
+  const side=document.getElementById('side'),jump=document.getElementById('jump');
+  const link=r=>h('a',{href:`#${r.key}`,'data-key':r.key},h('span',null,r.def.title),h('span',{class:'lec'},r.def.lec.split(' · ')[0]));
+  side.append(h('div',{class:'nav-mode'},'Step-through calculations'));
+  const groups=[...new Set(CALCS.map(c=>c.group))];
+  const og1=h('optgroup',{label:'Step-through calculations'});
+  for(const g of groups){side.append(h('div',{class:'nav-g'},h('h3',null,g),ROUTES.filter(r=>r.kind==='calc'&&r.def.group===g).map(link)));}
+  ROUTES.filter(r=>r.kind==='calc').forEach(r=>og1.append(h('option',{value:r.key},r.def.title)));
+  side.append(h('div',{class:'nav-sep'}),h('div',{class:'nav-mode'},'Drag & drop drills'));
+  const og2=h('optgroup',{label:'Drag & drop drills'});
+  for(const [g,ids] of DRILL_GROUPS){side.append(h('div',{class:'nav-g'},h('h3',null,g),ids.map(id=>link(ROUTES.find(r=>r.key===`drill-${id}`)))));ids.forEach(id=>{const r=ROUTES.find(x=>x.key===`drill-${id}`);og2.append(h('option',{value:r.key},r.def.title));});}
+  jump.append(og1,og2);jump.addEventListener('change',()=>{location.hash=jump.value;});
+}
+function route(){
+  const key=location.hash.slice(1);const r=ROUTES.find(x=>x.key===key)||ROUTES.find(x=>x.key==='calc-hamming-encode');
+  if(current&&current.stop)current.stop();
+  const view=document.getElementById('view');
+  current=r.kind==='calc'?mountCalc(r.def,view):mountDrill(r.def,view);
+  document.querySelectorAll('#side a').forEach(a=>{if(a.dataset.key===r.key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  document.getElementById('jump').value=r.key;
+  if(location.hash&&key===r.key)window.scrollTo({top:0});
+}
+document.addEventListener('keydown',e=>{if(!current||!current.next)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  if(e.key==='ArrowRight'){e.preventDefault();current.next();}else if(e.key==='ArrowLeft'){e.preventDefault();current.prev();}else if(e.key===' '&&!(t&&t.tagName==='BUTTON')){e.preventDefault();current.play();}});
+buildNav();window.addEventListener('hashchange',route);route();
+</script>
+
+</html>

@@ -28,6 +28,19 @@
         "links": []
       }
     ],
+    "teachingHeading": "Teaching",
+    "teaching": [
+      {
+        "title": "Mobile Computing and Wireless Networks Study Aid",
+        "detail": "An interactive study aid I built as a teaching assistant for CSC 4221/6221 at Georgia State University. Calculations play out step by step, and drag-and-drop drills explain every answer, right or wrong.",
+        "links": [
+          {
+            "text": "Open the study aid",
+            "href": "teaching/mcwns/"
+          }
+        ]
+      }
+    ],
     "links": [
       {
         "text": "LinkedIn",
