@@ -189,8 +189,8 @@
   async function takeInvite(){
     const m=/^#invite=([A-Za-z0-9_-]+)$/.exec(location.hash);if(!m||inviteDone||!blog())return;inviteDone=true;
     history.replaceState(null,'',location.pathname+location.search);
+    if(!blog().vault){note('These posts aren’t published yet. Try the link again in a minute.');inviteDone=false;history.replaceState(null,'',location.pathname+location.search+m[0]);return}
     try{
-      if(!blog().vault)throw new Error('no vault');
       await useKey(fromB64url(m[1]));ls.set(KEY_STORE,b64(state.ckRaw));state.revealed=true;render();
       note('You’re in. Next time, tap the secret stars to open these posts.');
       setTimeout(()=>document.getElementById('blogPersonal')?.scrollIntoView({behavior:'smooth',block:'start'}),50);
