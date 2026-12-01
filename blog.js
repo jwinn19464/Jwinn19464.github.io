@@ -114,13 +114,66 @@
   /* ---------- Reading ---------- */
   function fmtDate(d){if(!d)return'';const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}
   const newestFirst=list=>list.map((p,i)=>[p,i]).sort((a,b)=>String(b[0].date||'').localeCompare(String(a[0].date||'')));
-  const itemHTML=(p,i,kind)=>`<li><a class="b-title" href="#${kind==='personal'?'pp':'p'}-${esc(p.id)}">${esc(p.title||'Untitled')}</a>`+
-    `${p.date?`<span class="b-date">${esc(fmtDate(p.date))}</span>`:''}${p.summary?`<span class="b-sum">${esc(p.summary)}</span>`:''}`+
-    `${editing()?`<button class="mini b-edit" type="button" data-edit-post="${kind}" data-i="${i}">Edit</button>`:''}</li>`;
-  /* Links in posts: [text](https://…) becomes a link that opens in a new tab.
-     Runs after escaping, so a link can't break out of its tag. */
-  const linkify=h=>h.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,(m,t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
-  const paras=t=>String(t||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean).map(s=>`<p>${linkify(esc(s)).replace(/\n/g,'<br>')}</p>`).join('');
+  /* ---------- Post formatting (a small, safe subset of Markdown) ----------
+     ## Heading   ### Smaller heading   **bold**   *italic*   `code`
+     - bullet   1. numbered   > quote   [text](https://…)   [photo 2] = that photo here
+     Everything is escaped first, so a post can never add code to the page. */
+  function inline(raw){
+    const keep=[];const stash=h=>`\u0000${keep.push(h)-1}\u0000`;
+    let h=esc(raw);
+    h=h.replace(/`([^`\n]+)`/g,(m,c)=>stash(`<code>${c}</code>`));
+    h=h.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,(m,t,u)=>stash(`<a href="${u}" target="_blank" rel="noopener">${t}</a>`));
+    h=h.replace(/\*\*(?=\S)([^*\n]*?\S)\*\*/g,'<strong>$1</strong>');
+    h=h.replace(/(^|[^*\w])\*(?=\S)([^*\n]*?\S)\*(?![*\w])/g,'$1<em>$2</em>');
+    h=h.replace(/(^|[^\w])_(?=\S)([^_\n]*?\S)_(?!\w)/g,'$1<em>$2</em>');
+    return h.replace(/\u0000(\d+)\u0000/g,(m,n)=>keep[+n]);
+  }
+  const figHTML=(ph,j)=>`<figure class="b-fig"><img alt="${esc(ph.caption||'')}" data-j="${j}">${ph.caption?`<figcaption>${esc(ph.caption)}</figcaption>`:''}</figure>`;
+  function renderPost(text,photos){
+    const lines=String(text||'').replace(/\r\n?/g,'\n').split('\n'),used=new Set();let out='',i=0;
+    const take=re=>{const items=[];while(i<lines.length&&re.test(lines[i])){items.push(lines[i].replace(re,''));i++}return items};
+    while(i<lines.length){
+      const ln=lines[i],t=ln.trim();
+      if(!t){i++;continue}
+      let m;
+      if((m=/^\[photo\s+(\d+)\]$/i.exec(t))){const j=+m[1]-1;if(photos&&photos[j]){out+=figHTML(photos[j],j);used.add(j)}i++;continue}
+      if((m=/^(#{1,6})\s+(.*)$/.exec(t))){out+=m[1].length<=2?`<h2>${inline(m[2])}</h2>`:`<h3>${inline(m[2])}</h3>`;i++;continue}
+      if(/^\s*[-*•]\s+/.test(ln)){out+=`<ul>${take(/^\s*[-*•]\s+/).map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`;continue}
+      if(/^\s*\d+[.)]\s+/.test(ln)){out+=`<ol>${take(/^\s*\d+[.)]\s+/).map(x=>`<li>${inline(x)}</li>`).join('')}</ol>`;continue}
+      if(/^\s*>\s?/.test(ln)){out+=`<blockquote>${take(/^\s*>\s?/).map(inline).join('<br>')}</blockquote>`;continue}
+      const para=[];
+      while(i<lines.length&&lines[i].trim()&&!/^(#{1,6}\s|\s*[-*•]\s+|\s*\d+[.)]\s+|\s*>|\[photo\s+\d+\]\s*$)/i.test(lines[i])){para.push(lines[i].trim());i++}
+      if(para.length)out+=`<p>${para.map(inline).join('<br>')}</p>`;else i++;
+    }
+    (photos||[]).forEach((ph,j)=>{if(!used.has(j))out+=figHTML(ph,j)});
+    return out;
+  }
+  /* A plain-text preview: the summary if there is one, otherwise the first couple of sentences */
+  function excerpt(p){
+    if(p.summary)return p.summary;
+    /* the first paragraph of ordinary text (not a heading, list, quote or photo line) */
+    const blocks=String(p.body||'').replace(/\r\n?/g,'\n').split('\n').filter(l=>!/^\s*(#{1,6}\s|\[photo\s+\d+\]\s*$)/i.test(l)).join('\n')
+      .split(/\n\s*\n/).map(b=>b.trim())
+      .filter(b=>b&&!/^(#{1,6}\s|[-*•]\s|\d+[.)]\s|>|\[photo\s+\d+\]$)/i.test(b));
+    const plain=(blocks[0]||'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*\*|`/g,'').replace(/(^|\W)[*_](\S[^*_]*?)[*_](?=\W|$)/g,'$1$2').replace(/\s+/g,' ').trim();
+    if(plain.length<=200)return plain;
+    const cut=plain.slice(0,220),end=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('? '),cut.lastIndexOf('! '));
+    return end>80?cut.slice(0,end+1):cut.replace(/\s+\S*$/,'')+'…';
+  }
+  const itemHTML=(p,i,kind)=>{
+    const thumb=p.photos&&p.photos.length?`<span class="b-thumb" data-kind="${kind}" data-i="${i}" aria-hidden="true"></span>`:'';
+    const ex=excerpt(p);
+    return `<li class="${thumb?'has-thumb':''}"><div class="b-text"><a class="b-title" href="#${kind==='personal'?'pp':'p'}-${esc(p.id)}">${esc(p.title||'Untitled')}</a>`+
+      `${p.date?`<span class="b-date">${esc(fmtDate(p.date))}</span>`:''}${ex?`<span class="b-sum">${esc(ex)}</span>`:''}`+
+      `${editing()?`<button class="mini b-edit" type="button" data-edit-post="${kind}" data-i="${i}">Edit</button>`:''}</div>${thumb}</li>`;
+  };
+  function fillThumbs(root){
+    root.querySelectorAll('.b-thumb').forEach(el=>{
+      const list=el.dataset.kind==='public'?(blog().posts||[]):(state.posts||[]),p=list[+el.dataset.i];
+      if(!p||!p.photos||!p.photos[0])return;
+      photoURL(p.photos[0].src).then(u=>{if(u)el.style.backgroundImage=`url("${u}")`;else el.remove()}).catch(()=>el.remove());
+    });
+  }
 
   function render(){
     const b=blog(),list=document.getElementById('blogList');if(!b||!list)return;
@@ -135,6 +188,7 @@
     if(editing())h+='<div class="b-tools" id="blogTools"></div>';
     list.innerHTML=h;
     S().renderText(list);
+    fillThumbs(list);
     showRoute(false);
     document.dispatchEvent(new CustomEvent('blog:rendered'));
   }
@@ -152,8 +206,7 @@
     view.innerHTML=`<a class="b-back" href="#">← ${esc(b.heading||'Writing')}</a>`+
       `<h1>${esc(post.title||'Untitled')}</h1>${post.date?`<p class="b-date">${esc(fmtDate(post.date))}</p>`:''}`+
       `${kind==='personal'?`<p class="b-tag">${esc(b.personalHeading||'Personal')}</p>`:''}`+
-      `<div class="b-body">${paras(post.body)}</div>`+
-      (post.photos||[]).map((ph,j)=>`<figure class="b-fig"><img alt="${esc(ph.caption||'')}" data-j="${j}">${ph.caption?`<figcaption>${esc(ph.caption)}</figcaption>`:''}</figure>`).join('');
+      `<div class="b-body">${renderPost(post.body,post.photos)}</div>`;
     view.querySelectorAll('img[data-j]').forEach(img=>{
       const ph=post.photos[+img.dataset.j];
       photoURL(ph.src).then(u=>{if(u)img.src=u}).catch(()=>{img.closest('figure').classList.add('b-missing')});
@@ -229,6 +282,6 @@
     finally{btn.disabled=false}
   });
 
-  window.BLOG={state,CRYPTO,createVault,setKey,sealPosts,unlockWithPass,lock,photoURL,cachePhoto,render,fmtDate,b64,unb64,hex,isSecret,ask,inviteLink,secretStars};
+  window.BLOG={renderPost,excerpt,state,CRYPTO,createVault,setKey,sealPosts,unlockWithPass,lock,photoURL,cachePhoto,render,fmtDate,b64,unb64,hex,isSecret,ask,inviteLink,secretStars};
   if(S())S().renderBlog=render;
 })();
