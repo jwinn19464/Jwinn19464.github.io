@@ -338,6 +338,28 @@ canvas.wave{width:100%;height:280px;display:block;border-radius:8px;background:v
 .tsc-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .tsc-byte{display:flex;gap:2px}
 .tsc-byte .bit{min-width:1.35em;min-height:1.7em;font-size:.82rem}
+/* drill pictures */
+.dg{display:block;width:100%;height:auto;max-width:640px;margin:4px auto 0}
+.dg text{font-family:var(--f-body);font-size:18px;fill:var(--ink)}
+.dg text.sm{font-size:15px;fill:var(--muted)}
+.dg text.b{font-weight:600}
+.dg .k{fill:var(--panel-2);stroke:var(--line);stroke-width:1.5}
+.dg .a{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.dg .h{fill:var(--hot-soft);stroke:var(--hot);stroke-width:1.5}
+.dg .g{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5}
+.dg .r{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+.dg .ln{stroke:var(--muted);stroke-width:2;fill:none}
+.dg .ln.lna,.dg .lna{stroke:var(--accent)}.dg .ln.lnh,.dg .lnh{stroke:var(--hot)}.dg .ln.lng,.dg .lng{stroke:var(--good)}.dg .ln.lnr,.dg .lnr{stroke:var(--bad)}
+.dg path.lna,.dg path.lnh,.dg path.lnr,.dg path.lng{fill:none;stroke-width:2.5}
+.dg .hd{fill:var(--muted)}.dg .hd.lna{fill:var(--accent)}.dg .hd.lnh{fill:var(--hot)}.dg .hd.lng{fill:var(--good)}.dg .hd.lnr{fill:var(--bad)}
+.dg circle.hd{fill:var(--ink)}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg-wrap .dg{min-width:560px}
+.pic-peek{margin:0}
+.pic-peek>summary{cursor:pointer;font:600 .9rem var(--f-body);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:6px}
+.pic-peek[open]>summary{margin-bottom:4px}
+.pic-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.rv-tip .dg-wrap{margin-top:10px;background:var(--panel);border-radius:8px;padding:6px}
 /* drill review */
 .review{padding:16px 16px 10px;display:flex;flex-direction:column;gap:12px}
 .review[hidden]{display:none}
@@ -1306,6 +1328,224 @@ const WHY={
  why:{'M1 Improper Credential Usage':'Secrets inside the APK can be pulled out with JADX.','M5 Insecure Communication':'Plain HTTP can be read or changed in transit; apps should use TLS.','M9 Insecure Data Storage':'SharedPreferences isn’t encrypted, so tokens there are exposed if the file is read.','M10 Insufficient Cryptography':'Weak or custom algorithms break; use vetted libraries.','M8 Security Misconfiguration':'An exported component lets any other app call it.'}}
 };
 
+
+/* ================= pictures for every drill ================= */
+const PIC=(()=>{
+const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const T=(x,y,t,c='',a='middle')=>{const ls=String(t).split('\n');const dy=c.includes('sm')?17:21;const y0=y-(ls.length-1)*dy/2;
+  return `<text x="${x}" y="${y0}" class="${c}" text-anchor="${a}" dominant-baseline="middle">${ls.map((l,i)=>`<tspan x="${x}" ${i?`dy="${dy}"`:''}>${E(l)}</tspan>`).join('')}</text>`;};
+const R=(x,y,w,h,c='k',r=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${c}"/>`;
+const B=(x,y,w,h,t,c='k',tc='')=>R(x,y,w,h,c)+T(x+w/2,y+h/2,t,tc);
+const A=(x1,y1,x2,y2,c='',lab='',lx=0,ly=-12)=>{const an=Math.atan2(y2-y1,x2-x1),L=11,hx=x2-L*Math.cos(an),hy=y2-L*Math.sin(an),p=(s)=>[hx+6*Math.cos(an+s*Math.PI/2),hy+6*Math.sin(an+s*Math.PI/2)];
+  const [a1,a2]=[p(1),p(-1)];return `<line x1="${x1}" y1="${y1}" x2="${hx}" y2="${hy}" class="ln ${c}"/><polygon points="${x2},${y2} ${a1} ${a2}" class="hd ${c}"/>`+(lab?T((x1+x2)/2+lx,(y1+y2)/2+ly,lab,'sm'):'');};
+const L=(x1,y1,x2,y2,c='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ln ${c}"/>`;
+const C=(cx,cy,r,c='k')=>`<circle cx="${cx}" cy="${cy}" r="${r}" class="${c}"/>`;
+const P=(d,c='k')=>`<path d="${d}" class="${c}"/>`;
+const S=(h,body,label)=>`<svg class="dg" viewBox="0 0 640 ${h}" role="img" aria-label="${E(label)}">${body}</svg>`;
+const phone=(x,y,c='k')=>R(x-11,y-18,22,36,c,4)+`<line x1="${x-4}" y1="${y+12}" x2="${x+4}" y2="${y+12}" class="ln"/>`;
+const ap=(x,y,lab='AP',c='a')=>R(x-28,y-14,56,28,c,6)+L(x-14,y-14,x-20,y-30)+L(x+14,y-14,x+20,y-30)+T(x,y,lab,'b');
+const lock=(x,y,c='a',open=false)=>R(x-11,y-4,22,17,c,3)+P(open?`M${x-7} ${y-4} v-8 a7 7 0 0 1 14 0 v-2`:`M${x-7} ${y-4} v-6 a7 7 0 0 1 14 0 v6`,'ln');
+const D={};
+
+D['multiple-access']=S(300,
+  T(160,22,'FDMA: split frequency','b')+T(480,22,'TDMA: split time','b')+
+  [0,1,2].map(i=>R(40,44+i*30,240,26,['a','h','g'][i],4)+T(160,57+i*30,`user ${i+1}`,'sm')).join('')+T(160,148,'time →','sm')+
+  [0,1,2].map(i=>R(370+i*82,44,78,86,['a','h','g'][i],4)+T(409+i*82,87,`user ${i+1}`,'sm')).join('')+T(480,148,'time →','sm')+
+  T(160,180,'CDMA: split by code','b')+R(40,196,240,86,'a',4)+R(52,206,240,86,'h',4)+R(64,216,216,66,'g',4)+T(172,249,'everyone, same band,\nsame time','sm')+
+  T(480,180,'SDMA: split space','b')+ap(400,240,'AP')+P('M428 232 L560 200 L560 222 Z','h')+P('M428 248 L560 286 L560 264 Z','g')+phone(580,211)+phone(580,275));
+
+D['antenna-families']=S(230,
+  C(110,110,62,'a')+C(110,110,6,'hd')+T(110,200,'Omni: 360° around\n(whip, dipole)','sm')+
+  C(300,110,6,'hd')+P('M300 110 L420 40 A140 140 0 0 1 420 180 Z','a')+T(330,200,'Semi: one side or sector\n(Yagi, sector, panel)','sm')+
+  C(470,110,6,'hd')+P('M470 110 L620 92 L620 128 Z','a')+T(545,200,'Highly: narrow beam\n(dish, horn)','sm')+
+  T(320,22,'Narrower beam → farther reach, more aiming','b'));
+
+D['mimo-uses']=S(320,
+  ap(70,70,'AP')+A(100,60,250,50,'lna')+A(100,80,250,70,'lnh')+phone(268,60)+T(180,24,'Multiplexing: 2 streams\n= 2× rate','sm')+
+  ap(390,70,'AP')+P('M420 70 L560 52 L560 88 Z','a')+phone(578,70)+T(500,24,'Beamforming: aim the\nenergy at one device','sm')+
+  ap(70,220,'AP')+A(100,210,250,200,'lna')+L(100,232,175,245,'lna')+T(190,248,'✕','b')+phone(268,205)+T(180,280,'Diversity: same data, 2 paths;\none fades, the other arrives','sm')+
+  ap(390,220,'AP')+A(420,210,560,190,'lna')+A(420,232,560,252,'lnh')+phone(578,190)+phone(578,256)+T(500,290,'MU-MIMO: different\ndevices at once','sm'));
+
+D['isi-ici']=S(300,
+  T(320,20,'ISI = a TIME problem','b')+R(40,40,170,46,'a',4)+T(125,63,'symbol 1')+R(260,40,170,46,'g',4)+T(345,63,'symbol 2')+
+  R(210,40,50,46,'k',4)+T(235,63,'guard','sm')+P('M150 86 Q230 110 300 86 L300 92 Q230 118 150 92 Z','h')+T(320,128,'a late echo spills into the next symbol; a guard longer than the delay absorbs it','sm')+
+  T(320,170,'ICI = a FREQUENCY problem','b')+L(40,260,600,260)+
+  [0,1,2,3].map(i=>P(`M${80+i*120} 260 Q${120+i*120} 180 ${160+i*120} 260`,i===1?'lnh':'lna')).join('')+P('M222 260 Q262 190 302 260','lnr')+T(320,282,'Doppler / oscillator offset shifts a subcarrier → it leaks into its neighbours','sm'));
+
+D['conv-terms']=S(250,
+  T(70,70,'in →','b')+[['m1','a'],['m0','k'],['m−1','k']].map(([t,c],i)=>B(110+i*80,46,70,48,t,c,'b')).join('')+
+  T(222,130,'K = 3 bits in the register → 4 states','sm')+
+  [0,1,2].map(i=>C(440,38+i*36,14,'h')+T(440,38+i*36,'⊕','b')+A(456,38+i*36,520,38+i*36,'lnh')+T(548,38+i*36,`n${i+1}`,'b')).join('')+
+  L(340,70,424,72)+T(560,140,'1 bit in → 3 out\n= rate 1/3','sm')+
+  T(320,190,'Tail: add K−1 zeros to flush back to 00 · Trellis = states over time ·','sm')+T(320,214,'Viterbi = best path through the trellis · Interleaving = spread bits apart','sm'));
+
+D['standards']=S(250,
+  L(30,190,610,190)+[['< 1 GHz',70],['2.4 GHz',200],['5 GHz',330],['6 GHz',450],['60 GHz',570]].map(([t,x])=>L(x,184,x,196)+T(x,214,t,'sm')).join('')+
+  B(30,120,80,54,'ah · af\nlong range','g','sm')+B(150,40,100,134,'b (DSSS)\ng (OFDM)\nn (MIMO)','a','sm')+B(280,40,100,134,'a (OFDM)\nn · ac\n(MU-MIMO)','a','sm')+
+  B(400,80,100,94,'be\nWi-Fi 7\n(MLO)','h','sm')+B(530,120,80,54,'ad\nWiGig','g','sm')+T(320,240,'higher frequency → more speed, less range','sm'));
+
+D['protection']=S(230,
+  T(70,40,'g station','b','start')+T(70,140,'b station','b','start')+
+  B(190,20,110,40,'CTS-to-self','h','sm')+B(320,20,240,40,'OFDM data frame','a','sm')+
+  A(245,60,245,110,'lnh','b can read the CTS',95,0)+R(245,118,315,40,'k',4)+T(402,138,'NAV countdown: b stays quiet','sm')+
+  T(320,200,'RTS/CTS = both ends announce (better for hidden nodes); CTS-to-self = one short frame','sm'));
+
+D['code-types']=S(230,
+  T(160,24,'PN code: looks random','b')+[1,-1,-1,1,1,1,-1,1,-1,-1,1].map((v,i)=>R(30+i*24,v>0?44:68,20,24,'h',3)).join('')+T(160,120,'Barker · m-sequence · Gold\nsharp self-match, good for sync','sm')+
+  T(480,24,'Orthogonal: cancel exactly','b')+[1,-1,1,-1].map((v,i)=>B(380+i*50,40,44,28,v>0?'+1':'−1','a','sm')).join('')+[1,1,-1,-1].map((v,i)=>B(380+i*50,74,44,28,v>0?'+1':'−1','g','sm')).join('')+
+  T(480,124,'+1 −1 −1 +1 = 0','b')+T(480,150,'Walsh · OVSF','sm')+T(320,200,'Separate users? orthogonal (dot product 0). Spread and sync? PN.','sm'));
+
+D['interframe-spaces']=S(230,
+  [['SIFS','ACK, CTS',70,'g'],['PIFS','point coordinator',150,'a'],['DIFS','normal stations',230,'k'],['EIFS','after a bad frame',330,'h']].map(([n,w,len,c],i)=>
+    T(80,40+i*44,n,'b','end')+R(100,24+i*44,len,32,c,4)+T(110+len,40+i*44,w,'sm','start')).join('')+
+  T(320,210,'shortest wait = highest priority: S · P · D · E','sm'));
+
+D['csma']=S(260,
+  [['1-persistent','busy → keep watching, jump the instant it frees'],['non-persistent','busy → walk away a random time'],['p-persistent','idle → send with probability p (coin flip)'],['CSMA/CD','wire: hear the collision, stop, back off'],['CSMA/CA','radio: can’t hear collisions → backoff + ACK']].map(([n,d],i)=>
+    B(20,14+i*48,150,38,n,i<3?'a':'h','sm')+T(186,33+i*48,d,'sm','start')).join(''));
+
+D['ds-flags']=S(270,
+  R(150,20,340,40,'h',6)+T(320,40,'Distribution System (wired)','b')+ap(200,120,'AP1')+ap(440,120,'AP2')+L(200,92,200,60)+L(440,92,440,60)+
+  phone(130,220)+phone(510,220)+phone(300,230)+phone(350,230)+
+  A(140,200,185,140,'lna','To DS 1/0',-60,0)+A(455,140,500,200,'lnh','From DS 0/1',60,0)+A(232,112,408,112,'lng','1/1 (WDS)',0,-14)+A(312,230,338,230,'','0/0',0,24));
+
+D['wds-addresses']=S(250,
+  phone(50,120)+T(50,156,'STA1','b')+ap(200,120,'AP1')+ap(440,120,'AP2')+phone(590,120)+T(590,156,'STA2','b')+
+  A(64,110,170,110,'lna')+A(230,110,410,110,'lng')+A(470,110,576,110,'lnh')+
+  T(118,60,'hop 1 · 1/0','sm')+T(320,60,'hop 2 · 1/1','sm')+T(522,60,'hop 3 · 0/1','sm')+
+  T(118,190,'A1 AP1  A2 STA1\nA3 STA2','sm')+T(320,190,'A1 AP2  A2 AP1\nA3 STA2  A4 STA1','sm')+T(522,190,'A1 STA2  A2 AP2\nA3 STA1','sm')+
+  T(320,236,'A1 = receiver this hop · A2 = transmitter this hop','b'));
+
+D['generations']=S(200,
+  L(40,90,600,90)+[['1G','AMPS','analog'],['2G','GSM','digital voice'],['3G','UMTS','WCDMA data'],['4G','LTE','all-IP'],['5G','NR','service-based']].map(([g,n,d],i)=>
+    C(80+i*120,90,26,i===3?'h':'a')+T(80+i*120,90,g,'b')+T(80+i*120,140,n,'b')+T(80+i*120,164,d,'sm')).join('')+T(320,30,'each generation fixes the last one’s limit','sm'));
+
+D['components']=S(270,
+  ['Radio','Control','Data path','Subscribers'].map((t,i)=>T(70,70+i*50,t,'b')).join('')+
+  [['GSM',['BTS / BSC','MSC','MSC','HLR · VLR']],['LTE',['eNodeB','MME','SGW · PGW','HSS']],['5G',['gNB','AMF · SMF','UPF','UDM · AUSF']]].map(([g,cells],j)=>
+    T(220+j*150,28,g,'b')+cells.map((c,i)=>B(160+j*150,50+i*50,124,40,c,['k','a','g'][j],'sm')).join('')).join(''));
+
+D['lte-roles']=S(230,
+  phone(40,150)+B(80,128,100,44,'eNodeB','a','b')+B(240,40,100,44,'MME','h','b')+B(240,128,100,44,'SGW','g','b')+B(400,128,100,44,'PGW','g','b')+
+  B(400,40,100,44,'HSS','k','b')+B(400,190,100,34,'IMS','k','sm')+C(590,150,34,'k')+T(590,150,'Internet','sm')+
+  A(54,150,80,150)+A(180,150,240,150,'lng')+A(340,150,400,150,'lng')+A(500,150,556,150,'lng')+L(180,140,240,72,'lnh')+L(340,62,400,62,'lnh')+L(450,172,450,190)+
+  T(290,104,'control','sm')+T(320,212,'data path →','sm'));
+
+D['lte-5g']=S(220,
+  [['eNodeB','gNB'],['MME','AMF'],['SGW + PGW','UPF'],['HSS','UDM']].map(([a,b],i)=>B(60,16+i*50,190,40,a,'k','b')+A(256,36+i*50,384,36+i*50,'lna')+B(390,16+i*50,190,40,b,'a','b')).join('')+T(155,212,'LTE','sm')+T(485,212,'5G','sm'));
+
+D['gsm-handoff']=S(280,
+  B(260,20,120,44,'MSC','h','b')+B(60,180,120,44,'old BTS','k','b')+B(460,180,120,44,'new BTS','a','b')+phone(320,210)+
+  A(140,180,280,66,'','1 ask',-30,0)+A(370,66,500,180,'','2 path · 3 channel',70,-4)+A(460,196,180,196,'','4 ready',0,-12)+
+  A(180,214,300,214,'','5 go',0,16)+A(340,214,460,214,'lna','6 activate',0,16)+T(320,266,'7 MSC reroutes · 8 old BTS released last','sm'));
+
+D['mobile-ip']=S(260,
+  R(20,30,200,130,'k',10)+T(120,48,'home network','sm')+B(50,70,140,40,'home agent','a','sm')+
+  R(420,30,200,130,'k',10)+T(520,48,'visited network','sm')+B(450,70,140,40,'foreign agent','g','sm')+phone(520,140)+T(565,140,'care-of\naddress','sm','start')+
+  phone(320,220)+T(320,250,'correspondent','sm')+A(310,200,140,112,'lnh','1 to permanent address',-60,0)+A(190,90,450,90,'lnh','2 tunnel',0,-12)+A(330,200,505,140,'','3 reply direct',60,0));
+
+D['switching']=S(240,
+  T(320,20,'Circuit: a lane reserved for the whole call','b')+R(40,36,560,34,'k',4)+[[40,90],[200,60],[400,120]].map(([x,w])=>R(x,36,w,34,'a',4)).join('')+T(320,90,'empty gaps = silence, still reserved (wasted)','sm')+
+  T(320,130,'Packet: everyone shares the road','b')+R(40,146,560,34,'k',4)+['a','h','g','a','g','h','a','g','h','a'].map((c,i)=>R(46+i*55,151,46,24,c,4)).join('')+T(320,204,'used only when data is sent → efficient for bursty traffic','sm'));
+
+D['security-goals']=S(210,
+  lock(70,70)+T(70,130,'Confidentiality\nencryption','sm')+
+  C(195,70,22,'g')+P('M184 70 l8 8 l14 -16','ln')+T(195,130,'Integrity\nHMAC','sm')+
+  R(298,46,44,52,'a',4)+L(306,62,334,62)+L(306,74,334,74)+L(306,86,334,86)+T(320,130,'Availability\nfirewall · IDS','sm')+
+  P('M425 90 q15 -40 30 0 t30 0','ln')+L(420,96,490,96)+T(450,130,'Authenticity\nsignatures','sm')+
+  R(548,44,44,56,'h',4)+[60,72,84].map(y=>L(556,y,584,y)).join('')+T(570,130,'Accountability\nlogs','sm')+T(320,190,'hide · detect changes · stay up · prove who sent it · trace who did it','sm'));
+
+D['ciphers']=S(250,
+  T(320,20,'Symmetric: one shared key','b')+phone(60,70)+phone(580,70)+A(80,70,560,70,'lna')+lock(320,68)+T(90,108,'same key','sm','start')+T(550,108,'same key','sm','end')+
+  T(320,148,'Asymmetric: a key pair','b')+phone(60,200)+phone(580,200)+A(80,200,560,200,'lnh')+lock(320,198,'h')+T(90,236,'encrypt with B’s PUBLIC key','sm','start')+T(550,236,'decrypt with B’s PRIVATE key','sm','end'));
+
+D['wep-frame']=S(210,
+  B(20,60,120,50,'MAC header','k','sm')+B(140,60,90,50,'IV\n24 bits','h','sm')+B(230,60,70,50,'Key ID\n2 bits','h','sm')+B(300,60,200,50,'Payload','a','sm')+B(500,60,120,50,'ICV\nCRC-32','a','sm')+
+  L(300,128,620,128,'lna')+T(460,148,'encrypted with RC4','sm')+lock(460,36)+T(160,148,'sent in the clear','sm')+L(20,128,300,128)+
+  T(320,190,'(IV ‖ key) seeds RC4 → keystream ⊕ (payload ‖ ICV)','sm'));
+
+D['wep-flaws']=S(260,
+  B(20,30,120,44,'IV (24 bits)','h','sm')+T(155,52,'+','b')+B(170,30,120,44,'static key','k','sm')+A(290,52,340,52)+B(340,30,80,44,'RC4','a','b')+A(420,52,470,52)+B(470,30,150,44,'keystream K','a','sm')+
+  T(320,108,'only 16.7 M IVs → repeats in hours; same IV = same K','sm')+
+  B(40,140,240,40,'C1 ⊕ C2 = P1 ⊕ P2','r','b')+T(160,196,'K cancels: one known\nplaintext reveals the other','sm')+
+  B(360,140,240,40,'CRC(A⊕B)=CRC(A)⊕CRC(B)','r','sm')+T(480,196,'no key in the ICV:\nflip bits, patch the checksum','sm')+T(320,244,'+ no replay check · one static key for all · fake beacons','sm'));
+
+D['wep-vs-tkip']=S(250,
+  T(150,20,'WEP','b')+B(30,36,240,40,'24-bit IV · same key','r','sm')+B(30,84,240,40,'CRC-32 only','r','sm')+B(30,132,240,40,'keys typed by hand','r','sm')+
+  T(490,20,'WPA / TKIP','b')+B(370,36,240,40,'48-bit counter · per-packet key','g','sm')+B(370,84,240,40,'CRC-32 + Michael MIC','g','sm')+B(370,132,240,40,'4-way handshake','g','sm')+
+  [56,104,152].map(y=>A(276,y,364,y,'lng')).join('')+B(170,196,300,40,'both: RC4 stream cipher','k','sm'));
+
+D['key-hierarchy']=S(280,
+  P('M320 14 L420 74 L220 74 Z','h')+T(320,56,'MSK or\npassphrase+SSID','sm')+
+  P('M215 80 L425 80 L480 136 L160 136 Z','a')+T(320,108,'PMK (pairwise) · GMK (group)','b')+
+  B(140,146,360,30,'4-way handshake','k','sm')+
+  P('M150 184 L490 184 L540 242 L100 242 Z','g')+T(320,213,'PTK (unicast) · GTK (broadcast)','b')+
+  T(320,266,'TKIP phase 1: TK + transmitter MAC + TSC → TTAK','sm'));
+
+D['ptk-parts']=S(200,
+  T(320,22,'PTK = 64 bytes (512 bits)','b')+B(20,40,180,56,'KCK 16\nhandshake MIC','h','sm')+B(200,40,180,56,'KEK 16\nwraps the GTK','h','sm')+B(380,40,140,56,'TK 16\nencrypts data','a','sm')+B(520,40,50,56,'Tx\n8','g','sm')+B(570,40,50,56,'Rx\n8','g','sm')+
+  T(200,124,'protect the handshake','sm')+L(20,108,380,108,'lnh')+T(500,124,'protect the data','sm')+L(380,108,620,108,'lna')+T(320,170,'16 + 16 + 16 + 8 + 8 = 64','sm'));
+
+D['handshake-order']=S(310,
+  B(40,10,140,36,'Station','k','b')+B(460,10,140,36,'AP','k','b')+L(110,46,110,300)+L(530,46,530,300)+
+  T(110,62,'PMK','sm')+T(530,62,'PMK','sm')+A(530,90,110,90,'lna','1 · ANonce')+T(110,118,'derive PTK','sm')+
+  A(110,150,530,150,'lnh','2 · SNonce + MIC')+T(518,178,'derive PTK, check MIC','sm','end')+A(530,210,110,210,'lna','3 · MIC + GTK (KEK)')+A(110,250,530,250,'lnh','4 · MIC')+T(320,290,'install keys → encrypted data','b'));
+
+D['dot1x-order']=S(300,
+  ['Client','AP (gate)','RADIUS'].map((t,i)=>B(30+i*220,10,140,36,t,'k','b')+L(100+i*220,46,100+i*220,292)).join('')+
+  A(100,70,320,70,'','1 associate')+T(330,96,'2 block all but EAP','sm','start')+A(320,124,100,124,'lna','3 who are you?')+A(100,158,540,158,'lna','4 identity (relayed)')+
+  A(540,192,100,192,'lnh','5 EAP method (e.g. TLS)')+A(540,226,320,226,'lng','6 keys to AP')+A(100,264,320,264,'lng','7 4-way handshake'));
+
+D['dot1x-roles']=S(170,
+  phone(70,80)+T(70,130,'Supplicant\n(asks)','sm')+A(100,80,230,80)+R(240,40,120,80,'a',8)+L(300,40,300,120)+T(300,140,'Authenticator = AP\n(guards the door)','sm')+
+  A(370,80,480,80)+R(490,36,90,90,'h',8)+[56,76,96].map(y=>L(505,y,565,y)).join('')+T(535,146,'Server = RADIUS\n(decides)','sm'));
+
+D['eap-methods']=S(230,
+  T(320,20,'Safe: build a TLS tunnel first','b')+R(60,40,520,60,'a',30)+B(220,54,200,32,'inner login','k','sm')+T(320,118,'EAP-TLS (certs both sides) · TTLS · PEAP','sm')+
+  T(320,158,'Unsafe: no tunnel, password guessable offline','b')+phone(150,196)+A(170,196,470,196,'lnr')+T(320,184,'LEAP · EAP-MD5','sm')+T(510,196,'eavesdropper','sm','start')+T(320,222,'EAP-SIM reuses the phone’s SIM card','sm'));
+
+D['psk-vs-ent']=S(230,
+  T(160,20,'Personal (PSK)','b')+C(160,90,24,'h')+T(160,90,'key','sm')+[[70,170],[160,190],[250,170]].map(([x,y])=>phone(x,y)+L(x,y-18,160,114,'lnh')).join('')+T(160,222,'one passphrase for all','sm')+
+  T(480,20,'Enterprise (802.1X)','b')+B(420,60,120,40,'RADIUS','a','b')+[[390,170,'a'],[480,190,'g'],[570,170,'h']].map(([x,y,c])=>phone(x,y,c)+L(x,y-18,480,100,'lna')).join('')+T(480,222,'own login & key each','sm'));
+
+D['rsn-algos']=S(250,
+  B(220,6,200,34,'RSN (802.11i)','k','b')+L(320,40,320,56)+L(110,56,530,56)+
+  [['Confidentiality',110,'a',['TKIP (RC4)','CCM (AES-CTR)','NIST Key Wrap']],['Integrity',330,'h',['HMAC-MD5 / SHA-1','Michael MIC','AES-CBC-MAC']],['Key generation',530,'g',['HMAC-SHA-1','RFC 1750']]].map(([t,x,c,al])=>
+    L(x,56,x,70)+B(x-95,70,190,34,t,c,'b')+al.map((a,i)=>B(x-90,114+i*40,180,32,a,'k','sm')).join('')).join(''));
+
+D['android-stack']=S(280,
+  [['Applications','a'],['Android framework (APIs)','g'],['ART + native libraries','h'],['Hardware Abstraction Layer','k'],['Linux kernel','r']].map(([t,c],i)=>B(80+i*12,14+i*48,480-i*24,42,t,c,'b')).join('')+T(320,264,'built from the bottom up','sm'));
+
+D['android-isolation']=S(260,
+  R(20,20,600,180,'h',14)+T(320,40,'SELinux (MAC): rules even root obeys','sm')+
+  B(60,60,230,120,'App A\nUID 10123\nown files · own memory','a','sm')+B(350,60,230,120,'App B\nUID 10124\nown files · own memory','g','sm')+
+  L(320,60,320,180,'lnr')+T(320,120,'✕','b')+
+  T(320,226,'Verified Boot checks the system · ASLR shuffles memory · NX: data can’t run','sm')+T(320,248,'signing proves who built the app and its updates','sm'));
+
+D['android-perms']=S(260,
+  [['Normal','INTERNET','granted at install','g'],['Dangerous','CAMERA, location','user taps Allow','h'],['Signature','custom permission','same developer cert','a'],['Special','WRITE_SETTINGS','on in Settings','r']].map(([n,e,h2,c],i)=>
+    R(20+i*152,170-i*36,144,84,c)+T(92+i*152,192-i*36,n,'b')+T(92+i*152,216-i*36,e,'sm')+T(92+i*152,236-i*36,h2,'sm')).join('')+T(320,20,'more risk → more user involvement','b')+A(40,44,600,44,'lnh'));
+
+D['android-components']=S(260,
+  R(30,20,580,40,'h',6)+T(320,40,'AndroidManifest.xml: components · permissions · exported?','sm')+
+  [['Activity','a screen'],['Service','background, no UI'],['Broadcast\nreceiver','reacts to events'],['Content\nprovider','shares data']].map(([t,d],i)=>B(30+i*148,80,136,70,t,'a','b')+T(98+i*148,170,d,'sm')).join('')+
+  B(160,200,320,40,'SharedPreferences: plaintext settings','r','sm'));
+
+D['android-tools']=S(260,
+  B(260,100,120,56,'APK','k','b')+
+  C(100,52,22,'a')+L(116,68,132,84,'lna')+T(100,104,'Static: read the APK\nwithout running it','sm')+L(170,80,260,112,'lna')+
+  phone(540,52)+P('M562 42 l12 10 l-12 10 Z','g')+T(540,104,'Dynamic: run it\nand watch the device','sm')+L(470,80,380,112,'lng')+
+  phone(70,206)+C(150,206,18,'h')+A(84,206,128,206,'lnh')+T(110,244,'Network: watch its traffic','sm')+L(170,190,260,148,'lnh')+
+  C(540,200,24,'k')+T(540,200,'⚙','b')+T(540,244,'Automated: MobSF','sm')+L(516,190,380,148));
+
+D['owasp']=S(250,
+  R(260,30,120,200,'k',16)+T(320,60,'app','b')+
+  B(20,30,190,40,'key in the code','r','sm')+L(210,50,270,70,'lnr')+B(430,30,190,40,'HTTP, no TLS','r','sm')+L(430,50,370,70,'lnr')+
+  B(20,120,190,40,'plaintext prefs','r','sm')+L(210,140,270,140,'lnr')+B(430,120,190,40,'home-made crypto','r','sm')+L(430,140,370,140,'lnr')+
+  B(220,190,200,40,'exported = open door','r','sm'));
+
+return D;})();
+
 /* ================= drill engine ================= */
 let rngSeed=7;const rnd=()=>{rngSeed=(rngSeed*16807)%2147483647;return rngSeed/2147483647;};
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
@@ -1322,7 +1562,8 @@ function mountDrill(D,host){
     const z=h('div',{class:'zone','data-zone':String(i),tabindex:'0',role:'button','aria-label':`Drop zone: ${s.label}`});zones.push(z);slotsEl.append(h('div',{class:'slot'},h('div',{class:'slot-l'},s.label),z));});
   const hint=h('p',{class:'dhint'},'Drag a card onto a box, or tap a card and then tap a box. Tap a placed card to send it back.');
   const rev=h('section',{class:'review panel',hidden:true,'aria-live':'polite'});
-  host.append(h('div',{class:'drill'},bar,hint,pool,slotsEl,rev));
+  const peek=PIC[D.id]?h('details',{class:'pic-peek'},h('summary',null,'See the picture (it shows the answers)'),h('div',{class:'pic-box dg-wrap',html:PIC[D.id]})):null;
+  host.append(h('div',{class:'drill'},bar,hint,peek,pool,slotsEl,rev));
   const chips={};let selected=null,suppress=false;
   for(const it of items){const c=h('button',{class:'chip',type:'button','aria-pressed':'false','data-id':it.id},it.label);chips[it.id]=c;
     c.addEventListener('click',()=>{if(suppress)return;if(c.parentElement!==pool&&selected!==it.id){moveTo(it.id,pool);return;}select(selected===it.id?null:it.id);});
@@ -1363,7 +1604,7 @@ function mountDrill(D,host){
       kind==='ok'&&D.kind!=='fields'?h('div',{class:'rv-move'},h('span',null,'In '),h('b',null,e.where)):(kind==='ok'?h('div',{class:'rv-move'},h('b',null,e.where)):null),
       e.why?h('p',{class:'rv-why'},e.why):null);
     rev.replaceChildren(...[h('h3',{class:'rv-title',id:`rv-${D.id}`},all?'All correct. Here is why.':'Why each answer goes where it does'),
-      W.tip?h('div',{class:'rv-tip'},h('span',{class:'rv-tip-k'},'Remember'),h('p',null,W.tip)):null,
+      W.tip?h('div',{class:'rv-tip'},h('span',{class:'rv-tip-k'},'Remember'),h('p',null,W.tip),PIC[D.id]?h('div',{class:'dg-wrap',html:PIC[D.id]}):null):null,
       wrong.length||missing.length?h('div',null,h('h4',{class:'rv-sub'},`To fix (${wrong.length+missing.length})`),h('ul',{class:'rv-list'},...wrong.map(e=>row(e,'no')),...missing.map(e=>row(e,'miss')))):null,
       right.length?h('details',{class:'rv-right',open:all||null},h('summary',null,`What you got right (${right.length}), and why`),h('ul',{class:'rv-list'},...right.map(e=>row(e,'ok')))):null].filter(Boolean));
     rev.hidden=false;}
