@@ -687,7 +687,7 @@
       ${field('Title','title',p.title)}
       ${field('Date','date',p.date||'','date')}
       ${field('Summary (shown in the list)','summary',p.summary||'')}
-      ${field('Post (leave a blank line between paragraphs)','body',p.body||'','textarea','rows="12"')}
+      ${field('Post (blank line between paragraphs; links like [text](https://…))','body',p.body||'','textarea','rows="12"')}
       <fieldset><legend>Photos</legend>${photos}<button class="mini" data-do="phadd">+ Add photo</button><p class="dr-note" data-photo-status></p></fieldset>
       <label>Who can read it<select data-bind="visibility">
         <option value="public" ${kind==='public'?'selected':''}>Everyone</option>

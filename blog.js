@@ -117,7 +117,10 @@
   const itemHTML=(p,i,kind)=>`<li><a class="b-title" href="#${kind==='personal'?'pp':'p'}-${esc(p.id)}">${esc(p.title||'Untitled')}</a>`+
     `${p.date?`<span class="b-date">${esc(fmtDate(p.date))}</span>`:''}${p.summary?`<span class="b-sum">${esc(p.summary)}</span>`:''}`+
     `${editing()?`<button class="mini b-edit" type="button" data-edit-post="${kind}" data-i="${i}">Edit</button>`:''}</li>`;
-  const paras=t=>String(t||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean).map(s=>`<p>${esc(s).replace(/\n/g,'<br>')}</p>`).join('');
+  /* Links in posts: [text](https://…) becomes a link that opens in a new tab.
+     Runs after escaping, so a link can't break out of its tag. */
+  const linkify=h=>h.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,(m,t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
+  const paras=t=>String(t||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean).map(s=>`<p>${linkify(esc(s)).replace(/\n/g,'<br>')}</p>`).join('');
 
   function render(){
     const b=blog(),list=document.getElementById('blogList');if(!b||!list)return;
