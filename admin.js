@@ -404,7 +404,7 @@
   drawer.querySelector('.dr-close').addEventListener('click',()=>drawer.hidden=true);
   drawer.addEventListener('keydown',e=>{if(e.key==='Escape')drawer.hidden=true});
   function openDrawer(title,html,bind){
-    drawer.querySelector('#drTitle').textContent=title;
+    drawer.querySelector('#drTitle').textContent=title;drawer.classList.remove('wide');
     const b=drawer.querySelector('.dr-body');b.innerHTML=html;drawer.hidden=false;
     b.oninput=e=>{const f=e.target.closest('[data-bind]');if(f)bind(f.dataset.bind,f.type==='checkbox'?f.checked:f.value,f)};
     b.onchange=b.oninput;
@@ -412,7 +412,7 @@
     return b;
   }
   const field=(label,bind,value,type='text',extra='')=>type==='textarea'
-    ?`<label>${label}<textarea data-bind="${bind}" rows="4" ${extra}>${esc(value)}</textarea></label>`
+    ?`<label>${label}<textarea data-bind="${bind}" ${/rows=/.test(extra)?'':'rows="4"'} ${extra}>${esc(value)}</textarea></label>`
     :`<label>${label}<input type="${type}" data-bind="${bind}" value="${esc(value)}" ${extra}></label>`;
   function confirmButton(btn,label,action){
     if(btn.dataset.armed){action();return}
@@ -687,7 +687,8 @@
       ${field('Title','title',p.title)}
       ${field('Date','date',p.date||'','date')}
       ${field('Summary (shown in the list)','summary',p.summary||'')}
-      ${field('Post (leave a blank line between paragraphs)','body',p.body||'','textarea','rows="12"')}
+      ${field('Post','body',p.body||'','textarea','rows="18"')}
+      <p class="dr-note">Formatting: <code>## Heading</code> · <code>**bold**</code> · <code>*italic*</code> · <code>- bullet</code> · <code>1. numbered</code> · <code>&gt; quote</code> · <code>[text](https://…)</code> · <code>[photo 1]</code> puts that photo there (others go at the end). Leave a blank line between paragraphs. Pasting from a doc keeps headings, bold, italics, lists and links.</p>
       <fieldset><legend>Photos</legend>${photos}<button class="mini" data-do="phadd">+ Add photo</button><p class="dr-note" data-photo-status></p></fieldset>
       <label>Who can read it<select data-bind="visibility">
         <option value="public" ${kind==='public'?'selected':''}>Everyone</option>
@@ -700,6 +701,8 @@
         else p[k]=v;
         changed(kind);
       });
+    drawer.classList.add('wide');
+    const ta=b.querySelector('[data-bind="body"]');if(ta)ta.addEventListener('paste',pasteAsMarkdown);
     b.querySelectorAll('[data-thumb]').forEach(el=>{const ph=p.photos[+el.dataset.thumb];B().photoURL(ph.src).then(u=>{if(u)el.style.backgroundImage=`url('${u}')`}).catch(()=>{})});
     b.onclick=e=>{
       const btn=e.target.closest('[data-do]');if(!btn)return;const act=btn.dataset.do,idx=()=>posts(kind).indexOf(p);
@@ -711,6 +714,49 @@
         if(location.hash.endsWith('-'+p.id))location.hash='';
       });
     };
+  }
+
+  /* Paste from a doc or web page: turn its formatting into the post's Markdown */
+  function htmlToMarkdown(html){
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    const wrap=(t,m)=>{const x=t.match(/^(\s*)([\s\S]*?)(\s*)$/);return x[2]?x[1]+m+x[2]+m+x[3]:t};
+    function inl(n){
+      if(n.nodeType===3)return n.nodeValue.replace(/\s+/g,' ');
+      if(n.nodeType!==1)return '';
+      const tag=n.tagName.toLowerCase(),st=n.getAttribute('style')||'';
+      if(tag==='br')return '\n';
+      if(/^(script|style|img|svg)$/.test(tag))return '';
+      let t=[...n.childNodes].map(inl).join('');
+      if(tag==='a'&&/^https?:/i.test(n.getAttribute('href')||'')&&t.trim())return `[${t.trim()}](${n.getAttribute('href')})`;
+      if(tag==='code')return '`'+t+'`';
+      const bold=(/^(b|strong)$/.test(tag)&&!/font-weight:\s*(normal|[1-4]00)/.test(st))||/font-weight:\s*(bold|[6-9]00)/.test(st);
+      const ital=/^(i|em)$/.test(tag)||/font-style:\s*italic/.test(st);
+      if(bold)t=wrap(t,'**');if(ital)t=wrap(t,'*');
+      return t;
+    }
+    const out=[];
+    function block(n){
+      if(n.nodeType===3){const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)out.push(t);return}
+      if(n.nodeType!==1)return;
+      const tag=n.tagName.toLowerCase();
+      if(/^h[1-6]$/.test(tag)){const t=inl(n).replace(/\*\*/g,'').trim();if(t)out.push((+tag[1]<=2?'## ':'### ')+t);return}
+      if(tag==='ul'||tag==='ol'){let k=1;const items=[...n.children].filter(c=>c.tagName==='LI').map(li=>(tag==='ol'?`${k++}. `:'- ')+inl(li).replace(/\n+/g,' ').trim());if(items.length)out.push(items.join('\n'));return}
+      if(tag==='blockquote'){const t=inl(n).trim();if(t)out.push(t.split('\n').map(l=>'> '+l.trim()).join('\n'));return}
+      if(tag==='p'||tag==='pre'){const t=inl(n).replace(/[ \t]+\n/g,'\n').trim();if(t)out.push(t);return}
+      if(tag==='table'){[...n.querySelectorAll('tr')].forEach(tr=>{const t=[...tr.children].map(c=>inl(c).trim()).join(' | ');if(t.trim())out.push(t)});return}
+      const kids=[...n.childNodes];
+      if(kids.some(k=>k.nodeType===1&&/^(P|H[1-6]|UL|OL|BLOCKQUOTE|DIV|TABLE|PRE|SECTION|ARTICLE)$/.test(k.tagName)))kids.forEach(block);
+      else{const t=inl(n).trim();if(t)out.push(t)}
+    }
+    [...doc.body.childNodes].forEach(block);
+    return out.join('\n\n');
+  }
+  function pasteAsMarkdown(e){
+    const html=e.clipboardData&&e.clipboardData.getData('text/html');if(!html)return;
+    const md=htmlToMarkdown(html);if(!md)return;
+    e.preventDefault();
+    const ta=e.target;ta.setRangeText(md,ta.selectionStart,ta.selectionEnd,'end');
+    ta.dispatchEvent(new Event('input',{bubbles:true}));
   }
 
   /* Switching a post between public and personal re-uploads its photos the matching way;
