@@ -44,12 +44,12 @@
         "list": "Reading and writing · English · Spanish · History and social studies · Economics · Psychology"
       },
       {
-        "group": "Test prep",
-        "list": "SAT · ACT"
+        "group": "Test Prep",
+        "list": "SAT · ACT · SSAT"
       },
       {
-        "group": "Computer science",
-        "list": "Intro programming · Data structures and algorithms · Mobile computing and wireless networks (TA)"
+        "group": "Computer Science",
+        "list": "Introduction to Computer Science · Data Structures and Algorithms · Mobile Computing and Wireless Networks (TA)"
       }
     ],
     "teaching": [
