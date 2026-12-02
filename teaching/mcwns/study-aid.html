@@ -460,6 +460,7 @@ canvas.wave{width:100%;height:280px;display:block;border-radius:8px;background:v
 .ex-val{font-family:var(--f-mono,monospace);font-size:12px;color:var(--muted)}
 .ex-pic{margin:6px 0}
 @media (max-width:640px){.ex-bar{grid-template-columns:1fr auto}.ex-bar .ex-track{grid-column:1/-1;order:3}.ex-lab{min-width:6.5em}}
+.hs-know td,.hs-know th{text-align:center}.hs-know td:first-child{text-align:left}.hs-know{width:100%}.kn-y{color:var(--good);font-weight:700}.kn-n{color:var(--muted)}
 /* drill review */
 .review{padding:16px 16px 10px;display:flex;flex-direction:column;gap:12px}
 .review[hidden]{display:none}
@@ -492,6 +493,7 @@ details.rv-right>summary{cursor:pointer;font:600 .9rem var(--f-body);color:var(-
 .hs .hs-msg.cur line{stroke:var(--hot);stroke-width:3}
 .hs .hs-msg.cur path{fill:var(--hot)}
 .hs .hs-msg.cur text{fill:var(--hot);font-weight:600}
+.hs.hs4 text{font-size:14.5px}
 .hs .hs-done{fill:var(--good-soft);stroke:var(--good)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
@@ -1213,34 +1215,49 @@ defCalc({id:'tkip-tsc',group:'Wireless security',lec:'',title:'TKIP sequence cou
 
 /* ---- 4-way handshake ---- */
 defCalc({id:'four-way',group:'Wireless security',lec:'',title:'WPA 4-way handshake',
-  blurb:'Follow the four EAPOL-Key messages between the station and the AP: where the PMK comes from, how both sides derive the same PTK without sending it, and what each message proves.',
-  inputs:[{id:'mode',label:'WPA mode',type:'select',value:'psk',options:[['psk','Personal (PSK)'],['ent','Enterprise (802.1X/EAP)']]}],
-  presets:[{label:'WPA-Personal',v:{mode:'psk'}},{label:'WPA-Enterprise',v:{mode:'ent'}}],
+  blurb:'Your phone and the router both know the Wi-Fi password, but everything they say can be overheard. Follow the four messages that let them prove it to each other and agree on a fresh key, without ever saying the password. Use the Words switch to see the official terms, each with its plain translation.',
+  inputs:[{id:'lang',label:'Words',type:'select',value:'plain',options:[['plain','Plain words'],['jargon','Official terms + translations']]},{id:'mode',label:'Network type',type:'select',value:'psk',options:[['psk','Home Wi-Fi (one shared password)'],['ent','Work/school Wi-Fi (personal logins)']]}],
+  presets:[{label:'Plain words',v:{lang:'plain'}},{label:'Official terms',v:{lang:'jargon'}}],
   build(v){
-    const psk=v.mode!=='ent';
-    const steps=[
-      {t:'Both sides hold the PMK',n:psk?'WPA-Personal: PMK = PBKDF2(passphrase, SSID, 4096 iterations) → 256 bits. The passphrase is 8–63 characters, and the SSID acts as the salt.':'WPA-Enterprise: the client and the RADIUS server run an EAP method through the AP (802.1X). It produces the MSK; the server hands keying material to the AP, so both hold the PMK.',snap:{m:0}},
-      {t:'Pick fresh nonces',n:'The AP picks a random 256-bit <b>ANonce</b>, and the station picks a random 256-bit <b>SNonce</b>. Fresh nonces make every session’s PTK different.',snap:{m:0,n:1}},
-      {t:'Message 1: ANonce',n:'The AP sends its ANonce in the clear. Nothing here is secret.',snap:{m:1}},
-      {t:'Station derives the PTK',n:'PTK = PRF(PMK, "Pairwise key expansion", min/max of the two MAC addresses, min/max of ANonce and SNonce) → 512 bits, split into KCK, KEK, TK and two MIC keys.',snap:{m:1,ptkS:1}},
-      {t:'Message 2: SNonce + MIC',n:'The station sends its SNonce with a <b>MIC computed with the KCK</b>. Only someone who knows the PMK could produce that MIC.',snap:{m:2,ptkS:1}},
-      {t:'AP derives and checks',n:'With both nonces the AP derives the same PTK and verifies the MIC, which proves the station knows the PMK. It prepares the group key, GTK.',snap:{m:2,ptkS:1,ptkA:1}},
-      {t:'Message 3: MIC + encrypted GTK',n:'The AP sends a MIC (proving it knows the PMK too) and the <b>GTK encrypted with the KEK</b>, for broadcast and multicast traffic.',snap:{m:3,ptkS:1,ptkA:1}},
-      {t:'Message 4: MIC',n:'The station confirms with a final MIC. Both sides install their keys.',snap:{m:4,ptkS:1,ptkA:1}},
-      {t:'Encrypted data flows',n:psk?'Data is now protected with the TK (TKIP in WPA, AES-CCMP in WPA2). Weak spot: anyone who captures messages 1–2 can test passphrase guesses <b>offline</b> against the MIC, so weak passphrases fall to dictionary attacks.':'Data is now protected with the TK. Each user has their own credentials and their own PMK, so one leaked password does not expose everyone, unlike a shared PSK.',snap:{m:5,ptkS:1,ptkA:1}}];
+    const J=v.lang==='jargon',psk=v.mode!=='ent';
+    const P=J?{
+      phone:['Station','your phone'],router:['AP','the router'],
+      cols:['PMK (password key)','ANonce (router’s random no.)','SNonce (phone’s random no.)','PTK (today’s key)','GTK (group key)'],
+      msgs:['1 · ANonce','2 · SNonce + MIC','3 · MIC + GTK (locked with KEK)','4 · MIC (acknowledgment)'],done:'Install TK (data key) + GTK → encryption on',
+      steps:[
+       {t:'Both sides hold the PMK',n:psk?'The <b>PMK</b> (Pairwise Master Key: the password turned into a key) = PBKDF2(passphrase, SSID, 4096 rounds), 256 bits. Both the station (phone) and the AP (router) compute it themselves; it is never sent.':'In 802.1X, the station (phone) runs an EAP login through the AP (router) with the RADIUS server (the login server). A successful login produces the MSK (master session key); the first 256 bits become the <b>PMK</b> (the shared secret key) on both sides. It is never sent over the air.'},
+       {t:'Message 1: ANonce',n:'The AP sends its <b>ANonce</b> (authenticator nonce: the router’s random number) in the clear, with no MIC (no stamp), because no PTK exists yet. The station now has everything it needs: PTK = PRF(PMK, ANonce, SNonce, both MAC addresses). PRF means a mixing function.'},
+       {t:'Message 2: SNonce + MIC',n:'The station sends its <b>SNonce</b> (supplicant nonce: the phone’s random number) with a <b>MIC</b> (message integrity code: the stamp), computed with the KCK (the stamping slice of the PTK). The AP derives the same PTK and checks the MIC. If it matches, the station must know the PMK.'},
+       {t:'Message 3: MIC + GTK',n:'The AP sends a MIC (proving it also knows the PMK, so it is not a rogue AP), the <b>GTK</b> (group temporal key: the key for broadcasts to everyone) encrypted with the KEK (the locking slice of the PTK), and its RSN information (its security settings), so a downgrade attack would be caught.'},
+       {t:'Message 4: acknowledgment',n:'The station replies with a MIC-protected acknowledgment. Both install the <b>TK</b> (temporal key: the slice of the PTK that encrypts data) and start encrypting.'},
+       {t:psk?'Weak spot: offline guessing':'Why enterprise is stronger',n:psk?'An attacker who captured messages 1 and 2 can try passphrase guesses offline: for each guess compute PMK → PTK → MIC and compare with the captured MIC. A long, random passphrase defeats this. WPA3’s SAE closes the gap.':'Every user has their own credentials and therefore their own PMK, so a leaked password exposes only that user, and one account can be revoked without changing anyone else’s.'}]
+    }:{
+      phone:['Phone',''],router:['Router',''],
+      cols:['Wi-Fi password','Router’s number','Phone’s number','Today’s key','Group key'],
+      msgs:['1 · “my random number”','2 · “here’s mine” + stamp','3 · stamp + locked group key','4 · “got it” + stamp'],done:'Both switch on encryption with today’s key',
+      steps:[
+       {t:'Before anything is sent',n:psk?'Phone and router both already know the Wi-Fi password. Everything they say can be overheard, so the password itself must <b>never</b> be said out loud.':'You logged in with your own username and password. A login server checked it and gave the phone and the router the same secret key. From here on it works exactly like home Wi-Fi, with that key in place of a shared password.'},
+       {t:'Message 1: router’s random number',n:'Router → phone: “Here is my random number: 42.” No stamp yet, because there is no key to stamp with. The phone can now privately blend <b>password + 42 + its own number</b> into today’s key. The eavesdropper hears 42, but that alone is useless.'},
+       {t:'Message 2: phone’s number + stamp',n:'Phone → router: “Here is mine: 17,” stamped with today’s key. The router blends password + 42 + 17 into the same key and checks the stamp. It checks out, so the phone must know the password. The eavesdropper has both numbers but not the password, so it can’t make the key.'},
+       {t:'Message 3: router’s stamp + group key',n:'Router → phone: a stamped message carrying the group key, locked with today’s key. The stamp checks out, so this router really knows the password and isn’t a fake. The phone unlocks the group key, which it needs to read announcements sent to everyone.'},
+       {t:'Message 4: “got it”',n:'Phone → router: “Got it, switching to encryption now,” stamped. Both start encrypting with today’s key. Next time they connect, they pick new random numbers and get a new key.'},
+       {t:psk?'The weak spot':'Why personal logins are safer',n:psk?'Someone who recorded messages 1 and 2 can test password guesses at home: blend each guess with the two numbers and see whether the stamp matches. A long, random password makes this hopeless.':'Each person has their own login and their own key, so a leaked password exposes only that person, and one account can be switched off without changing anyone else’s.'}]};
+    const K=[[[1,0,0,0,0],[1,0,0,0,1],[0,0,0,0,0]],[[1,1,1,1,0],[1,1,0,0,1],[0,1,0,0,0]],[[1,1,1,1,0],[1,1,1,1,1],[0,1,1,0,0]],[[1,1,1,1,1],[1,1,1,1,1],[0,1,1,0,0]],[[1,1,1,1,1],[1,1,1,1,1],[0,1,1,0,0]],[[1,1,1,1,1],[1,1,1,1,1],[0,1,1,0,0]]];
+    const steps=P.steps.map((s,i)=>({...s,snap:{i}}));
     return {steps,
-      setup(st){const W=720,H=410,xs=140,xa=580;const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart hs',role:'img','aria-label':'4-way handshake sequence diagram'});
-        const box=(x,t1,t2)=>{const g=sv('g');g.append(sv('rect',{x:x-95,y:8,width:190,height:44,rx:8,class:'hs-box'}),sv('text',{x,y:27,'text-anchor':'middle',class:'hs-t'},t1),sv('text',{x,y:44,'text-anchor':'middle'},t2));return g;};
-        svg.append(box(xs,'Station (supplicant)','SNonce · MAC SA'),box(xa,'AP (authenticator)','ANonce · MAC AA'),sv('line',{x1:xs,y1:52,x2:xs,y2:H-10,class:'hs-life'}),sv('line',{x1:xa,y1:52,x2:xa,y2:H-10,class:'hs-life'}));
-        const tag=(x,y,t)=>{const g=sv('g');g.append(sv('rect',{x:x-78,y:y-14,width:156,height:24,rx:6,class:'hs-tag'}),sv('text',{x,y:y+3,'text-anchor':'middle'},t));svg.append(g);return g;};
-        const pmkS=tag(xs,74,'PMK'),pmkA=tag(xa,74,'PMK'),nS=tag(xs,104,'SNonce'),nA=tag(xa,104,'ANonce');
+      setup(st){const W=420,H=360,xs=70,xa=350;const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,class:'hs hs4',role:'img','aria-label':'4-way handshake sequence diagram',style:'display:block;width:100%;max-width:470px;height:auto;margin:0 auto'});
+        const box=(x,t1,t2)=>{const g=sv('g');g.append(sv('rect',{x:x-62,y:8,width:124,height:44,rx:8,class:'hs-box'}),sv('text',{x,y:t2?27:35,'text-anchor':'middle',class:'hs-t'},t1));if(t2)g.append(sv('text',{x,y:44,'text-anchor':'middle'},t2));return g;};
+        svg.append(box(xs,...P.phone),box(xa,...P.router),sv('line',{x1:xs,y1:52,x2:xs,y2:300,class:'hs-life'}),sv('line',{x1:xa,y1:52,x2:xa,y2:300,class:'hs-life'}));
         const msg=(y,dir,t)=>{const g=sv('g',{class:'hs-msg'});const x1=dir>0?xs:xa,x2=dir>0?xa:xs;g.append(sv('line',{x1,y1:y,x2:x2-dir*8,y2:y}),sv('path',{d:`M ${x2} ${y} l ${-dir*12} -6 l 0 12 z`}),sv('text',{x:(xs+xa)/2,y:y-8,'text-anchor':'middle'},t));svg.append(g);return g;};
-        const M=[msg(150,-1,'1. EAPOL-Key (ANonce)'),msg(214,1,'2. EAPOL-Key (SNonce, MIC)'),msg(278,-1,'3. EAPOL-Key (MIC, encrypted GTK)'),msg(330,1,'4. EAPOL-Key (MIC)')];
-        const ptkS=tag(xs,182,'derive PTK'),ptkA=tag(xa,246,'derive PTK · check MIC');
-        const done=sv('g');done.append(sv('rect',{x:150,y:358,width:420,height:34,rx:8,class:'hs-done'}),sv('text',{x:360,y:380,'text-anchor':'middle'},'Install PTK + GTK → encrypted data'));svg.append(done);
-        st.append(h('div',{class:'scrollx'},svg));return {pmkS,pmkA,nS,nA,M,ptkS,ptkA,done};},
-      paint(c,s){const z=s.snap||s;const on=(e,b)=>{e.style.opacity=b?1:.1;e.style.transition='opacity .4s';};
-        on(c.pmkS,1);on(c.pmkA,1);on(c.nS,z.n||z.m>=1);on(c.nA,z.n||z.m>=1);c.M.forEach((g,i)=>{on(g,z.m>i);g.classList.toggle('cur',z.m===i+1);});on(c.ptkS,z.ptkS);on(c.ptkA,z.ptkA);on(c.done,z.m>=5);}};
+        const M=[msg(92,-1,P.msgs[0]),msg(148,1,P.msgs[1]),msg(204,-1,P.msgs[2]),msg(260,1,P.msgs[3])];
+        const done=sv('g');done.append(sv('rect',{x:20,y:278,width:380,height:30,rx:8,class:'hs-done'}),sv('text',{x:210,y:298,'text-anchor':'middle'},P.done));svg.append(done);
+        const ear=sv('g');ear.append(sv('rect',{x:45,y:320,width:330,height:30,rx:8,class:'hs-tag'}),sv('text',{x:210,y:340,'text-anchor':'middle'},J?'An attacker can hear every message':'An eavesdropper hears every message'));svg.append(ear);
+        const body=h('tbody');const who=J?['Station (phone)','AP (router)','Attacker']:['Phone','Router','Eaves\u00addropper'];
+        const tbl=h('div',{class:'ex-tablewrap'},h('div',{class:'ex-h',style:'margin-top:12px'},'Who knows what right now'),h('table',{class:'ex-table hs-know'},h('thead',null,h('tr',null,h('th',null,''),...who.map(w=>h('th',null,w)))),body));
+        st.append(svg,tbl);return {M,done,body};},
+      paint(c,s){const i=s.snap?s.snap.i:s.i;const on=(e,b)=>{e.style.opacity=b?1:.1;e.style.transition='opacity .4s';};
+        c.M.forEach((g,k)=>{on(g,i>k);g.classList.toggle('cur',i===k+1);});on(c.done,i>=4);
+        c.body.replaceChildren(...P.cols.map((col,r)=>h('tr',null,h('td',null,col),...[0,1,2].map(w=>{const x=K[i][w][r];return h('td',{class:x?'kn-y':'kn-n'},x?'✓':'—');}))));}};
   }});
 
 const DRILLS=[];
