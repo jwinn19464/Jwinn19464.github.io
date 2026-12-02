@@ -35,10 +35,12 @@
   const themeBtn=document.getElementById('themeBtn');
   function isLight(){const t=document.documentElement.dataset.theme;return t?t==='light':matchMedia('(prefers-color-scheme: light)').matches}
   function syncThemeBtn(){themeBtn.textContent=isLight()?'◐ Dark':'◐ Light'}
-  const savedTheme=store.get('jn-theme');if(savedTheme)document.documentElement.dataset.theme=savedTheme;
+  /* Light mode is hidden: the site always shows the night sky. To bring the switch back, remove
+     `hidden` from #themeBtn in index.html and restore the saved-theme line below. */
+  document.documentElement.dataset.theme='dark';
   syncThemeBtn();
   new MutationObserver(syncThemeBtn).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  themeBtn.addEventListener('click',()=>{const t=isLight()?'dark':'light';document.documentElement.dataset.theme=t;store.set('jn-theme',t);unlock('lights')});
+  themeBtn.addEventListener('click',()=>{const t=isLight()?'dark':'light';document.documentElement.dataset.theme=t;store.set('jn-theme',t);/* no trophy while light mode is hidden */0});
 
   /* Stats */
   if(document.getElementById('stats'))document.getElementById('stats').innerHTML=[["Curiosity",98],["Whimsy",97],["Showmanship",94],["Explaining things",95],["Rigor",88],["Patience with bugs",71]]
@@ -168,16 +170,17 @@
     allrooms:"Cartographer: visited every area",
     lens:"Lens Crafter: played with the blur demo",
     maestro:"Maestro: played five notes",
-    lights:"Day and Night: switched the light",
+    /* lights:"Day and Night: switched the light",  (hidden with light mode) */
     tinker:"Tinkerer: opened an app behind a portal",
     player:"Speedrunner: finished the platformer level",
     ovation:"Secret Path: entered the secret code"
   };
-  let got=new Set(hot?.data?.trophies||JSON.parse(store.get('jn-trophies')||'[]'));
+  let got=new Set((hot?.data?.trophies||JSON.parse(store.get('jn-trophies')||'[]')).filter(k=>k in TROPHIES));
   hot?.snapshot?.(()=>({trophies:[...got]}));
   const toast=document.getElementById('toast');let tt;
   function renderTrophies(){
     document.getElementById('trophyCount').textContent=got.size;
+    document.getElementById('trophyTotal').textContent=Object.keys(TROPHIES).length;
     document.getElementById('xpFill').style.width=(got.size/Object.keys(TROPHIES).length*100)+'%';
     document.getElementById('trophyList').innerHTML=Object.entries(TROPHIES).map(([k,v])=>`<li class="${got.has(k)?'got':''}">${got.has(k)?v:'??? (locked)'}</li>`).join('');
   }
