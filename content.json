@@ -1,764 +1,764 @@
 {
- "hero": {
-  "eyebrow": "Atlanta, GA · Welcome in",
-  "name": "Jenifer Nguyen",
-  "intro": "Computer science graduate student with a fascination for data science and AI safety. This is my world: it’s built from the things I care about, from making models explain themselves to making hard ideas feel simple.",
-  "enterButton": "Step inside",
-  "contactButton": "Get in touch"
- },
- "about": {
-  "role": "Computer science graduate student, Georgia State University",
-  "bioHeading": "Bio",
-  "bio": "I study how incentives and information shape behavior, in people and in AI systems. I hold a B.A. in Economics with a minor in Psychology and a B.S. in Computer Science from Georgia State University, and I will finish my M.S. in Computer Science in December 2026. During most of my studies, I tutored students ranging from pre-K through college students in various subjects, including subjects ranging that I have never taken a course for. In those cases, I am used to looking up the topic and learning the information in a short time frame while distilling it quickly enough to teach it to other people shortly after.",
-  "researchHeading": "Research",
-  "research": [
-   {
-    "title": "Offers, Not Rumours: What Turns Agents in an LLM Swarm",
-    "detail": "Iraj Moradi, Jenifer Nguyen, Adi Tauqir, Lance Santiago, and Mario Sepriano. Apart Research Swarm Alignment Hackathon, November 2026. One of two winning submissions at the Atlanta site. I proposed and led the study of bribery among AI agents as I wanted to see if I can incentivize agents to defect and sabotage other agents.",
+  "hero": {
+    "eyebrow": "Atlanta, GA · Welcome in",
+    "name": "Jenifer Nguyen",
+    "intro": "Computer science graduate student with a fascination for data science and AI safety. This is my world: it’s built from the things I care about, from making models explain themselves to making hard ideas feel simple.",
+    "enterButton": "Step inside",
+    "contactButton": "Get in touch"
+  },
+  "about": {
+    "role": "Computer science graduate student, Georgia State University",
+    "bioHeading": "Bio",
+    "bio": "I study how incentives and information shape behavior, in people and in AI systems. I hold a B.A. in Economics with a minor in Psychology and a B.S. in Computer Science from Georgia State University, and I will finish my M.S. in Computer Science in December 2026. During most of my studies, I tutored students ranging from pre-K through college students in various subjects, including subjects ranging that I have never taken a course for. In those cases, I am used to looking up the topic and learning the information in a short time frame while distilling it quickly enough to teach it to other people shortly after.",
+    "researchHeading": "Research",
+    "research": [
+      {
+        "title": "Offers, Not Rumours: What Turns Agents in an LLM Swarm",
+        "detail": "Iraj Moradi, Jenifer Nguyen, Adi Tauqir, Lance Santiago, and Mario Sepriano. Apart Research Swarm Alignment Hackathon, November 2026. One of two winning submissions at the Atlanta site. I proposed and led the study of bribery among AI agents as I wanted to see if I can incentivize agents to defect and sabotage other agents.",
+        "links": [
+          {
+            "text": "Code",
+            "href": "https://github.com/irajmoradi/offers-not-rumours"
+          }
+        ]
+      },
+      {
+        "title": "Fragmentation-Based Hypergraph Attention Network for Molecular Classification Tasks",
+        "detail": "Complex Networks and Their Applications 2025. Best Lightning Presentation Award.",
+        "links": []
+      }
+    ],
+    "teachingHeading": "Teaching",
+    "teachingIntro": "I’ve taught and tutored students from age 4 through college, one-on-one and in classrooms, in English and in Spanish.",
+    "subjects": [
+      {
+        "group": "Math",
+        "list": "Elementary and middle school math · Algebra · Geometry · Precalculus · Calculus · Statistics and probability"
+      },
+      {
+        "group": "Science",
+        "list": "Biology · Chemistry · General Chemistry I and II · General and earth science · College Geology"
+      },
+      {
+        "group": "Reading, writing and social studies",
+        "list": "Reading and writing · History and social studies · Economics · Psychology"
+      },
+      {
+        "group": "Languages",
+        "list": "English · Spanish (through Intermediate Spanish) · French 1"
+      },
+      {
+        "group": "Art and Design",
+        "list": "Graphic Design"
+      },
+      {
+        "group": "Test Prep",
+        "list": "SAT · ACT · SSAT"
+      },
+      {
+        "group": "Computer Science",
+        "list": "Introduction to Computer Science · Data Structures and Algorithms · Mobile Computing and Wireless Networks (TA)"
+      }
+    ],
+    "teaching": [
+      {
+        "title": "Mobile Computing and Wireless Networks Study Aid",
+        "detail": "An interactive study aid I designed as a teaching assistant for CSC 4221/6221 at Georgia State University and built with AI assistance. Calculations play out step by step, and drag-and-drop drills explain every answer, right or wrong.",
+        "links": [
+          {
+            "text": "Open the study aid",
+            "href": "teaching/mcwns/"
+          }
+        ]
+      },
+      {
+        "title": "Deep Learning Study Aid",
+        "detail": "An interactive study aid I built with AI assistance to bring my vision to life and learn my graduate Deep Learning course faster: animations, step-by-step calculations such as attention and backpropagation, and drills that explain every answer.",
+        "links": [
+          {
+            "text": "Open the study aid",
+            "href": "teaching/dl/"
+          }
+        ]
+      },
+      {
+        "title": "Computer Vision Study Aid",
+        "detail": "An interactive study aid I built with AI assistance to learn my graduate Computer Vision course faster: animations of filtering and optical flow, step-by-step calculations, and drills that explain every answer.",
+        "links": [
+          {
+            "text": "Open the study aid",
+            "href": "teaching/cv/"
+          }
+        ]
+      },
+      {
+        "title": "Parallel Algorithms Study Aid",
+        "detail": "An interactive study aid I built with AI assistance to help me learn my graduate Parallel Algorithms course: animated reductions and sorting networks, step-by-step calculations such as prefix sums, and drills that explain every answer.",
+        "links": [
+          {
+            "text": "Open the study aid",
+            "href": "teaching/pa/"
+          }
+        ]
+      }
+    ],
     "links": [
-     {
-      "text": "Code",
-      "href": "https://github.com/irajmoradi/offers-not-rumours"
-     }
+      {
+        "text": "LinkedIn",
+        "href": "https://www.linkedin.com/in/JN19464/"
+      },
+      {
+        "text": "GitHub",
+        "href": "https://github.com/jwinn19464"
+      }
     ]
-   },
-   {
-    "title": "Fragmentation-Based Hypergraph Attention Network for Molecular Classification Tasks",
-    "detail": "Complex Networks and Their Applications 2025. Best Lightning Presentation Award.",
-    "links": []
-   }
+  },
+  "blog": {
+    "heading": "Writing",
+    "empty": "First posts coming soon.",
+    "personalHeading": "Just for friends",
+    "stars": [
+      1,
+      5,
+      2
+    ],
+    "posts": [
+      {
+        "id": "719f2d698e",
+        "title": " Redemption",
+        "date": "2026-12-01",
+        "summary": "Things have a way of showing up years later when you least expect it.",
+        "body": "About a decade after, I, in no certain order, read the Alchemist, learned Spanish, was denied the opportunity to compete in Chicago, and gave up on the idea of ever going to Spain due to finances, I finally went to Chicago and Spain.\nIn fact, I’m going to Granada, in the Andalusia region of Spain, due to my conference registration fee being waived for winning Best Lightning Presentation last year at Complex Networks and Their Applications 2025. Funny how life works. \n\nNote to self: have Claude polish this post for the recruiters and copy and paste this version into the other version of the blog.",
+        "photos": [
+          {
+            "src": "images/post-redemption-mx4fn11z.jpg",
+            "caption": "Almost arrived "
+          },
+          {
+            "src": "images/post-redemption-mx4fnlb2.jpg",
+            "caption": "Dinner"
+          }
+        ]
+      }
+    ],
+    "vault": {
+      "v": 1,
+      "kdf": {
+        "alg": "PBKDF2-SHA256",
+        "salt": "MlaO83K05hxmraE9dM+SeQ==",
+        "iter": 310000
+      },
+      "wrapped": {
+        "iv": "743Qqjl13b2ctb5F",
+        "ct": "2n1TurWNq9dealY/fBb6MXGwLdaN+ZpNBGCN4vk3hbMs79/YUoQ3jQNJscpQG7wW"
+      },
+      "posts": {
+        "iv": "o/Zh7IpAD+apdSPX",
+        "ct": "zDNGo12T2HlQBhhgkwYbee71IxdHqh4IcHAmZTCMfXN6LKoPxxjKGUqiwDvkrrpSUjtku4bycMXJ7bp0OaJrB6GFI7Y9DdI8WMOQ9H31hrQmc8AeJ6oPB9NdxlombiUuhjds0N5C/iGaEISOSYO0xRs0QUlTlZ/ETuMNPR+YJ+ChwI3MWGckpx2JAi0NZZA3yrlmXvJ2nv3dW/bDJycbFgSxx43+vA3G0D3qu3oo6v6ouw/GEZMaONqu9y18Lbh4AsBH6YlnLwsxKGMWU7qW7exS7/kF0PTx9oyotuYaNJZT9Q7vLO2brnQWvaO6C76vkLMBe+FpFtd+cQmm0n23dO/LxYNOuIJmx+Y1yHOok3G/AuCOmZrxu1Pn13YaXlZ8jb/1+jQ8IBjhSrXhKNPlI7WsUsACdXZp7dMslr223Ofl3Oz5HDBHZbpYfYYBAIoFDviItADSL2RkjuSQzqxl9s+MaaOLYrUr/03Pyk4NWPcaRFBAroI5JXLPNPlPA9qkC3ocSY3qCRWMoCoOtkOW7T1vgkkuzRlw/ps/hw9qSD4IiTX6DY9xgHc2bBH65NZHKdRT004JtqBYQIYfAQdqmgYY6t7cZ4nU1cs6mdkDeM508GrtwGMVKxAf7gD4KRjeBE128M7eGeoHQHZgP4ULi4jwT7WSnzSE7mLEcSaxfjHyd4fKxr8+62nEdfogyCqAutKYx791FzfhfRgGBxm4hy52s3B7LlBEM++1RUM9ehrrif1XPTDFj+iMpA3TUQEZHc7pe1mKm1b76rRavQlbmST3LQoCqbOQ77mwrWLJVhltKhQdZNT1uSBPpK0QWGuwhwKJ/olafuM2tZKJsoefpW3hkMI6gN15v83N4bvQBzcWfx2pOVHYGFSo7w=="
+      }
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "photo": "",
+    "rows": [
+      {
+        "label": "Role",
+        "value": "Graduate student focused on data science, AI safety and interpretability"
+      },
+      {
+        "label": "Education",
+        "value": "M.S. Computer Science, Georgia State University (December 2026)"
+      },
+      {
+        "label": "Seeking",
+        "value": "Data science and analytics roles"
+      },
+      {
+        "label": "Tools",
+        "value": "Python, PyTorch Geometric, Streamlit, React"
+      },
+      {
+        "label": "Languages",
+        "value": "English, Spanish, Portuguese, Vietnamese"
+      },
+      {
+        "label": "Based in",
+        "value": "Atlanta, GA"
+      }
+    ]
+  },
+  "resume": {
+    "title": "The short version",
+    "lines": [
+      "M.S. Computer Science, Georgia State University (December 2026)",
+      "Published “Fragmentation-Based Hypergraph Attention Network for Molecular Classification Tasks,” Complex Networks and Their Applications 2025; Best Lightning Presentation Award",
+      "Global Data Analytics Intern, Equifax (Summer 2025)",
+      "Teaching Assistant, Mobile Computing & Wireless Network Security; Tech Fellow, CodePath",
+      "Computer Vision (CSc 8830): calibration, Fourier filtering, segmentation, optical flow and structure from motion, stereo; final project: Fridge Oracle",
+      "Interests: AI safety and interpretability, multi-agent systems, data science"
+    ]
+  },
+  "world": {
+    "eyebrow": "Explore",
+    "heading": "Step Through a Portal",
+    "intro": "I used to build PowerPoint museums, and this world works the same way. Portals lead to different areas, memories hold the stories, and any memory marked PLAY opens an app.",
+    "homeTitle": "Home Base",
+    "homeSub": "Pick a portal. Each one opens into a different part of my world.",
+    "homeColor": "#7b5cc9"
+  },
+  "areas": [
+    {
+      "id": "origins",
+      "door": "Where It Began",
+      "color": "#c4577a",
+      "title": "Where It Began",
+      "sub": "Tutoring, wandering, and a first look at AI.",
+      "memories": [
+        {
+          "title": "The Tutor",
+          "icon": "chalk",
+          "year": "",
+          "tools": "Patience, whiteboard markers",
+          "text": "Tutored kids from ages 4 to 18, then college students. If they’re confused, the explanation is the bug.",
+          "photo": ""
+        },
+        {
+          "title": "Mountain Classroom",
+          "icon": "mtn",
+          "year": "",
+          "tools": "English, math, Spanish",
+          "text": "Taught a week-long English and math summer camp, in Spanish, in the mountains of Cobán, Guatemala.",
+          "photo": ""
+        },
+        {
+          "title": "The Class Collector",
+          "icon": "book",
+          "year": "",
+          "tools": "Psychology, economics, anthropology, sociology, political science, languages",
+          "text": "A map of how people think, collected before learning how machines do.",
+          "photo": ""
+        },
+        {
+          "title": "First Contact",
+          "icon": "eye",
+          "year": "2022",
+          "tools": "A final project on AI manipulation and misinformation",
+          "text": "The course where the AI safety thread started, with one question: why did the model say that?",
+          "photo": ""
+        },
+        {
+          "title": "Tech Fellow",
+          "icon": "code",
+          "year": "",
+          "tools": "Mentoring, software engineering",
+          "text": "Helped other students level up as a Tech Fellow at CodePath.",
+          "photo": ""
+        },
+        {
+          "title": "The Consulting Desk",
+          "icon": "chat",
+          "year": "",
+          "tools": "Questions under questions",
+          "text": "I’ve consulted for people who needed someone to untangle a problem with them, sort out the data, and explain the answer so it sticks.",
+          "note": "[Add who you consulted for and one or two problems you solved.]",
+          "photo": ""
+        },
+        {
+          "title": "Industry Interlude",
+          "icon": "bars",
+          "year": "Summer 2025",
+          "tools": "Data analytics at enterprise scale",
+          "text": "Global Data Analytics Intern at Equifax in Alpharetta, GA.",
+          "photo": ""
+        },
+        {
+          "title": "The Game-Show Host",
+          "icon": "star",
+          "year": "Fall 2026",
+          "tools": "Grading, feedback, one Kahoot",
+          "text": "TA for Mobile Computing and Wireless Network Security, with a game-show midterm review.",
+          "photo": ""
+        },
+        {
+          "title": "Next Level",
+          "icon": "flag",
+          "year": "Dec 2026",
+          "tools": "M.S. Computer Science, Georgia State",
+          "text": "Graduating and looking for data science and analytics roles, or an AI safety lab. Player 2 may join.",
+          "link": {
+            "text": "Get in touch →",
+            "href": "",
+            "openArea": "contact"
+          },
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "door": "The Observatory",
+      "color": "#3f63b5",
+      "title": "The Observatory",
+      "sub": "Molecules, hypergraphs, and agents that should explain themselves.",
+      "memories": [
+        {
+          "title": "First Paper, First Award",
+          "icon": "hex",
+          "year": "2025",
+          "tools": "Hypergraph attention, molecular fragments",
+          "text": "“Fragmentation-Based Hypergraph Attention Network for Molecular Classification Tasks,” Complex Networks and Their Applications 2025. Winner of the Best Lightning Presentation Award. Grew out of an REU with my lab partner and advisors.",
+          "link": {
+            "text": "Read it on Google Scholar",
+            "href": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=mhEbP0IAAAAJ&citation_for_view=mhEbP0IAAAAJ:u5HHmVD_uO8C",
+            "openArea": ""
+          },
+          "photo": ""
+        },
+        {
+          "title": "Readable Fragments",
+          "icon": "eye",
+          "year": "In progress",
+          "tools": "Interpretability, chemistry",
+          "text": "Interpretable molecule fragmentation: making the pieces a model reasons over line up with chemistry people understand.",
+          "photo": ""
+        },
+        {
+          "title": "Two Ways of Seeing a Molecule",
+          "icon": "graph",
+          "year": "In progress",
+          "tools": "Chemical language models, hypergraphs",
+          "text": "Multimodal property prediction that aligns language model embeddings with fragment hypergraphs, piece by piece.",
+          "photo": ""
+        },
+        {
+          "title": "The Key-Trading Game",
+          "icon": "key",
+          "year": "Nov 2026",
+          "tools": "Twenty-plus LLM agents, one lying “God”",
+          "text": "A multi-agent safety sandbox: agents trade or defect over keys while an adversary forges messages. Who leads, who trusts, and can they explain why?",
+          "app": "keygame",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "vision",
+      "door": "The Prism",
+      "color": "#1f8a8a",
+      "title": "The Prism",
+      "sub": "Computer vision (CSc 8830): five modules in one Streamlit portal.",
+      "memories": [
+        {
+          "title": "The Portal",
+          "icon": "door",
+          "year": "",
+          "tools": "Python, Streamlit",
+          "text": "One landing page, one page per module, separate code folders. Each module ships with a theory write-up and a check script tested on synthetic data with known answers.",
+          "live": "portal",
+          "photo": "",
+          "link": {
+            "text": "Code on GitHub",
+            "href": "https://github.com/jwinn19464",
+            "openArea": ""
+          }
+        },
+        {
+          "title": "Module 2: Measure",
+          "icon": "cal",
+          "year": "",
+          "tools": "Checkerboard calibration, perspective projection",
+          "text": "Real-world dimensions from a single photo, validated across a set of measured objects, plus how two cameras relate.",
+          "app": "measure",
+          "live": "portal",
+          "photo": ""
+        },
+        {
+          "title": "Module 3: Blur",
+          "icon": "sigma",
+          "year": "",
+          "tools": "Spatial convolution, the FFT",
+          "text": "Blurring two ways, written from scratch and shown to match. Drag the sliders.",
+          "app": "blur",
+          "live": "portal",
+          "photo": ""
+        },
+        {
+          "title": "Module 4: Find the Human",
+          "icon": "eye",
+          "year": "",
+          "tools": "Watershed, colour novelty, Fourier edges",
+          "text": "Classical segmentation with no deep learning, benchmarked against SAM2 with IoU, Dice and boundary scores.",
+          "app": "segment",
+          "live": "portal",
+          "photo": ""
+        },
+        {
+          "title": "Module 6: Motion",
+          "icon": "graph",
+          "year": "",
+          "tools": "Optical flow, Lucas-Kanade, structure from motion",
+          "text": "Dense flow, a tracker written from scratch, and a 3D reconstruction with bundle adjustment.",
+          "live": "portal",
+          "photo": ""
+        },
+        {
+          "title": "Module 7: Stereo",
+          "icon": "mtn",
+          "year": "",
+          "tools": "Two calibrated cameras",
+          "text": "Depth from two views, all the way up to measuring a room.",
+          "live": "portal",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "door": "The Kitchen",
+      "color": "#c0702a",
+      "title": "The Kitchen",
+      "sub": "For a foodie who can never decide what to make.",
+      "memories": [
+        {
+          "title": "Fridge Oracle",
+          "icon": "bun",
+          "year": "Final project, in progress",
+          "tools": "Optical flow, segmentation, tracking, deblurring, OCR, stereo depth, a ranking model",
+          "text": "A computer vision pipeline that turns a short video of a fridge or pantry into a dated inventory and a cooking plan. It picks usable keyframes, segments and tracks each item so nothing is counted twice, reads the printed expiration dates with OCR, and estimates how much of each item is left. Recipes are then ranked by how much soon-to-expire food they use up, and anything past its date is flagged.",
+          "app": "fridge",
+          "live": "fridge",
+          "list": [
+            "Keyframes (Modules 3 + 6): optical flow drops redundant frames from the sweep; a Fourier-domain sharpness score rejects motion-blurred ones",
+            "Items (Modules 4 + 6): classical segmentation separates each item from the shelf, checked against SAM2; Lucas-Kanade tracking links the same item across frames",
+            "Dates (Module 3 + OCR): date stamps are located, deconvolved to undo blur, read with OCR, and parsed across formats like “BEST BY 12/04” and “EXP 04DEC26”",
+            "Quantity (Modules 2 + 7): a known-size reference sets metric scale, and stereo depth finds items hidden behind others and estimates fill levels",
+            "Planning: items get an urgency score from days left, and recipes are ranked by how much urgent food they use while needing the fewest extra purchases"
+          ],
+          "photo": ""
+        },
+        {
+          "title": "DealDish",
+          "icon": "cart",
+          "year": "In progress",
+          "tools": "Kroger API, Spoonacular, an LLM, FastAPI",
+          "text": "Tracks grocery deals and turns them into recipes, with a tested Python pricing engine.",
+          "app": "dealdish",
+          "live": "dealdish",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "door": "The Playground",
+      "color": "#5f8a1f",
+      "title": "The Playground",
+      "sub": "Learning tools that feel like games.",
+      "memories": [
+        {
+          "title": "DerivativeLab",
+          "icon": "sigma",
+          "year": "",
+          "tools": "React, TypeScript, calculus",
+          "text": "Drag a curve and watch its derivative respond.",
+          "app": "derivative",
+          "live": "derivativelab",
+          "photo": ""
+        },
+        {
+          "title": "CS Adventure",
+          "icon": "game",
+          "year": "In progress",
+          "tools": "A platformer that teaches",
+          "text": "Jump, learn computer science, repeat. Each coin is a concept.",
+          "app": "platformer",
+          "live": "platformer",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "vault",
+      "door": "Inventory",
+      "color": "#6a4bb0",
+      "title": "Inventory",
+      "sub": "Equipped items, and where I’ve used them.",
+      "memories": [
+        {
+          "title": "Python",
+          "icon": "code",
+          "year": "",
+          "tools": "Used in: research, the vision modules, DealDish",
+          "text": "The wand. Most spells start here.",
+          "photo": ""
+        },
+        {
+          "title": "PyTorch Geometric",
+          "icon": "graph",
+          "year": "",
+          "tools": "Used in: the published paper, multimodal molecules",
+          "text": "Neural networks that think in graphs and hypergraphs.",
+          "photo": ""
+        },
+        {
+          "title": "Cheminformatics",
+          "icon": "hex",
+          "year": "",
+          "tools": "Used in: fragmentation research",
+          "text": "BRICS, RECAP, scaffolds, junction trees: many ways to cut a molecule.",
+          "photo": ""
+        },
+        {
+          "title": "Interpretability",
+          "icon": "eye",
+          "year": "",
+          "tools": "Used in: readable fragments, the key-trading game",
+          "text": "Asks a model why, and keeps asking.",
+          "photo": ""
+        },
+        {
+          "title": "LLM Agents",
+          "icon": "key",
+          "year": "",
+          "tools": "Used in: the key-trading game",
+          "text": "Summons small swarms. Handle with alignment.",
+          "photo": ""
+        },
+        {
+          "title": "Data Analytics",
+          "icon": "bars",
+          "year": "",
+          "tools": "Used in: the Equifax internship, DealDish",
+          "text": "Turns rows into decisions. Field-tested at enterprise scale.",
+          "photo": ""
+        },
+        {
+          "title": "Computer Vision",
+          "icon": "mtn",
+          "year": "",
+          "tools": "Used in: CSc 8830, Fridge Oracle",
+          "text": "Reads the date on your yogurt. Judges gently.",
+          "photo": ""
+        },
+        {
+          "title": "React + TypeScript",
+          "icon": "code",
+          "year": "",
+          "tools": "Used in: DerivativeLab",
+          "text": "Builds the shop where the other items are sold.",
+          "photo": ""
+        },
+        {
+          "title": "Explaining Things",
+          "icon": "chalk",
+          "year": "",
+          "tools": "Used in: tutoring, TA work, this website",
+          "text": "+50% to everyone else’s understanding. Stacks.",
+          "photo": ""
+        },
+        {
+          "title": "Spanish",
+          "icon": "hola",
+          "year": "",
+          "tools": "Used in: a summer camp in Cobán, Guatemala",
+          "text": "Unlocks classrooms in the mountains of Guatemala.",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "door": "The Music Room",
+      "color": "#b0428f",
+      "title": "The Music Room",
+      "sub": "Rehearsal: the same eight bars badly, then slightly less badly.",
+      "memories": [
+        {
+          "title": "Choral Union",
+          "icon": "mic",
+          "year": "",
+          "tools": "Voice, many other voices",
+          "text": "I sing with the Choral Union.",
+          "photo": ""
+        },
+        {
+          "title": "Piano Lessons",
+          "icon": "note",
+          "year": "",
+          "tools": "Piano, weekly persistence",
+          "text": "Weekly lessons, piano books in tow.",
+          "photo": ""
+        },
+        {
+          "title": "Play Something",
+          "icon": "keys",
+          "year": "Now",
+          "tools": "You, a keyboard",
+          "text": "Go ahead:",
+          "widget": "piano",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "backstage",
+      "door": "The Journal",
+      "color": "#3d7fa8",
+      "title": "The Journal",
+      "sub": "Blog posts in progress.",
+      "memories": [
+        {
+          "title": "Trust in Agent Swarms",
+          "icon": "pen",
+          "year": "Fall 2026",
+          "tools": "Draft · AI safety",
+          "text": "What a lying “God” agent taught me about trust: forged messages, betrayed trades, and which agents could explain themselves.\nStory:\nMy friend Iraj, who’s part of the same lab and NSF Research Experience for Undergraduates that I was a part of, had started up this new student organiation",
+          "photo": ""
+        },
+        {
+          "title": "How You Cut a Molecule",
+          "icon": "pen",
+          "year": "",
+          "tools": "Draft · Research",
+          "text": "A friendly tour of fragmentation methods, and why the pieces matter for interpretability.",
+          "photo": ""
+        },
+        {
+          "title": "Math in Spanish on a Mountain",
+          "icon": "pen",
+          "year": "",
+          "tools": "Draft · Education",
+          "text": "What a week in Cobán taught me about explaining things across languages.",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "type": "contact",
+      "door": "Get in Touch",
+      "color": "#8a6ad0",
+      "title": "Get in Touch",
+      "sub": "Thanks for visiting my world."
+    }
   ],
-  "teachingHeading": "Teaching",
-  "teachingIntro": "I’ve taught and tutored students from age 4 through college, one-on-one and in classrooms, in English and in Spanish.",
-  "subjects": [
-   {
-    "group": "Math",
-    "list": "Elementary and middle school math · Algebra · Geometry · Precalculus · Calculus · Statistics and probability"
-   },
-   {
-    "group": "Science",
-    "list": "Biology · Chemistry · General Chemistry I and II · General and earth science · College Geology"
-   },
-   {
-    "group": "Reading, writing and social studies",
-    "list": "Reading and writing · History and social studies · Economics · Psychology"
-   },
-   {
-    "group": "Languages",
-    "list": "English · Spanish (through Intermediate Spanish) · French 1"
-   },
-   {
-    "group": "Art and Design",
-    "list": "Graphic Design"
-   },
-   {
-    "group": "Test Prep",
-    "list": "SAT · ACT · SSAT"
-   },
-   {
-    "group": "Computer Science",
-    "list": "Introduction to Computer Science · Data Structures and Algorithms · Mobile Computing and Wireless Networks (TA)"
-   }
-  ],
-  "teaching": [
-   {
-    "title": "Mobile Computing and Wireless Networks Study Aid",
-    "detail": "An interactive study aid I built as a teaching assistant for CSC 4221/6221 at Georgia State University. Calculations play out step by step, and drag-and-drop drills explain every answer, right or wrong.",
-    "links": [
-     {
-      "text": "Open the study aid",
-      "href": "teaching/mcwns/"
-     }
-    ]
-   },
-   {
-    "title": "Deep Learning Study Aid",
-    "detail": "An interactive study aid I built with Claude to learn my graduate Deep Learning course faster: animations, step-by-step calculations such as attention and backpropagation, and drills that explain every answer.",
-    "links": [
-     {
-      "text": "Open the study aid",
-      "href": "teaching/dl/"
-     }
-    ]
-   },
-   {
-    "title": "Computer Vision Study Aid",
-    "detail": "An interactive study aid I built with Claude to learn my graduate Computer Vision course faster: animations of filtering and optical flow, step-by-step calculations, and drills that explain every answer.",
-    "links": [
-     {
-      "text": "Open the study aid",
-      "href": "teaching/cv/"
-     }
-    ]
-   },
-   {
-    "title": "Parallel Algorithms Study Aid",
-    "detail": "An interactive study aid I built with Claude to learn my graduate Parallel Algorithms course faster: animated reductions and sorting networks, step-by-step calculations such as prefix sums, and drills that explain every answer.",
-    "links": [
-     {
-      "text": "Open the study aid",
-      "href": "teaching/pa/"
-     }
-    ]
-   }
-  ],
-  "links": [
-   {
-    "text": "LinkedIn",
-    "href": "https://www.linkedin.com/in/JN19464/"
-   },
-   {
-    "text": "GitHub",
-    "href": "https://github.com/jwinn19464"
-   }
-  ]
- },
- "blog": {
-  "heading": "Writing",
-  "empty": "First posts coming soon.",
-  "personalHeading": "Just for friends",
-  "stars": [
-   1,
-   5,
-   2
-  ],
-  "posts": [
-   {
-    "id": "719f2d698e",
-    "title": " Redemption",
-    "date": "2026-12-01",
-    "summary": "Things have a way of showing up years later when you least expect it.",
-    "body": "About a decade after, I, in no certain order, read the Alchemist, learned Spanish, was denied the opportunity to compete in Chicago, and gave up on the idea of ever going to Spain due to finances, I finally went to Chicago and Spain.\nIn fact, I’m going to Granada, in the Andalusia region of Spain, due to my conference registration fee being waived for winning Best Lightning Presentation last year at Complex Networks and Their Applications 2025. Funny how life works. \n\nNote to self: have Claude polish this post for the recruiters and copy and paste this version into the other version of the blog.",
-    "photos": [
-     {
-      "src": "images/post-redemption-mx4fn11z.jpg",
-      "caption": "Almost arrived "
-     },
-     {
-      "src": "images/post-redemption-mx4fnlb2.jpg",
-      "caption": "Dinner"
-     }
-    ]
-   }
-  ],
-  "vault": {
-   "v": 1,
-   "kdf": {
-    "alg": "PBKDF2-SHA256",
-    "salt": "MlaO83K05hxmraE9dM+SeQ==",
-    "iter": 310000
-   },
-   "wrapped": {
-    "iv": "743Qqjl13b2ctb5F",
-    "ct": "2n1TurWNq9dealY/fBb6MXGwLdaN+ZpNBGCN4vk3hbMs79/YUoQ3jQNJscpQG7wW"
-   },
-   "posts": {
-    "iv": "o/Zh7IpAD+apdSPX",
-    "ct": "zDNGo12T2HlQBhhgkwYbee71IxdHqh4IcHAmZTCMfXN6LKoPxxjKGUqiwDvkrrpSUjtku4bycMXJ7bp0OaJrB6GFI7Y9DdI8WMOQ9H31hrQmc8AeJ6oPB9NdxlombiUuhjds0N5C/iGaEISOSYO0xRs0QUlTlZ/ETuMNPR+YJ+ChwI3MWGckpx2JAi0NZZA3yrlmXvJ2nv3dW/bDJycbFgSxx43+vA3G0D3qu3oo6v6ouw/GEZMaONqu9y18Lbh4AsBH6YlnLwsxKGMWU7qW7exS7/kF0PTx9oyotuYaNJZT9Q7vLO2brnQWvaO6C76vkLMBe+FpFtd+cQmm0n23dO/LxYNOuIJmx+Y1yHOok3G/AuCOmZrxu1Pn13YaXlZ8jb/1+jQ8IBjhSrXhKNPlI7WsUsACdXZp7dMslr223Ofl3Oz5HDBHZbpYfYYBAIoFDviItADSL2RkjuSQzqxl9s+MaaOLYrUr/03Pyk4NWPcaRFBAroI5JXLPNPlPA9qkC3ocSY3qCRWMoCoOtkOW7T1vgkkuzRlw/ps/hw9qSD4IiTX6DY9xgHc2bBH65NZHKdRT004JtqBYQIYfAQdqmgYY6t7cZ4nU1cs6mdkDeM508GrtwGMVKxAf7gD4KRjeBE128M7eGeoHQHZgP4ULi4jwT7WSnzSE7mLEcSaxfjHyd4fKxr8+62nEdfogyCqAutKYx791FzfhfRgGBxm4hy52s3B7LlBEM++1RUM9ehrrif1XPTDFj+iMpA3TUQEZHc7pe1mKm1b76rRavQlbmST3LQoCqbOQ77mwrWLJVhltKhQdZNT1uSBPpK0QWGuwhwKJ/olafuM2tZKJsoefpW3hkMI6gN15v83N4bvQBzcWfx2pOVHYGFSo7w=="
-   }
-  }
- },
- "profile": {
-  "title": "Profile",
-  "photo": "",
-  "rows": [
-   {
-    "label": "Role",
-    "value": "Graduate student focused on data science, AI safety and interpretability"
-   },
-   {
-    "label": "Education",
-    "value": "M.S. Computer Science, Georgia State University (December 2026)"
-   },
-   {
-    "label": "Seeking",
-    "value": "Data science and analytics roles"
-   },
-   {
-    "label": "Tools",
-    "value": "Python, PyTorch Geometric, Streamlit, React"
-   },
-   {
-    "label": "Languages",
-    "value": "English, Spanish, Portuguese, Vietnamese"
-   },
-   {
-    "label": "Based in",
-    "value": "Atlanta, GA"
-   }
-  ]
- },
- "resume": {
-  "title": "The short version",
-  "lines": [
-   "M.S. Computer Science, Georgia State University (December 2026)",
-   "Published “Fragmentation-Based Hypergraph Attention Network for Molecular Classification Tasks,” Complex Networks and Their Applications 2025; Best Lightning Presentation Award",
-   "Global Data Analytics Intern, Equifax (Summer 2025)",
-   "Teaching Assistant, Mobile Computing & Wireless Network Security; Tech Fellow, CodePath",
-   "Computer Vision (CSc 8830): calibration, Fourier filtering, segmentation, optical flow and structure from motion, stereo; final project: Fridge Oracle",
-   "Interests: AI safety and interpretability, multi-agent systems, data science"
-  ]
- },
- "world": {
-  "eyebrow": "Explore",
-  "heading": "Step Through a Portal",
-  "intro": "I used to build PowerPoint museums, and this world works the same way. Portals lead to different areas, memories hold the stories, and any memory marked PLAY opens an app.",
-  "homeTitle": "Home Base",
-  "homeSub": "Pick a portal. Each one opens into a different part of my world.",
-  "homeColor": "#7b5cc9"
- },
- "areas": [
-  {
-   "id": "origins",
-   "door": "Where It Began",
-   "color": "#c4577a",
-   "title": "Where It Began",
-   "sub": "Tutoring, wandering, and a first look at AI.",
-   "memories": [
-    {
-     "title": "The Tutor",
-     "icon": "chalk",
-     "year": "",
-     "tools": "Patience, whiteboard markers",
-     "text": "Tutored kids from ages 4 to 18, then college students. If they’re confused, the explanation is the bug.",
-     "photo": ""
+  "contact": {
+    "heading": "Let’s talk",
+    "text": "The easiest way to reach me is a message on LinkedIn.",
+    "button": "Message me on LinkedIn",
+    "url": ""
+  },
+  "live": {
+    "portal": "https://jenifer-cv-work.streamlit.app/",
+    "dealdish": "",
+    "derivativelab": "",
+    "platformer": "",
+    "fridge": "https://jenifer-cv-work.streamlit.app/Fridge_Oracle"
+  },
+  "footer": "Website built in collaboration with Claude Opus 5.5.  All views are my own.",
+  "admin": {
+    "owner": "jwinn19464",
+    "repo": "jwinn19464.github.io",
+    "branch": "main"
+  },
+  "teachingPages": {
+    "mcwns": {
+      "back": "← Home",
+      "title": "Mobile Computing and Wireless Networks Study Aid",
+      "course": "CSC 4221/6221 · Georgia State University · Fall 2026",
+      "intro": "I designed this study aid as a teaching assistant for Mobile Computing and Wireless Network Security. It covers topics from the latter half of the semester, from error-correcting codes and OFDM to cellular networks, Wi-Fi security and Android security. It was designed to resemble the kinds of problems students solve on the homework and exams. This study aid was modeled after what I used to study for my own classes and exams. I hope this would be helpful to anyone trying to learn these topics like I was as I honestly struggled to make sense of these topics as it started to get deeper and more technical.",
+      "reviewHead": "Concept review:",
+      "reviewText": "Ten topic pages with short animations and pictures that show each idea at work, followed by practice questions that explain every answer.",
+      "calcHead": "Step by step calculations:",
+      "calcText": "These cover topics from Hamming codes and Viterbi decoding to CDMA, 802.11 addressing and the WPA 4-way handshake. In order to make this easier to learn and be less overwhelming, each step is played out one at a time, so students can take the time to understand and then move on when they are ready. You can enter your own numbers for more practice.",
+      "drillHead": "Drag-and-drop drills:",
+      "drillText": " After you check your answers, every card explains why it belongs where it does, right or wrong, with a short memory hook that ties the topic together.",
+      "openText": "Open the study aid full screen ↗",
+      "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude. The modules were all manually reviewed by me to ensure correctness."
     },
-    {
-     "title": "Mountain Classroom",
-     "icon": "mtn",
-     "year": "",
-     "tools": "English, math, Spanish",
-     "text": "Taught a week-long English and math summer camp, in Spanish, in the mountains of Cobán, Guatemala.",
-     "photo": ""
+    "dl": {
+      "back": "← Home",
+      "title": "Deep Learning Study Aid",
+      "course": "CSC 8851 · Georgia State University · Fall 2026",
+      "intro": "I made this study aid for my graduate Deep Learning course. It covers how networks learn, autoencoders and VAEs, GANs, attention and transformers, diffusion models, graph neural networks, and learning with few labels and uncertainty.",
+      "reviewHead": "Concept review:",
+      "reviewText": "Seven topic pages with animations and pictures, each followed by practice questions that explain every answer.",
+      "calcHead": "Step by step calculations:",
+      "calcText": "Backpropagation through one neuron, scaled dot-product attention, the diffusion noise schedule and a graph convolution layer, each played out one step at a time with your own numbers.",
+      "drillHead": "Drag-and-drop drills:",
+      "drillText": "Eight drills on activations, optimizers, regularization, generative models, transformers and GNNs. Every card explains why it belongs where it does.",
+      "howHead": "How I built this",
+      "howText": "I built this study aid with Claude, an AI assistant, as a way to learn my course material faster. I gave it the topics from my course and had it turn them into short explanations, animations, step-by-step calculations and practice questions that explain every answer, then kept asking for changes until each idea made sense to me. Every page lists the textbooks and papers behind it, so anything can be checked against the original sources.",
+      "openText": "Open the study aid full screen ↗",
+      "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude."
     },
-    {
-     "title": "The Class Collector",
-     "icon": "book",
-     "year": "",
-     "tools": "Psychology, economics, anthropology, sociology, political science, languages",
-     "text": "A map of how people think, collected before learning how machines do.",
-     "photo": ""
+    "cv": {
+      "back": "← Home",
+      "title": "Computer Vision Study Aid",
+      "course": "CSC 8830 · Georgia State University · Fall 2026",
+      "intro": "I made this study aid for my graduate Computer Vision course. It covers image formation and cameras, filtering and edges, features and matching, multi-view geometry and stereo, optical flow, and recognition with deep learning.",
+      "reviewHead": "Concept review:",
+      "reviewText": "Six topic pages with animations and pictures, each followed by practice questions that explain every answer.",
+      "calcHead": "Step by step calculations:",
+      "calcText": "Filtering a pixel, pinhole projection, depth from stereo, and IoU with non-max suppression, each played out one step at a time with your own numbers.",
+      "drillHead": "Drag-and-drop drills:",
+      "drillText": "Eight drills on filters, Canny, features, transformations, RANSAC, camera parameters, optical flow and vision tasks. Every card explains why it belongs where it does.",
+      "howHead": "How I built this",
+      "howText": "I built this study aid with Claude, an AI assistant, as a way to learn my course material faster. I gave it the topics from my course and had it turn them into short explanations, animations, step-by-step calculations and practice questions that explain every answer, then kept asking for changes until each idea made sense to me. Every page lists the textbooks and papers behind it, so anything can be checked against the original sources.",
+      "openText": "Open the study aid full screen ↗",
+      "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude."
     },
-    {
-     "title": "First Contact",
-     "icon": "eye",
-     "year": "2022",
-     "tools": "A final project on AI manipulation and misinformation",
-     "text": "The course where the AI safety thread started, with one question: why did the model say that?",
-     "photo": ""
-    },
-    {
-     "title": "Tech Fellow",
-     "icon": "code",
-     "year": "",
-     "tools": "Mentoring, software engineering",
-     "text": "Helped other students level up as a Tech Fellow at CodePath.",
-     "photo": ""
-    },
-    {
-     "title": "The Consulting Desk",
-     "icon": "chat",
-     "year": "",
-     "tools": "Questions under questions",
-     "text": "I’ve consulted for people who needed someone to untangle a problem with them, sort out the data, and explain the answer so it sticks.",
-     "note": "[Add who you consulted for and one or two problems you solved.]",
-     "photo": ""
-    },
-    {
-     "title": "Industry Interlude",
-     "icon": "bars",
-     "year": "Summer 2025",
-     "tools": "Data analytics at enterprise scale",
-     "text": "Global Data Analytics Intern at Equifax in Alpharetta, GA.",
-     "photo": ""
-    },
-    {
-     "title": "The Game-Show Host",
-     "icon": "star",
-     "year": "Fall 2026",
-     "tools": "Grading, feedback, one Kahoot",
-     "text": "TA for Mobile Computing and Wireless Network Security, with a game-show midterm review.",
-     "photo": ""
-    },
-    {
-     "title": "Next Level",
-     "icon": "flag",
-     "year": "Dec 2026",
-     "tools": "M.S. Computer Science, Georgia State",
-     "text": "Graduating and looking for data science and analytics roles, or an AI safety lab. Player 2 may join.",
-     "link": {
-      "text": "Get in touch →",
-      "href": "",
-      "openArea": "contact"
-     },
-     "photo": ""
+    "pa": {
+      "back": "← Home",
+      "title": "Parallel Algorithms Study Aid",
+      "course": "Georgia State University · Fall 2026",
+      "intro": "I made this study aid for my graduate Parallel Algorithms course. It covers models and performance, designing parallel algorithms, communication and collectives, reduction and prefix sums, parallel sorting, matrix and graph algorithms, and shared-memory programming.",
+      "reviewHead": "Concept review:",
+      "reviewText": "Seven topic pages with animations and pictures, each followed by practice questions that explain every answer.",
+      "calcHead": "Step by step calculations:",
+      "calcText": "Amdahl’s and Gustafson’s laws, work and span with Brent’s bound, a work-efficient prefix sum, bitonic sort and the cost of collective communication, each played out one step at a time with your own numbers.",
+      "drillHead": "Drag-and-drop drills:",
+      "drillText": "Eight drills on PRAM models, Flynn’s taxonomy, performance metrics, decomposition, collectives, Cannon’s algorithm, shared-memory pitfalls and graph algorithms. Every card explains why it belongs where it does.",
+      "howHead": "How I built this",
+      "howText": "I built this study aid with Claude, an AI assistant, as a way to learn my course material faster. I gave it the topics from my course and had it turn them into short explanations, animations, step-by-step calculations and practice questions that explain every answer, then kept asking for changes until each idea made sense to me. Every page lists the textbooks and papers behind it, so anything can be checked against the original sources.",
+      "openText": "Open the study aid full screen ↗",
+      "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude."
     }
-   ]
-  },
-  {
-   "id": "research",
-   "door": "The Observatory",
-   "color": "#3f63b5",
-   "title": "The Observatory",
-   "sub": "Molecules, hypergraphs, and agents that should explain themselves.",
-   "memories": [
-    {
-     "title": "First Paper, First Award",
-     "icon": "hex",
-     "year": "2025",
-     "tools": "Hypergraph attention, molecular fragments",
-     "text": "“Fragmentation-Based Hypergraph Attention Network for Molecular Classification Tasks,” Complex Networks and Their Applications 2025. Winner of the Best Lightning Presentation Award. Grew out of an REU with my lab partner and advisors.",
-     "link": {
-      "text": "Read it on Google Scholar",
-      "href": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=mhEbP0IAAAAJ&citation_for_view=mhEbP0IAAAAJ:u5HHmVD_uO8C",
-      "openArea": ""
-     },
-     "photo": ""
-    },
-    {
-     "title": "Readable Fragments",
-     "icon": "eye",
-     "year": "In progress",
-     "tools": "Interpretability, chemistry",
-     "text": "Interpretable molecule fragmentation: making the pieces a model reasons over line up with chemistry people understand.",
-     "photo": ""
-    },
-    {
-     "title": "Two Ways of Seeing a Molecule",
-     "icon": "graph",
-     "year": "In progress",
-     "tools": "Chemical language models, hypergraphs",
-     "text": "Multimodal property prediction that aligns language model embeddings with fragment hypergraphs, piece by piece.",
-     "photo": ""
-    },
-    {
-     "title": "The Key-Trading Game",
-     "icon": "key",
-     "year": "Nov 2026",
-     "tools": "Twenty-plus LLM agents, one lying “God”",
-     "text": "A multi-agent safety sandbox: agents trade or defect over keys while an adversary forges messages. Who leads, who trusts, and can they explain why?",
-     "app": "keygame",
-     "photo": ""
-    }
-   ]
-  },
-  {
-   "id": "vision",
-   "door": "The Prism",
-   "color": "#1f8a8a",
-   "title": "The Prism",
-   "sub": "Computer vision (CSc 8830): five modules in one Streamlit portal.",
-   "memories": [
-    {
-     "title": "The Portal",
-     "icon": "door",
-     "year": "",
-     "tools": "Python, Streamlit",
-     "text": "One landing page, one page per module, separate code folders. Each module ships with a theory write-up and a check script tested on synthetic data with known answers.",
-     "live": "portal",
-     "photo": "",
-     "link": {
-      "text": "Code on GitHub",
-      "href": "https://github.com/jwinn19464",
-      "openArea": ""
-     }
-    },
-    {
-     "title": "Module 2: Measure",
-     "icon": "cal",
-     "year": "",
-     "tools": "Checkerboard calibration, perspective projection",
-     "text": "Real-world dimensions from a single photo, validated across a set of measured objects, plus how two cameras relate.",
-     "app": "measure",
-     "live": "portal",
-     "photo": ""
-    },
-    {
-     "title": "Module 3: Blur",
-     "icon": "sigma",
-     "year": "",
-     "tools": "Spatial convolution, the FFT",
-     "text": "Blurring two ways, written from scratch and shown to match. Drag the sliders.",
-     "app": "blur",
-     "live": "portal",
-     "photo": ""
-    },
-    {
-     "title": "Module 4: Find the Human",
-     "icon": "eye",
-     "year": "",
-     "tools": "Watershed, colour novelty, Fourier edges",
-     "text": "Classical segmentation with no deep learning, benchmarked against SAM2 with IoU, Dice and boundary scores.",
-     "app": "segment",
-     "live": "portal",
-     "photo": ""
-    },
-    {
-     "title": "Module 6: Motion",
-     "icon": "graph",
-     "year": "",
-     "tools": "Optical flow, Lucas-Kanade, structure from motion",
-     "text": "Dense flow, a tracker written from scratch, and a 3D reconstruction with bundle adjustment.",
-     "live": "portal",
-     "photo": ""
-    },
-    {
-     "title": "Module 7: Stereo",
-     "icon": "mtn",
-     "year": "",
-     "tools": "Two calibrated cameras",
-     "text": "Depth from two views, all the way up to measuring a room.",
-     "live": "portal",
-     "photo": ""
-    }
-   ]
-  },
-  {
-   "id": "kitchen",
-   "door": "The Kitchen",
-   "color": "#c0702a",
-   "title": "The Kitchen",
-   "sub": "For a foodie who can never decide what to make.",
-   "memories": [
-    {
-     "title": "Fridge Oracle",
-     "icon": "bun",
-     "year": "Final project, in progress",
-     "tools": "Optical flow, segmentation, tracking, deblurring, OCR, stereo depth, a ranking model",
-     "text": "A computer vision pipeline that turns a short video of a fridge or pantry into a dated inventory and a cooking plan. It picks usable keyframes, segments and tracks each item so nothing is counted twice, reads the printed expiration dates with OCR, and estimates how much of each item is left. Recipes are then ranked by how much soon-to-expire food they use up, and anything past its date is flagged.",
-     "app": "fridge",
-     "live": "fridge",
-     "list": [
-      "Keyframes (Modules 3 + 6): optical flow drops redundant frames from the sweep; a Fourier-domain sharpness score rejects motion-blurred ones",
-      "Items (Modules 4 + 6): classical segmentation separates each item from the shelf, checked against SAM2; Lucas-Kanade tracking links the same item across frames",
-      "Dates (Module 3 + OCR): date stamps are located, deconvolved to undo blur, read with OCR, and parsed across formats like “BEST BY 12/04” and “EXP 04DEC26”",
-      "Quantity (Modules 2 + 7): a known-size reference sets metric scale, and stereo depth finds items hidden behind others and estimates fill levels",
-      "Planning: items get an urgency score from days left, and recipes are ranked by how much urgent food they use while needing the fewest extra purchases"
-     ],
-     "photo": ""
-    },
-    {
-     "title": "DealDish",
-     "icon": "cart",
-     "year": "In progress",
-     "tools": "Kroger API, Spoonacular, an LLM, FastAPI",
-     "text": "Tracks grocery deals and turns them into recipes, with a tested Python pricing engine.",
-     "app": "dealdish",
-     "live": "dealdish",
-     "photo": ""
-    }
-   ]
-  },
-  {
-   "id": "workshop",
-   "door": "The Playground",
-   "color": "#5f8a1f",
-   "title": "The Playground",
-   "sub": "Learning tools that feel like games.",
-   "memories": [
-    {
-     "title": "DerivativeLab",
-     "icon": "sigma",
-     "year": "",
-     "tools": "React, TypeScript, calculus",
-     "text": "Drag a curve and watch its derivative respond.",
-     "app": "derivative",
-     "live": "derivativelab",
-     "photo": ""
-    },
-    {
-     "title": "CS Adventure",
-     "icon": "game",
-     "year": "In progress",
-     "tools": "A platformer that teaches",
-     "text": "Jump, learn computer science, repeat. Each coin is a concept.",
-     "app": "platformer",
-     "live": "platformer",
-     "photo": ""
-    }
-   ]
-  },
-  {
-   "id": "vault",
-   "door": "Inventory",
-   "color": "#6a4bb0",
-   "title": "Inventory",
-   "sub": "Equipped items, and where I’ve used them.",
-   "memories": [
-    {
-     "title": "Python",
-     "icon": "code",
-     "year": "",
-     "tools": "Used in: research, the vision modules, DealDish",
-     "text": "The wand. Most spells start here.",
-     "photo": ""
-    },
-    {
-     "title": "PyTorch Geometric",
-     "icon": "graph",
-     "year": "",
-     "tools": "Used in: the published paper, multimodal molecules",
-     "text": "Neural networks that think in graphs and hypergraphs.",
-     "photo": ""
-    },
-    {
-     "title": "Cheminformatics",
-     "icon": "hex",
-     "year": "",
-     "tools": "Used in: fragmentation research",
-     "text": "BRICS, RECAP, scaffolds, junction trees: many ways to cut a molecule.",
-     "photo": ""
-    },
-    {
-     "title": "Interpretability",
-     "icon": "eye",
-     "year": "",
-     "tools": "Used in: readable fragments, the key-trading game",
-     "text": "Asks a model why, and keeps asking.",
-     "photo": ""
-    },
-    {
-     "title": "LLM Agents",
-     "icon": "key",
-     "year": "",
-     "tools": "Used in: the key-trading game",
-     "text": "Summons small swarms. Handle with alignment.",
-     "photo": ""
-    },
-    {
-     "title": "Data Analytics",
-     "icon": "bars",
-     "year": "",
-     "tools": "Used in: the Equifax internship, DealDish",
-     "text": "Turns rows into decisions. Field-tested at enterprise scale.",
-     "photo": ""
-    },
-    {
-     "title": "Computer Vision",
-     "icon": "mtn",
-     "year": "",
-     "tools": "Used in: CSc 8830, Fridge Oracle",
-     "text": "Reads the date on your yogurt. Judges gently.",
-     "photo": ""
-    },
-    {
-     "title": "React + TypeScript",
-     "icon": "code",
-     "year": "",
-     "tools": "Used in: DerivativeLab",
-     "text": "Builds the shop where the other items are sold.",
-     "photo": ""
-    },
-    {
-     "title": "Explaining Things",
-     "icon": "chalk",
-     "year": "",
-     "tools": "Used in: tutoring, TA work, this website",
-     "text": "+50% to everyone else’s understanding. Stacks.",
-     "photo": ""
-    },
-    {
-     "title": "Spanish",
-     "icon": "hola",
-     "year": "",
-     "tools": "Used in: a summer camp in Cobán, Guatemala",
-     "text": "Unlocks classrooms in the mountains of Guatemala.",
-     "photo": ""
-    }
-   ]
-  },
-  {
-   "id": "music",
-   "door": "The Music Room",
-   "color": "#b0428f",
-   "title": "The Music Room",
-   "sub": "Rehearsal: the same eight bars badly, then slightly less badly.",
-   "memories": [
-    {
-     "title": "Choral Union",
-     "icon": "mic",
-     "year": "",
-     "tools": "Voice, many other voices",
-     "text": "I sing with the Choral Union.",
-     "photo": ""
-    },
-    {
-     "title": "Piano Lessons",
-     "icon": "note",
-     "year": "",
-     "tools": "Piano, weekly persistence",
-     "text": "Weekly lessons, piano books in tow.",
-     "photo": ""
-    },
-    {
-     "title": "Play Something",
-     "icon": "keys",
-     "year": "Now",
-     "tools": "You, a keyboard",
-     "text": "Go ahead:",
-     "widget": "piano",
-     "photo": ""
-    }
-   ]
-  },
-  {
-   "id": "backstage",
-   "door": "The Journal",
-   "color": "#3d7fa8",
-   "title": "The Journal",
-   "sub": "Blog posts in progress.",
-   "memories": [
-    {
-     "title": "Trust in Agent Swarms",
-     "icon": "pen",
-     "year": "Fall 2026",
-     "tools": "Draft · AI safety",
-     "text": "What a lying “God” agent taught me about trust: forged messages, betrayed trades, and which agents could explain themselves.\nStory:\nMy friend Iraj, who’s part of the same lab and NSF Research Experience for Undergraduates that I was a part of, had started up this new student organiation",
-     "photo": ""
-    },
-    {
-     "title": "How You Cut a Molecule",
-     "icon": "pen",
-     "year": "",
-     "tools": "Draft · Research",
-     "text": "A friendly tour of fragmentation methods, and why the pieces matter for interpretability.",
-     "photo": ""
-    },
-    {
-     "title": "Math in Spanish on a Mountain",
-     "icon": "pen",
-     "year": "",
-     "tools": "Draft · Education",
-     "text": "What a week in Cobán taught me about explaining things across languages.",
-     "photo": ""
-    }
-   ]
-  },
-  {
-   "id": "contact",
-   "type": "contact",
-   "door": "Get in Touch",
-   "color": "#8a6ad0",
-   "title": "Get in Touch",
-   "sub": "Thanks for visiting my world."
-  }
- ],
- "contact": {
-  "heading": "Let’s talk",
-  "text": "The easiest way to reach me is a message on LinkedIn.",
-  "button": "Message me on LinkedIn",
-  "url": ""
- },
- "live": {
-  "portal": "https://jenifer-cv-work.streamlit.app/",
-  "dealdish": "",
-  "derivativelab": "",
-  "platformer": "",
-  "fridge": "https://jenifer-cv-work.streamlit.app/Fridge_Oracle"
- },
- "footer": "Website built in collaboration with Claude Opus 5.5.  All views are my own.",
- "admin": {
-  "owner": "jwinn19464",
-  "repo": "jwinn19464.github.io",
-  "branch": "main"
- },
- "teachingPages": {
-  "mcwns": {
-   "back": "← Home",
-   "title": "Mobile Computing and Wireless Networks Study Aid",
-   "course": "CSC 4221/6221 · Georgia State University · Fall 2026",
-   "intro": "I designed this study aid as a teaching assistant for Mobile Computing and Wireless Network Security. It covers topics from the latter half of the semester, from error-correcting codes and OFDM to cellular networks, Wi-Fi security and Android security. It was designed to resemble the kinds of problems students solve on the homework and exams. This study aid was modeled after what I used to study for my own classes and exams. I hope this would be helpful to anyone trying to learn these topics like I was as I honestly struggled to make sense of these topics as it started to get deeper and more technical.",
-   "reviewHead": "Concept review:",
-   "reviewText": "Ten topic pages with short animations and pictures that show each idea at work, followed by practice questions that explain every answer.",
-   "calcHead": "Step by step calculations:",
-   "calcText": "These cover topics from Hamming codes and Viterbi decoding to CDMA, 802.11 addressing and the WPA 4-way handshake. In order to make this easier to learn and be less overwhelming, each step is played out one at a time, so students can take the time to understand and then move on when they are ready. You can enter your own numbers for more practice.",
-   "drillHead": "Drag-and-drop drills:",
-   "drillText": " After you check your answers, every card explains why it belongs where it does, right or wrong, with a short memory hook that ties the topic together.",
-   "openText": "Open the study aid full screen ↗",
-   "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude. The modules were all manually reviewed by me to ensure correctness."
-  },
-  "dl": {
-   "back": "← Home",
-   "title": "Deep Learning Study Aid",
-   "course": "CSC 8851 · Georgia State University · Fall 2026",
-   "intro": "I made this study aid for my graduate Deep Learning course. It covers how networks learn, autoencoders and VAEs, GANs, attention and transformers, diffusion models, graph neural networks, and learning with few labels and uncertainty.",
-   "reviewHead": "Concept review:",
-   "reviewText": "Seven topic pages with animations and pictures, each followed by practice questions that explain every answer.",
-   "calcHead": "Step by step calculations:",
-   "calcText": "Backpropagation through one neuron, scaled dot-product attention, the diffusion noise schedule and a graph convolution layer, each played out one step at a time with your own numbers.",
-   "drillHead": "Drag-and-drop drills:",
-   "drillText": "Eight drills on activations, optimizers, regularization, generative models, transformers and GNNs. Every card explains why it belongs where it does.",
-   "howHead": "How I built this",
-   "howText": "I built this study aid with Claude, an AI assistant, as a way to learn my course material faster. I gave it the topics from my course and had it turn them into short explanations, animations, step-by-step calculations and practice questions that explain every answer, then kept asking for changes until each idea made sense to me. Every page lists the textbooks and papers behind it, so anything can be checked against the original sources.",
-   "openText": "Open the study aid full screen ↗",
-   "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude."
   },
   "cv": {
-   "back": "← Home",
-   "title": "Computer Vision Study Aid",
-   "course": "CSC 8830 · Georgia State University · Fall 2026",
-   "intro": "I made this study aid for my graduate Computer Vision course. It covers image formation and cameras, filtering and edges, features and matching, multi-view geometry and stereo, optical flow, and recognition with deep learning.",
-   "reviewHead": "Concept review:",
-   "reviewText": "Six topic pages with animations and pictures, each followed by practice questions that explain every answer.",
-   "calcHead": "Step by step calculations:",
-   "calcText": "Filtering a pixel, pinhole projection, depth from stereo, and IoU with non-max suppression, each played out one step at a time with your own numbers.",
-   "drillHead": "Drag-and-drop drills:",
-   "drillText": "Eight drills on filters, Canny, features, transformations, RANSAC, camera parameters, optical flow and vision tasks. Every card explains why it belongs where it does.",
-   "howHead": "How I built this",
-   "howText": "I built this study aid with Claude, an AI assistant, as a way to learn my course material faster. I gave it the topics from my course and had it turn them into short explanations, animations, step-by-step calculations and practice questions that explain every answer, then kept asking for changes until each idea made sense to me. Every page lists the textbooks and papers behind it, so anything can be checked against the original sources.",
-   "openText": "Open the study aid full screen ↗",
-   "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude."
-  },
-  "pa": {
-   "back": "← Home",
-   "title": "Parallel Algorithms Study Aid",
-   "course": "Georgia State University · Fall 2026",
-   "intro": "I made this study aid for my graduate Parallel Algorithms course. It covers models and performance, designing parallel algorithms, communication and collectives, reduction and prefix sums, parallel sorting, matrix and graph algorithms, and shared-memory programming.",
-   "reviewHead": "Concept review:",
-   "reviewText": "Seven topic pages with animations and pictures, each followed by practice questions that explain every answer.",
-   "calcHead": "Step by step calculations:",
-   "calcText": "Amdahl’s and Gustafson’s laws, work and span with Brent’s bound, a work-efficient prefix sum, bitonic sort and the cost of collective communication, each played out one step at a time with your own numbers.",
-   "drillHead": "Drag-and-drop drills:",
-   "drillText": "Eight drills on PRAM models, Flynn’s taxonomy, performance metrics, decomposition, collectives, Cannon’s algorithm, shared-memory pitfalls and graph algorithms. Every card explains why it belongs where it does.",
-   "howHead": "How I built this",
-   "howText": "I built this study aid with Claude, an AI assistant, as a way to learn my course material faster. I gave it the topics from my course and had it turn them into short explanations, animations, step-by-step calculations and practice questions that explain every answer, then kept asking for changes until each idea made sense to me. Every page lists the textbooks and papers behind it, so anything can be checked against the original sources.",
-   "openText": "Open the study aid full screen ↗",
-   "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude."
+    "final": {
+      "title": "Worksheet and teaching video",
+      "lede": "The written component, and a short video where I teach one technique from the course start to finish.",
+      "videoHead": "The teaching video",
+      "videoText": "Add the video, or a link to it, here.",
+      "workHead": "The written work",
+      "workText": "Add the worksheet PDF or a few photographs of it here."
+    },
+    "intro": "A graduate computer vision course, built as one Streamlit app: every module is its own page in the sidebar, and the final project reuses the modules rather than starting over.",
+    "modulesIntro": "Each module is classical computer vision — no pretrained networks — with every parameter exposed as a slider so you can watch the method break.",
+    "finalIntro": "The course final: a written component and a short teaching video where I explain one technique from scratch.",
+    "finalCard": "Worksheet and teaching video",
+    "projectIntro": "Fridge Oracle — photograph what is in the fridge, get told what you can cook and what has gone off. Classical CV throughout, reusing the modules.",
+    "module2": {
+      "repoLabel": "Code on GitHub",
+      "appLabel": "Live app — add link",
+      "notesHead": "Notes",
+      "notes": "Add what you want to say about this one here."
+    },
+    "project": {
+      "lede": "Photograph the inside of a fridge and get back two things: what you could cook with what is in there, and which of it has gone off. Classical computer vision only — no vision-language model.",
+      "how": "Four steps, each one reusing a module rather than starting from scratch.",
+      "worksHead": "What works",
+      "works": "Write this once you have run it on real photos.",
+      "failsHead": "What doesn't",
+      "fails": "The honest list. A pale carton reads as shelf under the default route, because low saturation makes hue meaningless. Date reading depends on the label being flat enough to find corners on.",
+      "learnedHead": "What I learned",
+      "learned": "Write this in your own words.",
+      "nextHead": "What I'd improve",
+      "next": "Write this in your own words.",
+      "appLabel": "Live app — add link"
+    },
+    "modulesMore": "More modules go up here as I finish them."
   }
- },
- "cv": {
-  "final": {
-   "title": "Worksheet and teaching video",
-   "lede": "The written component, and a short video where I teach one technique from the course start to finish.",
-   "videoHead": "The teaching video",
-   "videoText": "Add the video, or a link to it, here.",
-   "workHead": "The written work",
-   "workText": "Add the worksheet PDF or a few photographs of it here."
-  },
-  "intro": "A graduate computer vision course, built as one Streamlit app: every module is its own page in the sidebar, and the final project reuses the modules rather than starting over.",
-  "modulesIntro": "Each module is classical computer vision — no pretrained networks — with every parameter exposed as a slider so you can watch the method break.",
-  "finalIntro": "The course final: a written component and a short teaching video where I explain one technique from scratch.",
-  "finalCard": "Worksheet and teaching video",
-  "projectIntro": "Fridge Oracle — photograph what is in the fridge, get told what you can cook and what has gone off. Classical CV throughout, reusing the modules.",
-  "module2": {
-   "repoLabel": "Code on GitHub",
-   "appLabel": "Live app — add link",
-   "notesHead": "Notes",
-   "notes": "Add what you want to say about this one here."
-  },
-  "project": {
-   "lede": "Photograph the inside of a fridge and get back two things: what you could cook with what is in there, and which of it has gone off. Classical computer vision only — no vision-language model.",
-   "how": "Four steps, each one reusing a module rather than starting from scratch.",
-   "worksHead": "What works",
-   "works": "Write this once you have run it on real photos.",
-   "failsHead": "What doesn't",
-   "fails": "The honest list. A pale carton reads as shelf under the default route, because low saturation makes hue meaningless. Date reading depends on the label being flat enough to find corners on.",
-   "learnedHead": "What I learned",
-   "learned": "Write this in your own words.",
-   "nextHead": "What I'd improve",
-   "next": "Write this in your own words.",
-   "appLabel": "Live app — add link"
-  },
-  "modulesMore": "More modules go up here as I finish them."
- }
 }
