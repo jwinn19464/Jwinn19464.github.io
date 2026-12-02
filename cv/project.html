@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fridge Oracle &middot; Jenifer Nguyen</title>
+<meta name="description" content="Fridge Oracle: a classical computer vision project that suggests meals and checks expiry dates.">
+<script>try{const t=localStorage.getItem('jn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&family=Unbounded:wght@700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=11">
+</head>
+<body>
+<main>
+  <section class="cvx">
+    <a class="cvx-back" href="./">&larr; All Computer Vision work</a>
+    <p class="cvx-eyebrow">Project</p>
+    <h1>Fridge Oracle</h1>
+    <p class="cvx-course">CSc 8830 &middot; Georgia State University &middot; Fall 2026</p>
+    <p class="cvx-lede" data-edit="cv.project.lede">Photograph the inside of a fridge and get back two things: what you could cook with what is in there, and which of it has gone off. Classical computer vision only &mdash; no vision-language model.</p>
+
+    <h2>How it works</h2>
+    <p data-edit="cv.project.how">Four steps, each one reusing a module rather than starting from scratch.</p>
+    <ol class="cvx-steps">
+      <li><strong>Segment</strong> &mdash; Module 2 cleanup, then four routes to the foreground, then a distance-transform watershed to split items that touch.</li>
+      <li><strong>Classify</strong> &mdash; a readable colour, shape and texture rule table beside the Module 6 nearest-neighbour gallery, with the reason printed for every decision.</li>
+      <li><strong>Read the date</strong> &mdash; find the label corners, flatten it with a homography, localize the text, then OCR and parse dates across numeric and month-name formats.</li>
+      <li><strong>Suggest</strong> &mdash; rule-based scoring that favours what has to be used soon, treats expired as absent, and prints a one-line reason plus a shopping list of what you are one item away from.</li>
+    </ol>
+
+    <h2 data-edit="cv.project.worksHead">What works</h2>
+    <p data-edit="cv.project.works">Write this once you have run it on real photos.</p>
+
+    <h2 data-edit="cv.project.failsHead">What doesn't</h2>
+    <p data-edit="cv.project.fails">The honest list. A pale carton reads as shelf under the default route, because low saturation makes hue meaningless. Date reading depends on the label being flat enough to find corners on.</p>
+
+    <h2 data-edit="cv.project.learnedHead">What I learned</h2>
+    <p data-edit="cv.project.learned">Write this in your own words.</p>
+
+    <h2 data-edit="cv.project.nextHead">What I'd improve</h2>
+    <p data-edit="cv.project.next">Write this in your own words.</p>
+
+    <p class="cvx-links">
+      <a class="cvx-btn" href="https://github.com/jwinn19464/csc8830-cv">Code on GitHub</a>
+      <a class="cvx-btn ghost" href="#" data-edit="cv.project.appLabel">Live app &mdash; add link</a>
+    </p>
+  </section>
+</main>
+<script>
+{
+  /* This page's words live in ../content.json (cv.*), so the site editor can change them.
+     The text already in the HTML above is the fallback if content.json can't load. */
+  const getPath=(o,p)=>p.split('.').reduce((x,k)=>x==null?x:x[k],o);
+  function setPath(o,p,v){const ks=p.split('.'),last=ks.pop();ks.reduce((x,k)=>x[k]=x[k]??{},o)[last]=v}
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function render(){
+    document.querySelectorAll('[data-edit]').forEach(n=>{const v=getPath(SITE.content,n.dataset.edit);if(typeof v==='string'&&n.textContent!==v)n.textContent=v});
+  }
+  const SITE=window.SITE={content:null,photoCache:{},ICONS:{},svg:()=>'',esc,getPath,setPath,demos:[],
+    photoURL:p=>p,render,renderWorld(){},renderText:render,go(){}};
+  window.BLOG={state:{posts:null},render(){},sealPosts:async()=>{}};
+
+  fetch('../content.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(c=>{
+    SITE.content=c;
+    /* First visit after these pages were added: seed their words from the HTML so nothing goes blank */
+    if(!getPath(c,'cv')){document.querySelectorAll('[data-edit^="cv."]').forEach(n=>setPath(c,n.dataset.edit,n.textContent))}
+    else{document.querySelectorAll('[data-edit^="cv."]').forEach(n=>{if(getPath(c,n.dataset.edit)===undefined)setPath(c,n.dataset.edit,n.textContent)})}
+    render();
+    const s=document.createElement('script');s.src='../admin.js?v=11';document.body.append(s);
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>

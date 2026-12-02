@@ -499,3 +499,47 @@ body.editing #net{display:none}
 .drawer.wide{width:min(760px,calc(100vw - 28px))}
 .drawer.wide textarea[data-bind="body"]{min-height:46vh;line-height:1.55;resize:vertical}
 @media (max-width:640px){.drawer.wide{width:auto}}
+
+/* ============ Computer Vision coursework pages (cv/) ============ */
+.cvx{max-width:660px;margin:0 auto;padding:28px 20px 8px;font-family:var(--body);font-size:17px;line-height:1.65;color:var(--text)}
+.cvx-wide{max-width:900px}
+.cvx-back{display:inline-block;color:var(--mint);text-decoration:none;font-size:15px;padding:10px 0;min-height:44px}
+.cvx-back:hover,.cvx-back:focus-visible{text-decoration:underline}
+.cvx-eyebrow{margin:6px 0 0;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--mint)}
+.cvx h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 96;font-size:clamp(30px,6.5vw,44px);line-height:1.08;margin:4px 0 6px;text-wrap:balance}
+.cvx-course{color:var(--muted);margin:0 0 18px;font-size:16px}
+.cvx-lede{font-size:19px;color:var(--text2);margin:0 0 22px}
+.cvx h2{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:23px;margin:26px 0 8px}
+.cvx-h2big{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(26px,4.4vw,34px);margin:30px 0 6px}
+.cvx-sub{color:var(--muted);margin:0 0 18px}
+.cvx p{margin:0 0 12px}
+.cvx ul,.cvx ol{margin:0 0 14px;padding-left:1.25em}
+.cvx li{margin:0 0 7px}
+.cvx-steps li{margin:0 0 10px}
+.cvx a{color:var(--mint)}
+.cvx-note{color:var(--text2)}
+.cvx-links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+.cvx-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:9px;background:var(--mint);color:var(--bg1);font-weight:700;text-decoration:none;font-size:16px}
+.cvx-btn:hover,.cvx-btn:focus-visible{filter:brightness(1.12)}
+.cvx-btn.ghost{background:transparent;color:var(--mint);box-shadow:inset 0 0 0 2px var(--line)}
+.cvx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:0 0 10px}
+.cvx-card{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);min-height:110px;justify-content:center}
+.cvx-card:hover,.cvx-card:focus-visible{box-shadow:inset 0 0 0 2px var(--mint);transform:translateY(-2px)}
+.cvx-card-no{font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px;color:var(--mint)}
+.cvx-card-t{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:20px;line-height:1.2}
+.cvx-card-big{min-height:132px}
+.cvx-card-big .cvx-card-t{font-size:23px}
+@media (max-width:600px){.cvx-grid{grid-template-columns:1fr}}
+
+/* ============ The attention box on the front page ============ */
+.cv-banner{max-width:660px;margin:18px auto 0;padding:0 20px}
+.cv-banner a{display:block;padding:18px 20px;border-radius:14px;text-decoration:none;color:var(--text);
+  background:linear-gradient(180deg,rgba(134,205,232,.16),rgba(134,205,232,.07));
+  border:3px dotted var(--mint);animation:cvpulse 2.6s ease-in-out infinite}
+.cv-banner a:hover,.cv-banner a:focus-visible{border-style:solid;animation:none;background:rgba(134,205,232,.22)}
+.cv-banner .cvb-kicker{display:block;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:var(--mint);margin:0 0 4px}
+.cv-banner .cvb-main{display:block;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(20px,4.2vw,25px);line-height:1.2}
+.cv-banner .cvb-sub{display:block;color:var(--muted);font-size:15px;margin-top:5px}
+.cv-banner .cvb-arrow{color:var(--mint);font-weight:700}
+@keyframes cvpulse{0%,100%{box-shadow:0 0 0 0 rgba(134,205,232,.34)}50%{box-shadow:0 0 0 9px rgba(134,205,232,0)}}
+@media (prefers-reduced-motion:reduce){.cv-banner a{animation:none}}

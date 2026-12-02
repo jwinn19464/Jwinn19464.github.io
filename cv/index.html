@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Vision &middot; Jenifer Nguyen</title>
+<meta name="description" content="Computer vision coursework: five modules, a final, and the Fridge Oracle project.">
+<script>try{const t=localStorage.getItem('jn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&family=Unbounded:wght@700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=11">
+</head>
+<body>
+<main>
+  <section class="cvx">
+    <a class="cvx-back" href="../">&larr; Home</a>
+    <h1>Computer Vision</h1>
+    <p class="cvx-course">CSc 8830 &middot; Georgia State University &middot; Fall 2026</p>
+    <p class="cvx-lede" data-edit="cv.intro">A graduate computer vision course, built as one Streamlit app: every module is its own page in the sidebar, and the final project reuses the modules rather than starting over.</p>
+  </section>
+
+  <section class="cvx cvx-wide">
+    <h2 class="cvx-h2big">Modules</h2>
+    <p class="cvx-sub" data-edit="cv.modulesIntro">Each module is classical computer vision &mdash; no pretrained networks &mdash; with every parameter exposed as a slider so you can watch the method break.</p>
+    <div class="cvx-grid">
+        <a class="cvx-card" href="module2.html">
+          <span class="cvx-card-no">Module 2</span>
+          <span class="cvx-card-t">Image formation and filtering</span>
+        </a>
+        <a class="cvx-card" href="module3.html">
+          <span class="cvx-card-no">Module 3</span>
+          <span class="cvx-card-t">Features and matching</span>
+        </a>
+        <a class="cvx-card" href="module4.html">
+          <span class="cvx-card-no">Module 4</span>
+          <span class="cvx-card-t">Segmentation and motion</span>
+        </a>
+        <a class="cvx-card" href="module6.html">
+          <span class="cvx-card-no">Module 6</span>
+          <span class="cvx-card-t">Detection and recognition</span>
+        </a>
+        <a class="cvx-card" href="module7.html">
+          <span class="cvx-card-no">Module 7</span>
+          <span class="cvx-card-t">Calibrated stereo and depth</span>
+        </a>
+    </div>
+  </section>
+
+  <section class="cvx cvx-wide">
+    <h2 class="cvx-h2big">Final</h2>
+    <p class="cvx-sub" data-edit="cv.finalIntro">The course final: a written component and a short teaching video where I explain one technique from scratch.</p>
+    <div class="cvx-grid">
+      <a class="cvx-card cvx-card-big" href="final.html">
+        <span class="cvx-card-no">Final</span>
+        <span class="cvx-card-t" data-edit="cv.finalCard">Worksheet and teaching video</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="cvx">
+    <h2 class="cvx-h2big">Project</h2>
+    <p class="cvx-sub" data-edit="cv.projectIntro">Fridge Oracle &mdash; photograph what is in the fridge, get told what you can cook and what has gone off. Classical CV throughout, reusing the modules.</p>
+    <p class="cvx-links"><a class="cvx-btn" href="project.html">Read the write-up</a></p>
+  </section>
+</main>
+<script>
+{
+  /* This page's words live in ../content.json (cv.*), so the site editor can change them.
+     The text already in the HTML above is the fallback if content.json can't load. */
+  const getPath=(o,p)=>p.split('.').reduce((x,k)=>x==null?x:x[k],o);
+  function setPath(o,p,v){const ks=p.split('.'),last=ks.pop();ks.reduce((x,k)=>x[k]=x[k]??{},o)[last]=v}
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function render(){
+    document.querySelectorAll('[data-edit]').forEach(n=>{const v=getPath(SITE.content,n.dataset.edit);if(typeof v==='string'&&n.textContent!==v)n.textContent=v});
+  }
+  const SITE=window.SITE={content:null,photoCache:{},ICONS:{},svg:()=>'',esc,getPath,setPath,demos:[],
+    photoURL:p=>p,render,renderWorld(){},renderText:render,go(){}};
+  window.BLOG={state:{posts:null},render(){},sealPosts:async()=>{}};
+
+  fetch('../content.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(c=>{
+    SITE.content=c;
+    /* First visit after these pages were added: seed their words from the HTML so nothing goes blank */
+    if(!getPath(c,'cv')){document.querySelectorAll('[data-edit^="cv."]').forEach(n=>setPath(c,n.dataset.edit,n.textContent))}
+    else{document.querySelectorAll('[data-edit^="cv."]').forEach(n=>{if(getPath(c,n.dataset.edit)===undefined)setPath(c,n.dataset.edit,n.textContent)})}
+    render();
+    const s=document.createElement('script');s.src='../admin.js?v=11';document.body.append(s);
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
