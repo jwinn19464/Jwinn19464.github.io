@@ -16,24 +16,26 @@
   <section class="cvx">
     <a class="cvx-back" href="./">&larr; All Computer Vision work</a>
     <p class="cvx-eyebrow">Module 2</p>
-    <h1>Image formation and filtering</h1>
+    <h1>Camera calibration and measuring real objects</h1>
     <p class="cvx-course">CSc 8830 &middot; Georgia State University &middot; Fall 2026</p>
-    <p class="cvx-lede">How a camera turns a scene into pixels, and what you can do to those pixels before anything else happens.</p>
+    <p class="cvx-lede" data-edit="cv.module2.lede">Calibrate a phone camera, then use the perspective projection equations to measure how big something really is from a photograph &mdash; and check how wrong the answer is.</p>
 
-    <h2>What this module does</h2>
-    <ul>
-      <li>Pinhole projection, thin lens and field of view</li>
-      <li>Radial distortion and undistortion</li>
-      <li>Aliasing and quantization, shown by breaking them on purpose</li>
-      <li>Gamma, histogram equalization, CLAHE and white balance with live histograms</li>
-      <li>Three noise models against four filters, scored</li>
-      <li>Sobel and Laplacian edges, Fourier low and high pass</li>
-    </ul>
+    <h2>The steps</h2>
+    <ol class="cvx-steps">
+      <li><strong>Calibrate</strong> the phone camera from chessboard photographs, giving the intrinsic matrix, the distortion coefficients, and a reprojection error in pixels.</li>
+      <li><strong>Measure</strong> a real-world dimension from pixels. From <em>x = f X / Z</em>, a span of <em>n</em> pixels at a measured depth <em>Z</em> is <em>nZ/f</em> across. Distortion comes out first, since that relation assumes a pinhole.</li>
+      <li><strong>Validate</strong> on 20 measurements of an object more than two metres away, and report the error statistics: signed error, absolute error, RMSE, and error as a percentage.</li>
+    </ol>
+
+    <h2>Theory: one point, two cameras</h2>
+    <p>The written part derives where a point lands in a second camera placed at a distance and at an oblique angle to the first. The short version is that it is not determined by the first image alone:</p>
+    <p class="cvx-eq">x&#8322; = (Z&#8321;/Z&#8322;) &middot; K&#8322;RK&#8321;&#8315;&#185; &middot; x&#8321; + (1/Z&#8322;) &middot; K&#8322;t</p>
+    <p>The depth term only disappears in two cases &mdash; pure rotation, or a point on a known plane. Otherwise one point maps to an epipolar <em>line</em> rather than a point, which is the honest statement of what a single correspondence tells you.</p>
 
     <h2>Run it</h2>
-    <p>Every module lives in the same Streamlit app, each in its own folder, so they share one input widget and one set of feature helpers. Pick <strong>Module 2</strong> from the sidebar.</p>
+    <p>The page has a tab per step, plus the derivation and the image-formation demos.</p>
     <p class="cvx-links">
-      <a class="cvx-btn" href="https://github.com/jwinn19464/csc8830-cv" data-edit="cv.module2.repoLabel">Code on GitHub</a>
+      <a class="cvx-btn" href="https://github.com/jwinn19464/csc8830-cv">Code on GitHub</a>
       <a class="cvx-btn ghost" href="#" data-edit="cv.module2.appLabel">Live app &mdash; add link</a>
     </p>
 

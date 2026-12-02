@@ -746,30 +746,6 @@
    "notesHead": "Notes",
    "notes": "Add what you want to say about this one here."
   },
-  "module3": {
-   "repoLabel": "Code on GitHub",
-   "appLabel": "Live app — add link",
-   "notesHead": "Notes",
-   "notes": "Add what you want to say about this one here."
-  },
-  "module4": {
-   "repoLabel": "Code on GitHub",
-   "appLabel": "Live app — add link",
-   "notesHead": "Notes",
-   "notes": "Add what you want to say about this one here."
-  },
-  "module6": {
-   "repoLabel": "Code on GitHub",
-   "appLabel": "Live app — add link",
-   "notesHead": "Notes",
-   "notes": "Add what you want to say about this one here."
-  },
-  "module7": {
-   "repoLabel": "Code on GitHub",
-   "appLabel": "Live app — add link",
-   "notesHead": "Notes",
-   "notes": "Add what you want to say about this one here."
-  },
   "project": {
    "lede": "Photograph the inside of a fridge and get back two things: what you could cook with what is in there, and which of it has gone off. Classical computer vision only — no vision-language model.",
    "how": "Four steps, each one reusing a module rather than starting from scratch.",
@@ -782,6 +758,7 @@
    "nextHead": "What I'd improve",
    "next": "Write this in your own words.",
    "appLabel": "Live app — add link"
-  }
+  },
+  "modulesMore": "More modules go up here as I finish them."
  }
 }
