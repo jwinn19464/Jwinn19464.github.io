@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Vision Study Aid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: lab bench. Slim header, left rack of topics, main bench = inputs on top, stage left, step narration + transport controls right. */
+:root{
+  --bg:#EDF0F3; --panel:#FFFFFF; --panel-2:#F5F7F9; --ink:#132033; --muted:#566377; --line:#D2D9E2;
+  --accent:#0B6E79; --accent-soft:#D5EBEE; --on-accent:#FFFFFF;
+  --hot:#B85F0D; --hot-soft:#FBE7D1;
+  --neg:#B0441A; --neg-soft:#F7DFD3;
+  --good:#22804D; --good-soft:#D9EFE2; --bad:#B92D43; --bad-soft:#F7DCE1;
+  --shadow:0 1px 2px rgba(19,32,51,.06),0 3px 10px rgba(19,32,51,.06);
+  --f-display:"Archivo Narrow","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141B; --panel:#151E28; --panel-2:#1B2632; --ink:#E2E8EF; --muted:#97A4B5; --line:#2B3946;
+    --accent:#4CC0CC; --accent-soft:#143A40; --on-accent:#05272B;
+    --hot:#F1A14C; --hot-soft:#43301B; --neg:#F08B5E; --neg-soft:#43261A;
+    --good:#5CCA8C; --good-soft:#163827; --bad:#F1687D; --bad-soft:#47202A;
+    --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141B; --panel:#151E28; --panel-2:#1B2632; --ink:#E2E8EF; --muted:#97A4B5; --line:#2B3946;
+  --accent:#4CC0CC; --accent-soft:#143A40; --on-accent:#05272B;
+  --hot:#F1A14C; --hot-soft:#43301B; --neg:#F08B5E; --neg-soft:#43261A;
+  --good:#5CCA8C; --good-soft:#163827; --bad:#F1687D; --bad-soft:#47202A;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono)}
+b.mono{letter-spacing:.04em}
+h1,h2,h3{text-wrap:balance}
+a{color:var(--accent)}
+
+/* header */
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.top-in{max-width:1380px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{flex:none}
+.brand h1{font-family:var(--f-display);font-size:1.55rem;line-height:1;margin:0;letter-spacing:.01em}
+.brand .sub{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+.jump{margin-left:auto;display:none;max-width:100%}
+.jump select{width:100%}
+
+/* shell */
+.shell{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:248px minmax(0,1fr);gap:28px;padding-block:22px 48px}
+.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.nav-mode{font:700 1.02rem/1.2 var(--f-display);letter-spacing:.02em;margin:4px 0 2px;color:var(--ink)}
+.nav-mode + .nav-g h3{margin-top:8px}
+.nav-g h3{font:600 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px 10px}
+.nav-g a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:.9rem}
+.nav-g a .lec{font:400 .7rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.nav-g a:hover{background:var(--panel-2)}
+.nav-g a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav-g a[aria-current="page"] .lec{color:var(--accent)}
+.nav-sep{height:1px;background:var(--line);margin:18px 10px 14px}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);padding-block:16px 40px}
+  .side{display:none}
+  .jump{display:block;flex:1 1 260px}
+}
+
+/* view header */
+.vhead .eyebrow{font:600 .72rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.vhead h2{font-family:var(--f-display);font-size:2.05rem;line-height:1.08;margin:4px 0 6px}
+.lede{color:var(--muted);max-width:70ch;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+
+/* inputs */
+.inputs{margin-top:16px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.fields{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld-l{font-size:.76rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.fld-check{flex-direction:row;align-items:center;gap:8px;padding-bottom:6px}
+.fld-check .fld-l{font-size:.85rem;color:var(--ink);font-weight:500}
+input[type=text],input[type=number],select{font:500 .92rem var(--f-mono);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:16ch}
+input.w-wide{width:24ch}
+input[type=number]{width:9ch}
+input[type=range]{accent-color:var(--accent);width:150px}
+.rangev{font:600 .85rem var(--f-mono);color:var(--accent);min-width:3ch}
+.rangebox{display:flex;align-items:center;gap:8px}
+select{font-family:var(--f-body)}
+.row-acts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.presets .lbl{font-size:.76rem;color:var(--muted);font-weight:600;margin-right:2px}
+.pre{font:500 .8rem var(--f-body);border:1px dashed var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+.pre:hover{border-color:var(--accent);color:var(--accent)}
+.btn{font:600 .86rem var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn svg{width:14px;height:14px;fill:currentColor}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.zone:focus-visible,.pre:focus-visible,.dot:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.err{color:var(--bad);background:var(--bad-soft);border-radius:6px;padding:8px 12px;font-weight:500}
+
+/* bench */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:1150px){.bench{grid-template-columns:minmax(0,1fr)}}
+.stage{padding:18px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.narr{position:sticky;top:12px}
+@media (max-width:1150px){.narr{position:static}}
+.note{padding:16px 16px 12px;min-height:150px}
+.note-k{font:600 .7rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.note-t{font-family:var(--f-display);font-size:1.28rem;line-height:1.15;margin:3px 0 8px;font-weight:700}
+.note p{margin:0}
+.note b{color:var(--accent)}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.ctrls .spacer{flex:1}
+.dots{display:flex;flex-wrap:wrap;gap:4px;padding:0 16px 14px}
+.dot{width:13px;height:13px;border-radius:3px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;padding:0}
+.dot.past{background:var(--accent-soft);border-color:var(--accent-soft)}
+.dot.on{background:var(--accent);border-color:var(--accent)}
+.kbd-hint{font-size:.75rem;color:var(--muted);padding:0 16px 14px}
+
+.scrollx{overflow-x:auto;max-width:100%;padding-bottom:4px}
+.sec-l{font:600 .7rem var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.is-future{opacity:.35}
+
+/* bit tiles */
+.bit{font:600 1rem var(--f-mono);display:grid;place-items:center;min-height:2.2em;min-width:1.9em;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--ink);transition:background-color .35s,color .35s,border-color .35s,transform .35s,opacity .35s,box-shadow .35s}
+.bit.is-cur{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot);transform:translateY(-2px)}
+.bit.is-bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.bit.is-dim{opacity:.45}
+.bit.is-p{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.bit.is-cov{background:var(--hot-soft);border-color:var(--hot)}
+.bit.is-good{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.bit.is-empty{background:transparent;border-style:dashed;color:var(--muted)}
+
+/* hamming grids */
+.hdgrid,.hgrid{display:grid;gap:5px;align-items:center;width:max-content}
+.hl{font:600 .78rem var(--f-body);color:var(--muted);padding-right:6px;white-space:nowrap}
+.mk{text-align:center;font:600 1rem var(--f-mono);color:var(--muted);min-height:1.4em}
+.mk.bad{color:var(--bad)}
+.hc{text-align:center;font:500 .8rem var(--f-mono);color:var(--muted);min-height:1.5em;display:grid;place-items:center;border-radius:4px;transition:background-color .3s,color .3s}
+.hc.x{color:var(--hot);font-weight:600}
+.hrow-on .hc.x{background:var(--hot-soft)}
+.hl.on{color:var(--hot)}
+.hx{font:600 .78rem var(--f-mono);color:var(--muted);padding-left:8px;white-space:nowrap}
+.hx.ok{color:var(--good)}
+.hx.no{color:var(--bad)}
+.tally{display:flex;align-items:baseline;gap:12px}
+.tally-k{font:600 .78rem var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tally-v{font:700 2.2rem/1 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.tally-s{color:var(--muted);font-size:.85rem}
+.result{font:600 1.05rem var(--f-mono);padding:10px 12px;border-radius:8px;background:var(--accent-soft);color:var(--accent);word-break:break-all}
+.result[hidden]{display:none}
+.result .lbl{font:600 .7rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;display:block;color:var(--muted);margin-bottom:2px}
+
+/* tables */
+table.t{border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+table.t td.mono{font-family:var(--f-mono)}
+table.t tr.cur td{background:var(--hot-soft)}
+table.t tr.win td{background:var(--good-soft)}
+.yes{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+
+/* convolutional encoder */
+.conv-top{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-start}
+.regwrap{display:flex;align-items:center;gap:10px}
+.reg-in{font:600 .8rem var(--f-mono);color:var(--muted);text-align:center}
+.reg-in b{display:block;font-size:1.3rem;color:var(--hot)}
+.regs{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.reg{width:3.4em;text-align:center;border-right:1px solid var(--line);padding:4px 0;background:var(--panel-2);transition:background-color .35s}
+.reg:last-child{border-right:0}
+.reg-n{font:500 .72rem var(--f-mono);color:var(--muted)}
+.reg-v{font:700 1.4rem var(--f-mono);transition:color .3s}
+.reg.hot{background:var(--hot-soft)}
+.reg.hot .reg-v{color:var(--hot)}
+.reg.st{background:var(--accent-soft)}
+.state-tag{font:600 .8rem var(--f-mono);color:var(--muted)}
+.state-tag b{color:var(--accent);font-size:1rem}
+.eqs{display:flex;flex-direction:column;gap:4px;font:500 .9rem var(--f-mono)}
+.eq{white-space:nowrap}
+.eq .r{display:inline-block;min-width:1.2em;text-align:center;border-radius:4px;font-weight:700;transition:background-color .3s,color .3s}
+.eq .r.on{background:var(--accent);color:var(--on-accent)}
+.stream{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:2.4em}
+.grp{font:700 1.05rem var(--f-mono);padding:4px 9px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);transition:all .35s;letter-spacing:.05em}
+.grp.new{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.grp.tail{border-style:dashed}
+.grp.ghost-g{opacity:.25}
+.grp.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+
+/* trellis */
+.trellis{display:block;width:100%;min-width:560px;height:auto}
+.trellis .e{stroke:var(--line);stroke-width:1.4;transition:stroke .35s,stroke-width .35s,opacity .35s}
+.trellis .e.cur{stroke:var(--muted);stroke-width:2}
+.trellis .e.surv{stroke:var(--accent);stroke-width:2.2;opacity:.6}
+.trellis .e.lose{stroke:var(--muted);stroke-dasharray:3 5;opacity:.5}
+.trellis .e.dead{opacity:.25}
+.trellis .e.path{stroke:var(--accent);stroke-width:5;opacity:1}
+.trellis .e.asis{stroke:var(--hot);stroke-width:4;stroke-dasharray:8 5;opacity:1}
+.trellis .node circle{fill:var(--panel);stroke:var(--muted);stroke-width:1.5;transition:fill .35s,stroke .35s}
+.trellis .node text{font:600 12px var(--f-mono);fill:var(--ink);text-anchor:middle}
+.trellis .node.on circle{stroke:var(--accent);stroke-width:2.5}
+.trellis .node.here circle{fill:var(--accent);stroke:var(--accent)}
+.trellis .node.here text{fill:var(--on-accent)}
+.trellis .node.jmp circle{stroke:var(--hot);stroke-width:2.5}
+.trellis .pm{font:700 11.5px var(--f-mono);fill:var(--accent);text-anchor:middle}
+.trellis .pm.inf{fill:var(--muted);font-weight:400}
+.trellis .elab{font:500 10.5px var(--f-mono);fill:var(--muted);text-anchor:middle;opacity:0;transition:opacity .3s}
+.trellis .elab.show{opacity:1}
+.trellis .bm{opacity:0;transition:opacity .3s}
+.trellis .bm.show{opacity:1}
+.trellis .bm circle{fill:var(--hot-soft);stroke:var(--hot);stroke-width:1}
+.trellis .bm text{font:700 10px var(--f-mono);fill:var(--hot);text-anchor:middle}
+.trellis .clab{font:600 12.5px var(--f-mono);fill:var(--muted);text-anchor:middle}
+.trellis .clab.cur{fill:var(--hot)}
+.trellis .jump{stroke:var(--hot);stroke-width:2;stroke-dasharray:2 4;fill:none}
+.trellis .ylab{font:500 11px var(--f-body);fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:4px solid var(--accent)}
+.legend i.l2{border-top:2px dashed var(--muted)}
+.legend i.l3{border-top:4px dashed var(--hot)}
+.legend i.l4{width:14px;height:14px;border:1px solid var(--hot);background:var(--hot-soft);border-radius:50%}
+
+/* CDMA chips */
+.cgrid{display:grid;gap:4px;align-items:center;width:max-content}
+.cc{font:600 .8rem var(--f-mono);min-height:2em;min-width:2.3em;display:grid;place-items:center;border-radius:5px;border:1px solid var(--line);background:var(--panel-2);transition:background-color .35s,color .35s,border-color .35s,box-shadow .35s,opacity .35s}
+.cc.pos{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.cc.neg{color:var(--neg);background:var(--neg-soft);border-color:transparent}
+.cc.zero{color:var(--muted)}
+.cc.blank{background:transparent;border-style:dashed;color:transparent}
+.cc.hl{box-shadow:0 0 0 2px var(--hot)}
+.cspan{font:600 .8rem var(--f-mono);text-align:center;padding:5px 6px;border-radius:5px;color:var(--muted);white-space:nowrap}
+.cspan.on{background:var(--good-soft);color:var(--good)}
+.cspan.warn{background:var(--hot-soft);color:var(--hot)}
+.chead{font:600 .72rem var(--f-body);color:var(--muted);text-align:center;letter-spacing:.04em;white-space:nowrap}
+.csec{display:flex;flex-direction:column;gap:6px}
+
+/* LFSR */
+.lf{display:flex;flex-direction:column;gap:14px}
+.lfrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lfrow .tag{font:600 .74rem var(--f-body);color:var(--muted);width:4.5em;text-transform:uppercase;letter-spacing:.06em}
+.lfreg{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.lfc{width:3em;text-align:center;padding:3px 0;border-right:1px solid var(--line);background:var(--panel-2);transition:background-color .35s}
+.lfc:last-child{border-right:0}
+.lfc .n{font:500 .7rem var(--f-mono);color:var(--muted)}
+.lfc .v{font:700 1.3rem var(--f-mono)}
+.lfc.tap{background:var(--hot-soft)}
+.lfc.tap .n{color:var(--hot);font-weight:700}
+.lfc.newc{background:var(--accent-soft)}
+.lfc.outc{background:var(--good-soft)}
+.lfx{font:500 .92rem var(--f-mono)}
+.lfx b{color:var(--hot)}
+.seq{display:flex;flex-wrap:wrap;gap:4px}
+.seq .bit{min-height:1.9em;min-width:1.7em;font-size:.9rem}
+
+/* data rate */
+.sc-strip{display:flex;align-items:flex-end;gap:2px;width:max-content;padding-top:6px}
+.sc{display:flex;flex-direction:column-reverse;gap:1px;width:11px}
+.sc i{display:block;height:9px;border-radius:2px;background:var(--line);transition:background-color .35s,opacity .35s}
+.sc i.coded{background:var(--muted)}
+.sc i.data{background:var(--accent)}
+.sc.pilot i{background:var(--hot)}
+.sc .lab{font:500 8px var(--f-mono);color:var(--muted);text-align:center;height:12px}
+.calc-lines{display:flex;flex-direction:column;gap:6px;font:500 .98rem var(--f-mono)}
+.calc-lines div{transition:opacity .35s}
+.calc-lines .big{font:700 1.6rem var(--f-display);color:var(--accent)}
+
+/* svg generic */
+.chart{display:block;width:100%;height:auto;min-width:520px}
+.chart text{font-family:var(--f-mono);fill:var(--muted);font-size:11px}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.chart .grid{stroke:var(--line);stroke-width:1}
+canvas.wave{width:100%;height:280px;display:block;border-radius:8px;background:var(--panel-2)}
+.wave-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .8rem var(--f-mono);color:var(--muted)}
+.wave-legend span{display:inline-flex;align-items:center;gap:6px}
+.wave-legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+
+/* addressing */
+.devs{position:relative;display:flex;justify-content:space-between;gap:10px;padding:34px 0 8px}
+.dev{display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;min-width:0}
+.dev .ic{width:54px;height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel-2);display:grid;place-items:center;transition:border-color .35s,background-color .35s}
+.dev .ic svg{width:30px;height:30px;fill:none;stroke:var(--ink);stroke-width:1.6}
+.dev .nm{font:600 .85rem var(--f-mono)}
+.dev.tx .ic{border-color:var(--hot);background:var(--hot-soft)}
+.dev.rx .ic{border-color:var(--accent);background:var(--accent-soft)}
+.dev .role{font:600 .68rem var(--f-body);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;min-height:1em}
+.link{position:absolute;top:61px;height:0;border-top:2px dashed var(--line);z-index:0}
+.link.wired{border-top-style:solid}
+.env{position:absolute;top:2px;z-index:2;font:600 .72rem var(--f-mono);background:var(--hot);color:var(--panel);padding:3px 8px;border-radius:5px;white-space:nowrap;transform:translateX(-50%);transition:left .9s cubic-bezier(.5,0,.3,1)}
+.fhdr{display:grid;grid-template-columns:repeat(6,minmax(84px,1fr));gap:6px;min-width:560px}
+.fhdr.eth{grid-template-columns:repeat(2,minmax(120px,1fr));min-width:0;max-width:340px}
+.ff{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel-2);transition:background-color .35s,border-color .35s}
+.ff .k{font:600 .66rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ff .v{font:700 .95rem var(--f-mono);min-height:1.4em}
+.ff .r{font:500 .7rem var(--f-mono);color:var(--accent);min-height:1.2em}
+.ff.on{border-color:var(--accent);background:var(--accent-soft)}
+.ff.na .v{color:var(--muted);font-weight:400}
+
+/* drills */
+.drill{margin-top:16px;display:flex;flex-direction:column;gap:14px}
+.dbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}
+.dbar .spacer{flex:1}
+.score{font:600 .9rem var(--f-mono);padding:5px 10px;border-radius:6px;background:var(--panel-2);color:var(--muted)}
+.score:empty{display:none}
+.score.good{background:var(--good-soft);color:var(--good)}
+.score.mid{background:var(--hot-soft);color:var(--hot)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:14px;min-height:66px;border-radius:10px;border:1.5px dashed var(--line);background:var(--panel-2);transition:border-color .2s,background-color .2s}
+.pool:empty::before{content:"All cards placed. Press Check.";color:var(--muted);font-size:.88rem;align-self:center}
+.chip{font:500 .88rem/1.25 var(--f-body);padding:7px 11px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--shadow);text-align:left;max-width:100%;transition:border-color .2s,background-color .2s,opacity .2s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.chip.ok{border-color:var(--good);background:var(--good-soft)}
+.chip.no{border-color:var(--bad);background:var(--bad-soft)}
+.chip.dragging{opacity:.3}
+.ghost{position:fixed;z-index:60;pointer-events:none;margin:0;transform:rotate(-2deg) scale(1.04);box-shadow:0 12px 28px rgba(0,0,0,.22);cursor:grabbing}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.slots.order{grid-template-columns:minmax(0,1fr)}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.slots.order .slot{flex-direction:row;align-items:center}
+.slot-l{font-size:.88rem;font-weight:500;line-height:1.35}
+.slots.order .slot-l{font:700 1.3rem var(--f-display);color:var(--muted);width:2em;flex:none;text-align:center}
+.zone{min-height:44px;border:1.5px dashed var(--line);border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;transition:border-color .2s,background-color .2s;flex:1;min-width:0;cursor:pointer}
+.zone.over,.pool.over{border-color:var(--accent);background:var(--accent-soft)}
+.slot-grp{grid-column:1/-1;font:700 1rem var(--f-display);margin-top:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.slot-grp span{font:500 .78rem var(--f-mono);color:var(--muted)}
+.dhint{font-size:.8rem;color:var(--muted);margin:0}
+.reveal-note{font-size:.85rem;color:var(--muted)}
+
+
+.tsc-wrap{display:flex;flex-direction:column;gap:10px}
+.tsc-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.tsc-byte{display:flex;gap:2px}
+.tsc-byte .bit{min-width:1.35em;min-height:1.7em;font-size:.82rem}
+/* drill pictures */
+.dg{display:block;width:100%;height:auto;max-width:640px;margin:4px auto 0}
+.dg text{font-family:var(--f-body);font-size:18px;fill:var(--ink)}
+.dg text.sm{font-size:15px;fill:var(--muted)}
+.dg text.b{font-weight:600}
+.dg .k{fill:var(--panel-2);stroke:var(--line);stroke-width:1.5}
+.dg .a{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.dg .h{fill:var(--hot-soft);stroke:var(--hot);stroke-width:1.5}
+.dg .g{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5}
+.dg .r{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+.dg .ln{stroke:var(--muted);stroke-width:2;fill:none}
+.dg .ln.lna,.dg .lna{stroke:var(--accent)}.dg .ln.lnh,.dg .lnh{stroke:var(--hot)}.dg .ln.lng,.dg .lng{stroke:var(--good)}.dg .ln.lnr,.dg .lnr{stroke:var(--bad)}
+.dg path.lna,.dg path.lnh,.dg path.lnr,.dg path.lng{fill:none;stroke-width:2.5}
+.dg .hd{fill:var(--muted)}.dg .hd.lna{fill:var(--accent)}.dg .hd.lnh{fill:var(--hot)}.dg .hd.lng{fill:var(--good)}.dg .hd.lnr{fill:var(--bad)}
+.dg circle.hd{fill:var(--ink)}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg-wrap .dg{min-width:560px}
+.pic-peek{margin:0}
+.pic-peek>summary{cursor:pointer;font:600 .9rem var(--f-body);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:6px}
+.pic-peek[open]>summary{margin-bottom:4px}
+.pic-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.rv-tip .dg-wrap{margin-top:10px;background:var(--panel);border-radius:8px;padding:6px}
+/* concept review */
+.cv-vis{display:flex;flex-direction:column;gap:14px;margin:14px 0 6px}
+.anim-fig{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.anim-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.anim-btn{min-width:44px}
+.anim-cap{flex:1 1 220px;font-size:.92rem;color:var(--ink);min-height:2.6em}
+.cv-go{margin:6px 0 16px;font-size:.95rem;color:var(--muted)}
+.cv-go a{color:var(--accent)}
+.cq-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.cq{padding:14px 16px}
+.cq-q{margin:0 0 10px;font-weight:600;font-size:1.02rem}
+.cq-src{display:inline-block;font:600 .72rem var(--f-mono);color:var(--muted);margin-right:8px;vertical-align:1px}
+.cq-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:600px){.cq-opts{grid-template-columns:minmax(0,1fr)}}
+.cq-opt{min-height:44px;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font:inherit;cursor:pointer}
+.cq-opt:hover:not(:disabled){border-color:var(--accent)}
+.cq-opt:disabled{cursor:default;opacity:.75}
+.cq-opt.ok{opacity:1;background:var(--good-soft);border-color:var(--good)}
+.cq-opt.no{opacity:1;background:var(--bad-soft);border-color:var(--bad)}
+.cq-opt.ok::before{content:'✓ ';color:var(--good);font-weight:700}
+.cq-opt.no::before{content:'✗ ';color:var(--bad);font-weight:700}
+.cq-why{margin-top:10px;font-size:.95rem;line-height:1.5}
+.cq-ok{color:var(--good)}.cq-no{color:var(--bad)}
+
+/* acronyms */
+.ac{border-bottom:1px dotted currentColor;cursor:help;border-radius:2px}
+.ac:hover,.ac:focus-visible{background:color-mix(in srgb,var(--accent) 16%,transparent);outline:none}
+.ac-x{color:var(--muted);font-size:.94em}
+.acr-panel{margin:0 0 16px;padding:10px 14px}
+.acr-panel summary{cursor:pointer;font-size:14px}
+.acr-hint{color:var(--muted);font-weight:400;font-size:13px}
+.acr-list{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0 4px;font-size:14px;line-height:1.45}
+.acr-list dt{font-family:var(--f-mono,monospace);font-weight:600}
+.acr-list dd{margin:0;color:var(--ink)}
+.ac-card{position:absolute;z-index:1000;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px;line-height:1.5}
+.ac-h{display:flex;align-items:center;justify-content:space-between}
+.ac-k{font-family:var(--f-mono,monospace);font-weight:700;font-size:16px;color:var(--accent)}
+.ac-close{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;padding:2px 6px}
+.ac-t{font-weight:600;margin:2px 0 6px}
+.ac-card p{margin:6px 0}
+.ac-lab{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
+.ac-f{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}
+.ac-f a{color:var(--accent)}
+.gl-bar{padding:10px 12px;margin-bottom:14px}
+.gl-search{width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg,transparent);color:var(--ink)}
+.gl-sec h3{margin:22px 0 8px}
+.gl-item{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--panel)}
+.gl-item.gl-hit{outline:2px solid var(--accent)}
+.gl-head{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+.gl-k{font-family:var(--f-mono,monospace);font-weight:700;font-size:16px;color:var(--accent)}
+.gl-t{font-weight:600;margin:2px 0 4px}
+.gl-sense+.gl-sense{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.gl-item p{margin:4px 0;line-height:1.5}
+.nav-gl a{font-weight:600}
+@media (max-width:640px){.acr-list{grid-template-columns:1fr;gap:2px}.acr-list dd{margin-bottom:6px}}
+
+/* sources (annotated copy) */
+.src-box{margin:0 0 14px;padding:10px 14px;font-size:14px;line-height:1.5}
+.src-box summary{cursor:pointer}
+.src-row{display:grid;grid-template-columns:120px 1fr;gap:10px;margin-top:8px}
+.src-k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.src-refs{margin-top:10px}.src-refs ol{margin:4px 0 0;padding-left:20px}.src-refs li{margin:3px 0}.src-refs a{color:var(--accent);word-break:break-all}
+.cq-cite{font-family:var(--f-mono,monospace);font-size:12px;color:var(--muted);margin-bottom:4px}
+@media (max-width:640px){.src-row{grid-template-columns:1fr;gap:2px}}
+/* why does it matter */
+.wm{margin:22px 0 8px;padding:14px 18px;border-left:4px solid var(--accent);border-radius:0 10px 10px 0}
+.wm h3{margin:0 0 6px;font-size:17px}
+.wm p{margin:0;line-height:1.6;max-width:72ch}
+/* drill review */
+.review{padding:16px 16px 10px;display:flex;flex-direction:column;gap:12px}
+.review[hidden]{display:none}
+.rv-title{font:700 1.15rem var(--f-display);margin:0}
+.rv-tip{background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+.rv-tip-k{font:600 .72rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.rv-tip p{margin:2px 0 0;font-size:.95rem}
+.rv-sub{font:600 .9rem var(--f-body);margin:4px 0 6px;color:var(--bad)}
+.rv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rv-item{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:9px 12px;background:var(--panel)}
+.rv-no{border-left-color:var(--bad)}.rv-miss{border-left-color:var(--hot)}.rv-ok{border-left-color:var(--good)}
+.rv-head{display:flex;gap:8px;align-items:baseline;font-weight:600}
+.rv-mark{font-family:var(--f-mono);width:1em;flex:none}
+.rv-no .rv-mark{color:var(--bad)}.rv-miss .rv-mark{color:var(--hot)}.rv-item.rv-ok .rv-mark{color:var(--good)}
+.rv-move{font-size:.88rem;color:var(--muted);margin:3px 0 0 1.5em}
+.rv-move b{color:var(--ink)}
+.rv-why{margin:4px 0 0 1.5em;font-size:.93rem;line-height:1.45}
+details.rv-right{border:0;padding:0}
+details.rv-right>summary{cursor:pointer;font:600 .9rem var(--f-body);color:var(--good);padding:6px 0;min-height:44px;display:flex;align-items:center}
+.why-btn{white-space:nowrap}
+.chip-fix{display:block;font-size:.76rem;font-weight:600;color:var(--bad);margin-top:3px}
+/* handshake diagram */
+.hs .hs-box{fill:var(--panel-2);stroke:var(--line)}
+.hs text{font-size:12px}
+.hs .hs-t{fill:var(--ink);font-weight:600;font-family:var(--f-body)}
+.hs .hs-life{stroke:var(--line);stroke-width:2;stroke-dasharray:4 4}
+.hs .hs-tag{fill:var(--accent-soft);stroke:var(--accent)}
+.hs .hs-msg line{stroke:var(--muted);stroke-width:2}
+.hs .hs-msg path{fill:var(--muted)}
+.hs .hs-msg.cur line{stroke:var(--hot);stroke-width:3}
+.hs .hs-msg.cur path{fill:var(--hot)}
+.hs .hs-msg.cur text{fill:var(--hot);font-weight:600}
+.hs .hs-done{fill:var(--good-soft);stroke:var(--good)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+
+<header class="top">
+  <div class="top-in gut">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="var(--accent)"/><path d="M6 22 C10 10, 14 10, 18 22 S26 34, 30 22 S34 14, 35 18" stroke="var(--on-accent)" stroke-width="2.4" fill="none" stroke-linecap="round"/><g fill="var(--on-accent)" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="600"><text x="7" y="11">1</text><text x="14" y="11">0</text><text x="21" y="11">1</text></g></svg>
+      <div><h1>Computer Vision Study Aid</h1><span class="sub">CSC 8830</span></div>
+    </div>
+    <label class="jump" for="jump"><span class="fld-l" style="display:block;margin-bottom:3px">Go to</span><select id="jump"></select></label>
+  </div>
+</header>
+<div class="shell gut">
+  <nav class="side" id="side" aria-label="Topics"></nav>
+  <main id="view"></main>
+</div>
+
+<script>
+try{const t=localStorage.getItem('jn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+</script>
+<script>
+'use strict';
+/* ================= utilities ================= */
+const SVGNS='http://www.w3.org/2000/svg';
+function h(tag,props,...kids){const e=document.createElement(tag);if(props)for(const k in props){const v=props[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on')&&typeof v==='function')e.addEventListener(k.slice(2),v);else if(k==='checked'||k==='selected'||k==='disabled')e[k]=!!v;else e.setAttribute(k,v===true?'':String(v));}for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+function sv(tag,attrs,...kids){const e=document.createElementNS(SVGNS,tag);if(attrs)for(const k in attrs){if(attrs[k]!=null)e.setAttribute(k,attrs[k]);}for(const c of kids.flat(9)){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const MINUS='−';
+const fs=v=>v>0?'+'+v:(v<0?MINUS+Math.abs(v):'0');
+const fnum=(x,d=3)=>{let s=(Math.abs(x)<1e-9?0:+x.toFixed(d)).toString();return s.replace('-',MINUS);};
+const xor=a=>a.reduce((p,q)=>p^q,0);
+const isPow2=p=>p>0&&(p&(p-1))===0;
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function bitsIn(s,name,min,max){const t=String(s??'').replace(/[\s,|_]/g,'');if(!t)throw new Error(`Enter ${name}.`);if(!/^[01]+$/.test(t))throw new Error(`${cap(name)} can only contain 0s and 1s.`);if(t.length<min||t.length>max)throw new Error(`${cap(name)} needs ${min===max?min:`${min} to ${max}`} bits (it has ${t.length}).`);return t;}
+function intIn(s,name,min,max){const n=Number(s);if(!Number.isInteger(n)||n<min||n>max)throw new Error(`${cap(name)} must be a whole number from ${min} to ${max}.`);return n;}
+function numIn(s,name,min,max){const n=Number(String(s).replace(MINUS,'-'));if(!Number.isFinite(n)||n<min||n>max)throw new Error(`${cap(name)} must be a number from ${min} to ${max}.`);return n;}
+function chipsIn(s,name){const toks=String(s??'').replace(/[−–]/g,'-').split(/[\s,<>()]+/).filter(Boolean);if(!toks.length)throw new Error(`Enter ${name}.`);const v=toks.map(x=>{if(/^\+?1$/.test(x))return 1;if(x==='-1')return -1;throw new Error(`${cap(name)} can only use +1 and −1 (found "${x}").`);});if(v.length<2||v.length>16)throw new Error(`${cap(name)} needs 2 to 16 chips.`);return v;}
+const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* convolutional code helpers */
+const STATES=['00','01','10','11'];
+const convOut=(G,s,b)=>{const reg=[b,+s[0],+s[1]];return G.map(g=>xor(g.map((c,j)=>c&reg[j]))).join('');};
+const convNext=(s,b)=>`${b}${s[0]}`;
+const genIn=(s,name)=>bitsIn(s,name,3,3).split('').map(Number);
+const ham=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d;};
+
+function makeTrellis(host,L,G,{metrics=false,colLabels=null}={}){
+  const colW=118,rowH=66,padL=58,padR=40,padT=42,r=17;
+  const W=padL+padR+L*colW,H=padT+3*rowH+46;
+  const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,class:'trellis',role:'img','aria-label':'Trellis diagram with states 00, 01, 10, 11'});
+  const gE=sv('g'),gO=sv('g'),gL=sv('g'),gN=sv('g'),gC=sv('g');
+  const X=t=>padL+t*colW,Y=s=>padT+STATES.indexOf(s)*rowH;
+  const edges={},bms={},outs={},nodes={},mets={},clabs=[];
+  for(let t=0;t<L;t++)for(const s of STATES)for(const b of [0,1]){
+    const ns=convNext(s,b),key=`${t}|${s}|${b}`;
+    const x1=X(t)+r,y1=Y(s),x2=X(t+1)-r,y2=Y(ns);
+    const ln=sv('line',{x1,y1,x2,y2,class:'e'});gE.append(ln);edges[key]=ln;
+    const fx=x1+(x2-x1)*0.68,fy=y1+(y2-y1)*0.68;
+    const o=sv('text',{x:fx,y:fy-6,class:'elab'},convOut(G,s,b));gL.append(o);outs[key]=o;
+    if(metrics){const bx=x1+(x2-x1)*0.3,by=y1+(y2-y1)*0.3;const g=sv('g',{class:'bm'});const tx=sv('text',{x:bx,y:by+3.6},'');g.append(sv('circle',{cx:bx,cy:by,r:8.5}),tx);gL.append(g);bms[key]={g,tx};}
+  }
+  for(let t=0;t<=L;t++)for(const s of STATES){
+    const g=sv('g',{class:'node'});g.append(sv('circle',{cx:X(t),cy:Y(s),r}),sv('text',{x:X(t),y:Y(s)+4},s));gN.append(g);nodes[`${t}|${s}`]=g;
+    if(metrics){const m=sv('text',{x:X(t),y:Y(s)-r-6,class:'pm'},'');gN.append(m);mets[`${t}|${s}`]=m;}
+  }
+  for(let t=0;t<L;t++){const tx=sv('text',{x:(X(t)+X(t+1))/2,y:H-12,class:'clab'},colLabels?colLabels[t]:'');gC.append(tx);clabs.push(tx);}
+  gC.append(sv('text',{x:6,y:padT-24,class:'ylab'},'state'));
+  svg.append(gE,gO,gL,gN,gC);
+  const wrap=h('div',{class:'scrollx'},svg);host.append(wrap);
+  return {svg,edges,bms,outs,nodes,mets,clabs,X,Y,r,gO,L};
+}
+function trellisReset(T){
+  for(const k in T.edges)T.edges[k].setAttribute('class','e');
+  for(const k in T.outs)T.outs[k].classList.remove('show');
+  for(const k in T.bms)T.bms[k].g.classList.remove('show');
+  for(const k in T.nodes)T.nodes[k].setAttribute('class','node');
+  for(const k in T.mets){T.mets[k].textContent='';T.mets[k].setAttribute('class','pm');}
+  T.clabs.forEach(c=>c.classList.remove('cur'));
+  T.gO.replaceChildren();
+}
+
+/* ================= calculators ================= */
+const CALCS=[];const defCalc=o=>CALCS.push(o);
+
+const vecIn=(s,name,n)=>{const v=String(s??'').replace(/[−–]/g,'-').split(/[\s,]+/).filter(Boolean).map(Number);if(v.length!==n||v.some(x=>!Number.isFinite(x)))throw new Error(`${cap(name)} needs ${n} numbers.`);return v;};
+const lineStage=lines=>({setup(st){const L=lines.map(t=>h('div',{html:t}));st.append(h('div',{class:'calc-lines'},...L));return {L};},
+  paint(c,s){c.L.forEach((e,i)=>{e.style.opacity=i<=s.i?1:.15;e.classList.toggle('big',i===s.i&&!!s.big);});}});
+const f3=x=>fnum(x,3);
+const KERNELS={sobelx:['Sobel x (vertical edges)',[-1,0,1,-2,0,2,-1,0,1]],sobely:['Sobel y (horizontal edges)',[-1,-2,-1,0,0,0,1,2,1]],box:['Box blur (÷9)',[1,1,1,1,1,1,1,1,1].map(x=>x/9)],
+  sharpen:['Sharpen',[0,-1,0,-1,5,-1,0,-1,0]],lap:['Laplacian',[0,1,0,1,-4,1,0,1,0]]};
+const grid3=(vals,hi)=>`<span style="display:inline-grid;grid-template-columns:repeat(3,3.4em);gap:2px;vertical-align:middle">${vals.map((v,i)=>`<span style="text-align:center;padding:2px;border:1px solid var(--line);border-radius:4px;${hi===i?'background:var(--accent-soft)':''}">${f3(v)}</span>`).join('')}</span>`;
+
+defCalc({id:'conv',group:'Filtering',title:'Filtering one pixel',
+  blurb:'Place a 3×3 kernel over a 3×3 patch of the image, multiply matching entries and add them up. That sum is the new value of the centre pixel. (Libraries call this convolution, though most actually compute correlation: the kernel is not flipped.)',
+  inputs:[{id:'p',label:'Patch, row by row (9 numbers)',value:'10 10 80 10 10 80 10 10 80'},{id:'k',label:'Kernel',type:'select',value:'sobelx',options:Object.entries(KERNELS).map(([k,v])=>[k,v[0]])}],
+  presets:[{label:'Vertical edge, Sobel x',v:{p:'10 10 80 10 10 80 10 10 80',k:'sobelx'}},{label:'Same edge, Sobel y',v:{p:'10 10 80 10 10 80 10 10 80',k:'sobely'}},{label:'Noisy pixel, blur',v:{p:'20 20 20 20 200 20 20 20 20',k:'box'}},{label:'Flat area, Laplacian',v:{p:'50 50 50 50 50 50 50 50 50',k:'lap'}}],
+  build(v){const P=vecIn(v.p,'patch',9),[nm,K]=KERNELS[v.k],pr=P.map((x,i)=>x*K[i]),s=pr.reduce((a,b)=>a+b,0);
+    const lines=[`Patch ${grid3(P)}`,`Kernel (${nm}) ${grid3(K)}`,`Products ${grid3(pr)}`,`Sum = <b>${f3(s)}</b>`];
+    const msg={sobelx:'A large magnitude means brightness changes strongly from left to right: a vertical edge. The sign says which side is brighter.',sobely:'Sobel y responds to changes from top to bottom; a purely vertical edge gives 0 here.',box:'The output is the average of the neighbourhood, so a single bright noisy pixel is spread out and toned down. A median filter would remove it completely.',sharpen:'The centre is boosted and neighbours subtracted, exaggerating differences: edges look crisper, but noise grows too.',lap:'The Laplacian is a second derivative: 0 on flat areas and on steady ramps, large where the intensity bends, e.g. at thin lines and edges.'}[v.k];
+    const steps=[{t:'The patch',n:'These are the pixel values around the centre pixel.'},{t:'The kernel',n:'The kernel’s weights decide what the filter detects. Weights that sum to 1 preserve brightness (blurs); weights that sum to 0 respond only to change (edge detectors).'},
+      {t:'Multiply',n:'Each pixel is multiplied by the weight lying over it.'},{t:'Add',n:msg}].map((x,i)=>({...x,snap:{i,big:i===3}}));
+    return {steps,...lineStage(lines)};}});
+
+defCalc({id:'pinhole',group:'Geometry',title:'Pinhole projection',
+  blurb:'Project a 3D point in camera coordinates onto the image: divide by depth, scale by the focal length, and shift by the principal point.',
+  inputs:[{id:'X',label:'X (m)',type:'number',value:'0.5',step:'any'},{id:'Y',label:'Y (m)',type:'number',value:'0.2',step:'any'},{id:'Z',label:'Z, depth (m)',type:'number',value:'2',step:'any'},{id:'f',label:'Focal length f (pixels)',type:'number',value:'800',step:'any'},{id:'cx',label:'cₓ (pixels)',type:'number',value:'320',step:'any'},{id:'cy',label:'c_y (pixels)',type:'number',value:'240',step:'any'}],
+  presets:[{label:'2 m away',v:{Z:'2'}},{label:'Twice as far',v:{Z:'4'}},{label:'On the optical axis',v:{X:'0',Y:'0',Z:'3'}}],
+  build(v){const X=numIn(v.X,'X',-1e6,1e6),Y=numIn(v.Y,'Y',-1e6,1e6),Z=numIn(v.Z,'Z',1e-6,1e6),f=numIn(v.f,'f',1e-6,1e6),cx=numIn(v.cx,'cₓ',-1e6,1e6),cy=numIn(v.cy,'c_y',-1e6,1e6);
+    const xn=X/Z,yn=Y/Z,u=f*xn+cx,w=f*yn+cy;
+    const lines=[`Normalized: x = X/Z = ${f3(xn)}, y = Y/Z = ${f3(yn)}`,`Scale by f: f·x = ${f3(f*xn)}, f·y = ${f3(f*yn)} pixels`,`Shift: u = f·x + cₓ = <b>${f3(u)}</b>, v = f·y + c_y = <b>${f3(w)}</b>`,`Matrix form: [u v 1]ᵀ ∝ K [X Y Z]ᵀ with K = [[f 0 cₓ] [0 f c_y] [0 0 1]]`];
+    const steps=[{t:'Divide by depth',n:'This is perspective: the same offset X looks smaller when the point is farther away. Doubling Z halves the image offset, which is why distant objects look small.'},
+      {t:'Focal length',n:'A longer focal length magnifies (zoom); f is measured in pixels so the result lands in pixel units.'},
+      {t:'Principal point',n:'Pixel coordinates start at the top-left corner, so the optical centre (cₓ, c_y) is added. Calibration estimates f, cₓ, c_y and lens distortion.'},
+      {t:'Intrinsic matrix',n:'K holds the intrinsic parameters. Extrinsics (rotation R and translation t) would first move a world point into camera coordinates: x ∝ K[R | t]X.'}].map((x,i)=>({...x,snap:{i,big:i===2}}));
+    return {steps,...lineStage(lines)};}});
+
+defCalc({id:'stereo',group:'Geometry',title:'Depth from stereo',
+  blurb:'Two cameras a baseline B apart see the same point shifted by a disparity d. Similar triangles give its depth, and show why far points are hard to measure.',
+  inputs:[{id:'f',label:'Focal length f (pixels)',type:'number',value:'700',step:'any'},{id:'B',label:'Baseline B (m)',type:'number',value:'0.12',step:'any'},{id:'d',label:'Disparity d (pixels)',type:'number',value:'21',step:'any'}],
+  presets:[{label:'Near object',v:{d:'42'}},{label:'Default',v:{d:'21'}},{label:'Far object',v:{d:'3'}}],
+  build(v){const f=numIn(v.f,'f',1e-6,1e6),B=numIn(v.B,'B',1e-6,1e6),d=numIn(v.d,'d',1e-6,1e6);const Z=f*B/d,dZ=Z*Z/(f*B);
+    const lines=[`Z = f·B / d = ${f3(f)} × ${f3(B)} / ${f3(d)}`,`Z = <b>${f3(Z)} m</b>`,`One pixel of disparity error ⇒ ΔZ ≈ Z²/(f·B) = <b>${f3(dZ)} m</b>`];
+    const steps=[{t:'Similar triangles',n:'Rectified cameras put matching points on the same image row; the horizontal shift between them is the disparity d. Depth is inversely proportional to it.'},
+      {t:'Depth',n:'Large disparity means close; small disparity means far. Zero disparity would mean infinitely far away.'},
+      {t:'Sensitivity',n:'Because Z = fB/d, a fixed matching error matters much more for distant points: the error grows with Z². A wider baseline or longer focal length helps, at the cost of harder matching.'}].map((x,i)=>({...x,snap:{i,big:i===1}}));
+    return {steps,...lineStage(lines)};}});
+
+defCalc({id:'iou',group:'Recognition',title:'IoU and non-max suppression',
+  blurb:'Measure how much two boxes overlap with Intersection over Union, the score detectors use both to grade predictions and to remove duplicate boxes.',
+  inputs:[{id:'a',label:'Box A: x₁ y₁ x₂ y₂',value:'10 10 60 60'},{id:'b',label:'Box B: x₁ y₁ x₂ y₂',value:'30 30 80 80'},{id:'th',label:'NMS threshold',type:'number',value:'0.5',step:'any',min:0,max:1}],
+  presets:[{label:'Partial overlap',v:{a:'10 10 60 60',b:'30 30 80 80'}},{label:'Near duplicate',v:{a:'10 10 60 60',b:'12 12 62 62'}},{label:'No overlap',v:{a:'0 0 20 20',b:'40 40 60 60'}}],
+  build(v){const a=vecIn(v.a,'box A',4),b=vecIn(v.b,'box B',4),th=numIn(v.th,'threshold',0,1);if(a[2]<=a[0]||a[3]<=a[1]||b[2]<=b[0]||b[3]<=b[1])throw new Error('Each box needs x₂ > x₁ and y₂ > y₁.');
+    const iw=Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0])),ih=Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])),I=iw*ih,Aa=(a[2]-a[0])*(a[3]-a[1]),Ab=(b[2]-b[0])*(b[3]-b[1]),U=Aa+Ab-I,iou=I/U;
+    const lines=[`Intersection: ${f3(iw)} × ${f3(ih)} = ${f3(I)}`,`Areas: A = ${f3(Aa)}, B = ${f3(Ab)}`,`Union = A + B − intersection = ${f3(U)}`,`IoU = ${f3(I)} / ${f3(U)} = <b>${f3(iou)}</b>`,
+      iou>th?`IoU > ${th}: NMS keeps the higher-scoring box and <b>removes</b> the other`:`IoU ≤ ${th}: NMS <b>keeps both</b> boxes`];
+    const steps=[{t:'Overlap rectangle',n:'The intersection runs from the larger left edge to the smaller right edge (and the same vertically). If either side is negative, there is no overlap.'},{t:'Box areas',n:'Width times height for each box.'},
+      {t:'Union',n:'Add the areas and subtract the overlap once, since it was counted twice.'},{t:'IoU',n:'1 means identical boxes, 0 means no overlap. Benchmarks often count a detection as correct when IoU ≥ 0.5.'},
+      {t:'Non-max suppression',n:'Detectors propose many boxes around one object. NMS keeps the most confident box and deletes others that overlap it by more than the threshold.'}].map((x,i)=>({...x,snap:{i,big:i===3}}));
+    return {steps,...lineStage(lines)};}});
+
+
+/* ================= drills ================= */
+const DRILLS=[];
+const match=(id,title,lec,prompt,pairs,o={})=>DRILLS.push({id,title,lec,prompt,kind:'match',items:pairs.map(p=>p[0]),slots:pairs.map(p=>({label:p[1],answer:[p[0]]})),...o});
+const sortD=(id,title,lec,prompt,buckets,items)=>DRILLS.push({id,title,lec,prompt,kind:'sort',items:items.map(x=>x[0]),slots:buckets.map((b,i)=>({label:b,multi:true,answer:items.filter(x=>x[1]===i).map(x=>x[0])}))});
+const order=(id,title,lec,prompt,items)=>DRILLS.push({id,title,lec,prompt,kind:'order',items:[...items],slots:items.map((x,i)=>({label:String(i+1),answer:[x]}))});
+
+
+match('filters','What does each filter do?','','Match each filter with its effect.',[['Gaussian blur','Weighted average that smooths noise and fine detail'],['Median filter','Removes salt-and-pepper noise while keeping edges sharp'],['Sobel','First-derivative filter that finds edges and their direction'],['Laplacian','Second derivative: responds to rapid intensity changes in any direction'],['Unsharp masking','Adds back image minus blur to sharpen detail']]);
+order('canny-order','The Canny edge detector','','Put the stages of Canny edge detection in order.',['Smooth with a Gaussian','Compute gradient magnitude and direction','Non-maximum suppression (thin edges to 1 pixel)','Double threshold: strong and weak edges','Hysteresis: keep weak edges connected to strong ones']);
+match('features','Feature detectors and descriptors','','Match each method with how it works.',[['Harris corner','Both eigenvalues of the local gradient matrix are large'],['SIFT','Extrema in a difference-of-Gaussians scale space, 128-number gradient histogram'],['ORB','FAST corners plus a rotated binary BRIEF descriptor'],['HOG','Histograms of gradient directions over a dense grid of cells'],['Canny','Thin, connected edges from gradients and hysteresis']]);
+match('transforms','Transformations and their degrees of freedom','','Match each 2D transformation with what it can do (and how many numbers define it).',[['Translation (2)','Shift only'],['Euclidean / rigid (3)','Shift and rotate'],['Similarity (4)','Shift, rotate and scale uniformly'],['Affine (6)','Also shear; parallel lines stay parallel'],['Homography (8)','Full perspective: straight lines stay straight, parallels may meet']]);
+order('ransac-order','RANSAC','','Put the steps of RANSAC in order.',['Randomly pick the minimum number of matches (e.g. 4 for a homography)','Fit a model to just those matches','Count inliers: matches that agree within a threshold','Keep the model if it has the most inliers so far','Repeat for many iterations','Refit the best model using all of its inliers']);
+sortD('camera-params','Intrinsic or extrinsic?','','Sort each camera parameter.',['Intrinsic (inside the camera)','Extrinsic (camera pose in the world)'],[['Focal length',0],['Principal point',0],['Pixel skew',0],['Lens distortion',0],['Rotation R',1],['Translation t',1],['Camera position in the room',1]]);
+sortD('flow','Lucas–Kanade or Horn–Schunck?','','Sort each statement about optical flow.',['Lucas–Kanade','Horn–Schunck','Both'],[['Assumes flow is constant in a small window',0],['Solves a small least-squares problem per point',0],['Usually run on sparse feature points',0],['Adds a global smoothness term',1],['Gives a dense field for every pixel',1],['Assumes brightness constancy',2],['Suffers from the aperture problem locally',2]]);
+match('vision-tasks','Vision tasks','','Match each task with its output.',[['Image classification','One label for the whole image'],['Object detection','A box and a label for each object'],['Semantic segmentation','A class for every pixel, objects of one class merged'],['Instance segmentation','A separate mask for each object'],['Keypoint / pose estimation','Locations of body joints or landmarks']]);
+
+
+/* ================= explanations for every drill ================= */
+
+const WHY={
+'filters':{tip:'Blurs average (weights sum to 1); edge filters take differences (weights sum to 0). The median is the odd one out: not a weighted sum at all.',why:{
+ 'Gaussian blur':'Nearby pixels count more than far ones, so it smooths without the blocky artifacts of a box filter. Usually the first step before edge detection.',
+ 'Median filter':'A nonlinear filter: taking the middle value ignores extreme outliers, so isolated noisy pixels disappear.',
+ 'Sobel':'Combines a derivative in one direction with smoothing in the other, making it less noise-sensitive than a plain difference.',
+ 'Laplacian':'Zero-crossings of the Laplacian mark edges; it is very noise-sensitive, so it is often combined with a Gaussian (LoG).',
+ 'Unsharp masking':'Image − blur leaves the detail; adding it back boosts edges. Despite the name, it sharpens.'}},
+'canny-order':{tip:'Smooth → gradient → thin → threshold → connect.',why:{
+ 'Smooth with a Gaussian':'Derivatives amplify noise, so the image is smoothed first.',
+ 'Compute gradient magnitude and direction':'Usually with Sobel filters; magnitude says how strong, direction says which way the edge runs.',
+ 'Non-maximum suppression (thin edges to 1 pixel)':'Keep a pixel only if it is the local maximum across the edge, turning thick ridges into thin lines.',
+ 'Double threshold: strong and weak edges':'Two thresholds separate sure edges from maybe-edges.',
+ 'Hysteresis: keep weak edges connected to strong ones':'Weak pixels survive only if they connect to strong ones, which removes isolated noise but keeps continuous edges.'}},
+'features':{tip:'Detectors find where to look (corners, blobs); descriptors describe what is there so points can be matched.',why:{
+ 'Harris corner':'A corner changes in every direction when shifted, so both eigenvalues are large; on an edge only one is.',
+ 'SIFT':'Searching across scales gives scale invariance, and orienting the histogram to the dominant gradient gives rotation invariance.',
+ 'ORB':'A fast, free alternative to SIFT; binary descriptors match quickly with Hamming distance.',
+ 'HOG':'A whole-window descriptor, classically used with an SVM for pedestrian detection.',
+ 'Canny':'An edge detector, not a keypoint detector; included to contrast edges with corners.'}},
+'transforms':{tip:'Each step up adds freedom: shift (2) → +rotate (3) → +scale (4) → +shear (6) → +perspective (8). Point matches needed = DOF ÷ 2.',why:{
+ 'Translation (2)':'Two numbers: how far right and how far down.',
+ 'Euclidean / rigid (3)':'Adds a rotation angle; lengths and angles are preserved.',
+ 'Similarity (4)':'Adds one scale factor; shapes are preserved but sizes are not.',
+ 'Affine (6)':'A general 2×2 matrix plus a shift; ratios along lines and parallelism survive.',
+ 'Homography (8)':'A 3×3 matrix up to scale. It maps any plane seen from two views, which is why it is used for panoramas and document scanning; it needs at least 4 point matches.'}},
+'ransac-order':{tip:'Guess from a minimal sample, count who agrees, keep the best, repeat, then polish.',why:{
+ 'Randomly pick the minimum number of matches (e.g. 4 for a homography)':'The smaller the sample, the more likely it contains no outliers.',
+ 'Fit a model to just those matches':'An exact fit to the minimal set.',
+ 'Count inliers: matches that agree within a threshold':'Outliers disagree with a good model, so the number of agreeing matches measures quality.',
+ 'Keep the model if it has the most inliers so far':'The consensus is what RANSAC (RANdom SAmple Consensus) is named after.',
+ 'Repeat for many iterations':'The number of iterations is chosen so at least one sample is likely to be all inliers.',
+ 'Refit the best model using all of its inliers':'A least-squares fit on all inliers is more accurate than the minimal fit.'}},
+'camera-params':{tip:'Intrinsics stay with the camera wherever it goes; extrinsics change every time you move it.',why:{
+ 'Focal length':'Part of the K matrix; set by the lens and zoom.',
+ 'Principal point':'Where the optical axis hits the sensor, part of K.',
+ 'Pixel skew':'Usually zero in modern cameras, but part of K.',
+ 'Lens distortion':'Radial and tangential terms estimated during calibration along with K.',
+ 'Rotation R':'Which way the camera faces in the world.',
+ 'Translation t':'Where the camera sits relative to the world origin.',
+ 'Camera position in the room':'Moving the camera changes only its extrinsics.'}},
+'flow':{tip:'LK: local window, least squares, sparse. HS: global smoothness, dense. Both start from brightness constancy.',why:{
+ 'Assumes flow is constant in a small window':'One pixel gives one equation for two unknowns; a window gives many equations.',
+ 'Solves a small least-squares problem per point':'A 2×2 system built from image gradients; it is well-posed only where the window has texture in two directions (like a corner).',
+ 'Usually run on sparse feature points':'Corners give reliable LK estimates, which is why KLT tracking pairs it with corner detection.',
+ 'Adds a global smoothness term':'Neighbouring pixels should move similarly, which fills in flow across textureless areas.',
+ 'Gives a dense field for every pixel':'Solved as one optimization over the whole image.',
+ 'Assumes brightness constancy':'A point keeps its brightness as it moves: I(x+u, y+v, t+1) = I(x, y, t).',
+ 'Suffers from the aperture problem locally':'Along a straight edge only motion perpendicular to it can be seen, as the animation shows.'}},
+'vision-tasks':{tip:'Each task gives more detail than the one before: one label → boxes → pixels → pixels per object.',why:{
+ 'Image classification':'The original ImageNet task.',
+ 'Object detection':'Finds what and where; graded with IoU, cleaned up with NMS.',
+ 'Semantic segmentation':'Two people standing together become one “person” region.',
+ 'Instance segmentation':'Separates the two people; e.g. Mask R-CNN.',
+ 'Keypoint / pose estimation':'Used for motion capture, sports analysis and gesture control.'}},
+};
+
+
+/* ================= pictures for every drill ================= */
+const PIC=(()=>{
+const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const T=(x,y,t,c='',a='middle')=>{const ls=String(t).split('\n');const dy=c.includes('sm')?17:21;const y0=y-(ls.length-1)*dy/2;
+  return `<text x="${x}" y="${y0}" class="${c}" text-anchor="${a}" dominant-baseline="middle">${ls.map((l,i)=>`<tspan x="${x}" ${i?`dy="${dy}"`:''}>${E(l)}</tspan>`).join('')}</text>`;};
+const R=(x,y,w,h,c='k',r=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${c}"/>`;
+const B=(x,y,w,h,t,c='k',tc='')=>R(x,y,w,h,c)+T(x+w/2,y+h/2,t,tc);
+const A=(x1,y1,x2,y2,c='',lab='',lx=0,ly=-12)=>{const an=Math.atan2(y2-y1,x2-x1),L=11,hx=x2-L*Math.cos(an),hy=y2-L*Math.sin(an),p=(s)=>[hx+6*Math.cos(an+s*Math.PI/2),hy+6*Math.sin(an+s*Math.PI/2)];
+  const [a1,a2]=[p(1),p(-1)];return `<line x1="${x1}" y1="${y1}" x2="${hx}" y2="${hy}" class="ln ${c}"/><polygon points="${x2},${y2} ${a1} ${a2}" class="hd ${c}"/>`+(lab?T((x1+x2)/2+lx,(y1+y2)/2+ly,lab,'sm'):'');};
+const L=(x1,y1,x2,y2,c='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ln ${c}"/>`;
+const C=(cx,cy,r,c='k')=>`<circle cx="${cx}" cy="${cy}" r="${r}" class="${c}"/>`;
+const P=(d,c='k')=>`<path d="${d}" class="${c}"/>`;
+const S=(h,body,label)=>`<svg class="dg" viewBox="0 0 640 ${h}" role="img" aria-label="${E(label)}">${body}</svg>`;
+const phone=(x,y,c='k')=>R(x-11,y-18,22,36,c,4)+`<line x1="${x-4}" y1="${y+12}" x2="${x+4}" y2="${y+12}" class="ln"/>`;
+const ap=(x,y,lab='AP',c='a')=>R(x-28,y-14,56,28,c,6)+L(x-14,y-14,x-20,y-30)+L(x+14,y-14,x+20,y-30)+T(x,y,lab,'b');
+const lock=(x,y,c='a',open=false)=>R(x-11,y-4,22,17,c,3)+P(open?`M${x-7} ${y-4} v-8 a7 7 0 0 1 14 0 v-2`:`M${x-7} ${y-4} v-6 a7 7 0 0 1 14 0 v6`,'ln');
+const D={};
+
+D['filters']=S(250,[0,1,2].map(i=>{const x=30+i*210;return R(x,30,180,150,'k',6)+(i===0?[0,1,2,3,4,5].map(j=>R(x+10+j*27,60,24,90,j<3?'a':'h',3)).join(''):i===1?`<rect x="${x+20}" y="60" width="140" height="90" rx="20" class="a" opacity=".6"/>`:L(x+90,40,x+90,170,'lnh'))+T(x+90,205,['original: dark | bright','after a blur: soft edge','after Sobel x: the edge line'][i],'sm');}).join('')+T(320,236,'blur averages; edge filters keep only where brightness changes','sm'),'What blurring and edge filters do');
+D['canny-order']=S(220,['smooth','gradient','thin (NMS)','threshold','hysteresis'].map((t,i)=>B(14+i*126,70,112,56,t,i===4?'g':'a','sm')+(i<4?A(126+i*126,98,140+i*126,98):'')).join('')+T(320,170,'noise is removed first, edges are made thin, then only connected edges are kept','sm'),'Canny stages');
+D['features']=S(260,R(40,40,240,180,'k',4)+P('M40 220 L160 100 L280 220','a')+C(160,100,10,'h')+T(160,74,'corner: changes in every direction','sm')+L(70,190,130,130,'lnh')+T(110,240,'edge: changes one way','sm')+
+  R(360,40,240,180,'k',4)+[0,1,2,3].map(i=>[0,1,2,3].map(j=>`<line x1="${390+i*55}" y1="${70+j*40}" x2="${390+i*55+20*Math.cos((i+j)*0.8)}" y2="${70+j*40+20*Math.sin((i+j)*0.8)}" class="ln lna"/>`).join('')).join('')+T(480,240,'descriptor: histogram of gradient directions','sm'),'Corners, edges and descriptors');
+D['transforms']=S(240,[['translation','M0 0 L50 0 L50 50 L0 50 Z','translate(15 0)'],['rigid','M0 0 L50 0 L50 50 L0 50 Z','rotate(20 25 25)'],['similarity','M0 0 L50 0 L50 50 L0 50 Z','rotate(20 25 25) scale(0.7)'],['affine','M0 0 L50 0 L60 50 L10 50 Z',''],['homography','M5 0 L45 0 L60 50 L-10 50 Z','']].map(([n,d,tf],i)=>{const x=40+i*122;
+  return `<g transform="translate(${x} 70)"><path d="M0 0 L50 0 L50 50 L0 50 Z" class="k"/><path d="${d}" class="a" transform="${tf}" opacity=".85"/></g>`+T(x+25,170,n,'sm')+T(x+25,192,['2','3','4','6','8'][i]+' DOF','sm');}).join('')+T(320,226,'grey = original square, teal = transformed','sm'),'2D transformations');
+D['ransac-order']=S(260,[[60,200],[110,175],[160,150],[210,126],[260,100],[310,78],[360,52],[400,30],[110,60],[300,210],[420,190],[200,40]].map(([x,y],i)=>C(x,y,7,i<8?'g':'r')).join('')+L(40,212,430,20,'lng')+
+  T(540,70,'line fit from 2 points','sm')+T(540,100,'green = inliers agree','sm')+T(540,130,'red = outliers ignored','sm')+T(320,246,'RANSAC keeps the model most points agree with','sm'),'RANSAC fits a line despite outliers');
+D['camera-params']=S(250,R(60,80,120,80,'a',10)+C(195,120,22,'a')+T(120,120,'camera','b')+A(220,120,380,120,'lna')+T(300,100,'optical axis','sm')+R(390,40,180,160,'k',4)+C(480,120,5,'hd')+T(480,145,'principal point','sm')+
+  T(120,200,'intrinsics: f, cₓ, c_y, skew, distortion','sm')+T(320,232,'extrinsics: where the camera is (t) and which way it faces (R)','sm'),'Camera parameters');
+D['flow']=S(250,R(40,40,250,170,'k',4)+[0,1,2].map(i=>[0,1,2].map(j=>A(80+i*80,80+j*55,110+i*80,80+j*55,'lna')).join('')).join('')+T(165,232,'dense field (Horn–Schunck)','sm')+
+  R(350,40,250,170,'k',4)+[[400,80],[520,100],[460,170]].map(([x,y])=>C(x,y,6,'h')+A(x,y,x+34,y-10,'lnh')).join('')+T(475,232,'sparse points (Lucas–Kanade)','sm'),'Dense versus sparse optical flow');
+D['vision-tasks']=S(230,['class: cat','detection','semantic','instance'].map((t,i)=>{const x=20+i*155;return R(x,30,140,140,'k',6)+(i===0?T(x+70,100,'“cat”','b'):i===1?R(x+20,50,70,90,'h',2)+R(x+80,70,50,70,'a',2):i===2?`<path d="M${x+20} 140 q10 -90 50 -90 q40 0 50 90 Z" class="h"/>`:`<path d="M${x+20} 140 q10 -90 40 -90 q20 0 30 90 Z" class="h"/><path d="M${x+70} 140 q20 -70 40 -60 q20 10 10 60 Z" class="a"/>`)+T(x+70,195,t,'sm');}).join(''),'Vision tasks from coarse to fine');
+
+
+return D;})();
+
+/* ================= drill engine ================= */
+let rngSeed=7;const rnd=()=>{rngSeed=(rngSeed*16807)%2147483647;return rngSeed/2147483647;};
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+function mountDrill(D,host){
+  host.replaceChildren();
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},`${CITED?D.lec+' · ':''}drag & drop`),h('h2',null,D.title),h('p',{class:'lede'},D.prompt)));
+  const items=D.items.map((label,i)=>({id:`${D.id}-${i}`,label}));
+  const score=h('span',{class:'score'},'');
+  const bar=h('div',{class:'panel dbar'},h('button',{class:'btn primary',type:'button',onclick:check},'Check'),h('button',{class:'btn',type:'button',onclick:reveal},'Show answers'),h('button',{class:'btn',type:'button',onclick:()=>reset(true)},'Shuffle & reset'),h('span',{class:'spacer'}),score,h('button',{class:'btn why-btn',type:'button',onclick:()=>{if(rev.hidden)check();rev.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'});}},'Why? ↓'));
+  const pool=h('div',{class:'pool','data-zone':'pool',role:'list','aria-label':'Cards to place'});
+  const slotsEl=h('div',{class:'slots'+(D.kind==='order'?' order':'')});
+  const zones=[];let lastGroup=null;
+  D.slots.forEach((s,i)=>{if(s.group&&s.group!==lastGroup){slotsEl.append(h('div',{class:'slot-grp'},s.group,s.sub?h('span',null,s.sub):null));lastGroup=s.group;}
+    const z=h('div',{class:'zone','data-zone':String(i),tabindex:'0',role:'button','aria-label':`Drop zone: ${s.label}`});zones.push(z);slotsEl.append(h('div',{class:'slot'},h('div',{class:'slot-l'},s.label),z));});
+  const hint=h('p',{class:'dhint'},'Drag a card onto a box, or tap a card and then tap a box. Tap a placed card to send it back.');
+  const rev=h('section',{class:'review panel',hidden:true,'aria-live':'polite'});
+  const peek=PIC[D.id]?h('details',{class:'pic-peek'},h('summary',null,'See the picture (it shows the answers)'),h('div',{class:'pic-box dg-wrap',html:PIC[D.id]})):null;
+  host.append(h('div',{class:'drill'},bar,hint,peek,pool,slotsEl,rev));
+  const chips={};let selected=null,suppress=false;
+  for(const it of items){const c=h('button',{class:'chip',type:'button','aria-pressed':'false','data-id':it.id},it.label);chips[it.id]=c;
+    c.addEventListener('click',()=>{if(suppress)return;if(c.parentElement!==pool&&selected!==it.id){moveTo(it.id,pool);return;}select(selected===it.id?null:it.id);});
+    c.addEventListener('pointerdown',e=>startDrag(e,it.id));}
+  const zoneEl=z=>z==='pool'?pool:zones[+z];
+  function select(id){selected=id;for(const k in chips)chips[k].setAttribute('aria-pressed',String(k===id));}
+  function clearMarks(){for(const k in chips){chips[k].classList.remove('ok','no');chips[k].querySelector('.chip-fix')?.remove();}score.textContent='';score.className='score';rev.hidden=true;rev.replaceChildren();}
+  function moveTo(id,zone){const chip=chips[id],from=chip.parentElement;const slot=zone===pool?null:D.slots[zones.indexOf(zone)];
+    if(slot&&!slot.multi){const occ=[...zone.children].find(x=>x!==chip);if(occ)from.append(occ);}
+    zone.append(chip);select(null);clearMarks();}
+  [pool,...zones].forEach(z=>{z.addEventListener('click',e=>{if(e.target!==z)return;if(selected)moveTo(selected,z);});z.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===z&&selected){e.preventDefault();moveTo(selected,z);}});});
+  let drag=null;
+  function startDrag(e,id){if(e.pointerType==='mouse'&&e.button!==0)return;const chip=chips[id],r=chip.getBoundingClientRect();drag={id,chip,sx:e.clientX,sy:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,ghost:null,pid:e.pointerId,over:null};try{chip.setPointerCapture(e.pointerId);}catch(_){}
+    chip.addEventListener('pointermove',onMove);chip.addEventListener('pointerup',onUp);chip.addEventListener('pointercancel',onCancel);}
+  function zoneAt(x,y){const el=document.elementFromPoint(x,y);return el?el.closest('[data-zone]'):null;}
+  function onMove(e){if(!drag||e.pointerId!==drag.pid)return;if(!drag.ghost){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;const g=drag.chip.cloneNode(true);g.classList.add('ghost');g.classList.remove('ok','no');g.removeAttribute('aria-pressed');g.style.width=drag.w+'px';document.body.append(g);drag.ghost=g;drag.chip.classList.add('dragging');}
+    drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';const z=zoneAt(e.clientX,e.clientY);if(z!==drag.over){if(drag.over)drag.over.classList.remove('over');if(z&&host.contains(z))z.classList.add('over');drag.over=z;}}
+  function finish(){if(!drag)return;const c=drag.chip;c.removeEventListener('pointermove',onMove);c.removeEventListener('pointerup',onUp);c.removeEventListener('pointercancel',onCancel);if(drag.ghost){drag.ghost.remove();c.classList.remove('dragging');suppress=true;setTimeout(()=>suppress=false,0);}if(drag.over)drag.over.classList.remove('over');drag=null;}
+  function onUp(e){if(!drag)return;if(drag.ghost){const z=zoneAt(e.clientX,e.clientY);if(z&&host.contains(z))moveTo(drag.id,z);}finish();}
+  function onCancel(){finish();}
+  function check(){let ok=0;const total=items.length;
+    D.slots.forEach((s,i)=>{const want=[...s.answer];[...zones[i].children].forEach(c=>{const lab=items.find(x=>x.id===c.dataset.id).label;const k=want.indexOf(lab);if(k>=0){want.splice(k,1);c.classList.add('ok');c.classList.remove('no');ok++;}else{c.classList.add('no');c.classList.remove('ok');}});});
+    [...pool.children].forEach(c=>c.classList.remove('ok','no'));
+    score.textContent=`${ok} / ${total} correct${pool.children.length?` · ${pool.children.length} not placed`:''}`;score.className='score '+(ok===total?'good':ok>=total/2?'mid':'');
+    buildReview(ok===total);}
+  function slotName(i){const s=D.slots[i];return D.kind==='order'?`position ${s.label}`:(s.group?`${s.group}: ${s.label}`:s.label);}
+  function buildReview(all){const W=WHY[D.id]||{};const wrong=[],right=[],missing=[];
+    for(const k in chips)chips[k].querySelector('.chip-fix')?.remove();
+    zones.forEach((z,i)=>[...z.children].forEach(c=>{if(!c.classList.contains('no'))return;const lab=items.find(x=>x.id===c.dataset.id).label;
+      const t=D.kind==='fields'?`→ ${D.slots[i].answer[0]} goes here`:`→ ${D.slots.map((s,j)=>s.answer.includes(lab)?(D.kind==='order'?`position ${s.label}`:s.label):null).filter(Boolean).join(' or ')}`;
+      c.append(h('span',{class:'chip-fix'},t));}));
+    if(D.kind==='fields'){D.slots.forEach((s,i)=>{const c=zones[i].firstElementChild;const got=c?items.find(x=>x.id===c.dataset.id).label:null;const e={card:slotName(i),where:s.answer[0],got,why:(W.slots||[])[i]};(got===s.answer[0]?right:got?wrong:missing).push(e);});}
+    else{for(const it of items){const c=chips[it.id],par=c.parentElement;const homes=D.slots.map((s,i)=>s.answer.includes(it.label)?i:-1).filter(i=>i>=0);
+      const e={card:it.label,where:homes.map(slotName).join(' or '),why:(W.why||{})[it.label]};
+      if(par===pool)missing.push(e);else{const zi=zones.indexOf(par);e.got=slotName(zi);(c.classList.contains('ok')?right:wrong).push(e);}}}
+    const row=(e,kind)=>h('li',{class:'rv-item rv-'+kind},h('div',{class:'rv-head'},h('span',{class:'rv-mark','aria-hidden':'true'},kind==='ok'?'✓':kind==='no'?'✗':'○'),h('span',{class:'rv-card'},e.card)),
+      kind==='ok'?null:h('div',{class:'rv-move'},kind==='no'?[h('span',null,D.kind==='fields'?`You put ${e.got}. Correct: `:`You put it in ${e.got}. It goes in `),h('b',null,e.where),'.']:[h('span',null,D.kind==='fields'?'Empty. Correct: ':'Not placed. It goes in '),h('b',null,e.where),'.']),
+      kind==='ok'&&D.kind!=='fields'?h('div',{class:'rv-move'},h('span',null,'In '),h('b',null,e.where)):(kind==='ok'?h('div',{class:'rv-move'},h('b',null,e.where)):null),
+      e.why?h('p',{class:'rv-why'},e.why):null);
+    rev.replaceChildren(...[h('h3',{class:'rv-title',id:`rv-${D.id}`},all?'All correct. Here is why.':'Why each answer goes where it does'),
+      W.tip?h('div',{class:'rv-tip'},h('span',{class:'rv-tip-k'},'Remember'),h('p',null,W.tip),PIC[D.id]?h('div',{class:'dg-wrap',html:PIC[D.id]}):null):null,
+      wrong.length||missing.length?h('div',null,h('h4',{class:'rv-sub'},`To fix (${wrong.length+missing.length})`),h('ul',{class:'rv-list'},...wrong.map(e=>row(e,'no')),...missing.map(e=>row(e,'miss')))):null,
+      right.length?h('details',{class:'rv-right',open:all||null},h('summary',null,`What you got right (${right.length}), and why`),h('ul',{class:'rv-list'},...right.map(e=>row(e,'ok')))):null].filter(Boolean));
+    rev.hidden=false;}
+  function reveal(){for(const id in chips)pool.append(chips[id]);D.slots.forEach((s,i)=>{for(const lab of s.answer){const c=[...pool.children].find(x=>items.find(y=>y.id===x.dataset.id).label===lab);if(c)zones[i].append(c);}});select(null);check();}
+  function reset(sh){clearMarks();select(null);const order_=sh?shuffle(items):items;pool.replaceChildren(...order_.map(x=>chips[x.id]));}
+  reset(true);
+  return {check,reveal,items,zones,pool};
+}
+
+/* ================= calc player ================= */
+let current=null;
+function mountCalc(def,host){
+  host.replaceChildren();
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},`${CITED?def.lec+' · ':''}step-through`),h('h2',null,def.title),h('p',{class:'lede'},def.blurb)));
+  const ctls={};const fields=h('div',{class:'fields'});
+  for(const inp of def.inputs){const id=`in-${def.id}-${inp.id}`;let ctl,extra=null;
+    if(inp.type==='select'){ctl=h('select',{id},inp.options.map(([v,l])=>h('option',{value:v,selected:String(v)===String(inp.value)},l)));}
+    else if(inp.type==='check'){ctl=h('input',{id,type:'checkbox',checked:!!inp.value});}
+    else if(inp.type==='range'){ctl=h('input',{id,type:'range',min:inp.min,max:inp.max,step:inp.step,value:inp.value});extra=h('span',{class:'rangev'},String(inp.value));ctl.addEventListener('input',()=>extra.textContent=ctl.value);}
+    else ctl=h('input',{id,type:inp.type||'text',value:inp.value,class:inp.cls||null,min:inp.min??null,max:inp.max??null,step:inp.step??null,autocomplete:'off',spellcheck:'false'});
+    ctls[inp.id]={ctl,extra,inp};
+    ctl.addEventListener('change',run);
+    if(inp.type==='check')fields.append(h('label',{class:'fld fld-check',for:id},ctl,h('span',{class:'fld-l'},inp.label)));
+    else fields.append(h('label',{class:'fld',for:id},h('span',{class:'fld-l'},inp.label),extra?h('span',{class:'rangebox'},ctl,extra):ctl));}
+  const read=()=>{const v={};for(const k in ctls){const {ctl,inp}=ctls[k];v[k]=inp.type==='check'?ctl.checked:ctl.value;}return v;};
+  const setVals=vals=>{for(const k in vals){const c=ctls[k];if(!c)continue;if(c.inp.type==='check')c.ctl.checked=!!vals[k];else c.ctl.value=vals[k];if(c.extra)c.extra.textContent=c.ctl.value;}};
+  const presets=h('div',{class:'presets'},h('span',{class:'lbl'},'Examples'),(def.presets||[]).map(p=>h('button',{class:'pre',type:'button',onclick:()=>{setVals(p.v);run();}},p.label)));
+  const err=h('div',{class:'err',role:'alert'});err.hidden=true;
+  const form=h('form',{class:'panel inputs',onsubmit:e=>{e.preventDefault();run();}},fields,h('div',{class:'row-acts'},h('button',{class:'btn primary',type:'submit'},'Restart steps'),presets),err);
+  const stage=h('div',{class:'panel stage','aria-live':'off'});
+  const noteK=h('div',{class:'note-k'}),noteT=h('div',{class:'note-t'}),noteP=h('p');
+  const icon=p=>h('span',{html:`<svg viewBox="0 0 16 16"><path d="${p}"/></svg>`,style:'display:inline-flex'});
+  const bFirst=h('button',{class:'btn',type:'button','aria-label':'First step',title:'First step'},icon('M3 2h2v12H3zM14 2v12L6 8z'));
+  const bPrev=h('button',{class:'btn',type:'button','aria-label':'Previous step',title:'Previous (←)'},icon('M11 2v12L3 8z'));
+  const bPlay=h('button',{class:'btn primary',type:'button',title:'Play / pause (space)'},'Play');
+  const bNext=h('button',{class:'btn',type:'button','aria-label':'Next step',title:'Next (→)'},icon('M5 2v12l8-6z'));
+  const speed=h('select',{id:`speed-${def.id}`,'aria-label':'Speed'},h('option',{value:'2600'},'Slow'),h('option',{value:'1700',selected:true},'Normal'),h('option',{value:'900'},'Fast'));
+  const dots=h('div',{class:'dots'});
+  const narr=h('div',{class:'panel narr'},h('div',{class:'note','aria-live':'polite'},noteK,noteT,noteP),h('div',{class:'ctrls'},bFirst,bPrev,bPlay,bNext,h('span',{class:'spacer'}),speed),dots,h('div',{class:'kbd-hint'},'Keys: ← → to step, space to play.'));
+  host.append(form,h('div',{class:'bench'},stage,narr));
+  let steps=[],k=0,ctx=null,paint=null,timer=null;
+  function stop(){clearInterval(timer);timer=null;bPlay.textContent='Play';}
+  function play(){if(timer){stop();return;}if(k>=steps.length-1)go(0);bPlay.textContent='Pause';timer=setInterval(()=>{if(k>=steps.length-1){stop();return;}go(k+1);},+speed.value);}
+  speed.addEventListener('change',()=>{if(timer){stop();play();}});
+  function go(i){if(!steps.length)return;k=Math.max(0,Math.min(steps.length-1,i));try{paint(ctx,steps[k].snap,k);}catch(e){console.error(e);}
+    noteK.textContent=`Step ${k+1} of ${steps.length}`;noteT.textContent=steps[k].t;noteP.innerHTML=steps[k].n;
+    bPrev.disabled=bFirst.disabled=k===0;bNext.disabled=k===steps.length-1;
+    [...dots.children].forEach((d,j)=>{d.className='dot'+(j===k?' on':j<k?' past':'');d.setAttribute('aria-current',j===k?'step':'false');});}
+  function run(){stop();err.hidden=true;let built;try{built=def.build(read());}catch(e){err.textContent=e.message;err.hidden=false;return;}
+    stage.replaceChildren();ctx=built.setup(stage);paint=built.paint;steps=built.steps;
+    dots.replaceChildren(...steps.map((s,j)=>h('button',{class:'dot',type:'button','aria-label':`Step ${j+1}: ${s.t}`,title:s.t,onclick:()=>{stop();go(j);}})));go(0);}
+  bFirst.onclick=()=>{stop();go(0);};bPrev.onclick=()=>{stop();go(k-1);};bNext.onclick=()=>{stop();go(k+1);};bPlay.onclick=play;
+  run();
+  return {next:()=>{stop();go(k+1);},prev:()=>{stop();go(k-1);},play,stop,get count(){return steps.length;},get index(){return k;},go,run,err};
+}
+
+
+/* ================= concept review ================= */
+const CONCEPT_QS=[{"lec": "", "q": "In the pinhole model, what happens to an object’s image size if its distance doubles?", "a": ["It quarters", "It halves", "It stays the same", "It doubles"], "c": 1, "why": "Projection divides by depth Z, so size in the image scales as 1/Z.", "n": 1}, {"lec": "", "q": "Which of these is an intrinsic camera parameter?", "a": ["Camera position", "Distance to the object", "Camera rotation", "Focal length"], "c": 3, "why": "Intrinsics belong to the camera and lens; rotation and position are extrinsic.", "n": 2}, {"lec": "", "q": "Why do parallel railway tracks appear to meet in a photo?", "a": ["Lens distortion bends them", "The sensor is too small", "Perspective projection maps parallel 3D lines to lines through a vanishing point", "The image is low resolution"], "c": 2, "why": "Points farther away are divided by larger Z, pulling both rails toward the same image point.", "n": 3}, {"lec": "", "q": "What is camera calibration for?", "a": ["Removing colour", "Estimating intrinsic (and distortion) parameters, often with a checkerboard", "Choosing the exposure time", "Compressing the image"], "c": 1, "why": "Known checkerboard geometry gives equations for K and distortion (Zhang’s method).", "n": 4}, {"lec": "", "q": "Why are images sampled and quantized?", "a": ["A computer stores a finite grid of pixels with a finite set of intensity levels", "To make them 3D", "To remove the principal point", "To add noise"], "c": 0, "why": "Sampling picks positions; quantization picks levels, e.g. 0–255 per channel.", "n": 5}, {"lec": "", "q": "A 3×3 kernel whose weights sum to 0 will…", "a": ["Brighten the whole image", "Give 0 on flat regions and respond to changes such as edges", "Blur the image", "Leave the image unchanged"], "c": 1, "why": "On a constant patch, the weighted sum is the constant times 0.", "n": 6}, {"lec": "", "q": "Why smooth an image before taking derivatives?", "a": ["Derivatives amplify noise", "To make the image larger", "To add colour", "Derivatives only work on blurred images"], "c": 0, "why": "Small random fluctuations become large differences; smoothing suppresses them first.", "n": 7}, {"lec": "", "q": "Which filter best removes salt-and-pepper noise while keeping edges?", "a": ["Median filter", "Laplacian", "Box blur", "Sharpening filter"], "c": 0, "why": "The median ignores extreme values, while averaging spreads them into neighbours.", "n": 8}, {"lec": "", "q": "What does non-maximum suppression do in Canny?", "a": ["Removes the brightest pixels", "Smooths the image", "Thins thick edge responses to one-pixel-wide lines", "Chooses the threshold"], "c": 2, "why": "It keeps a pixel only if it is the strongest along the gradient direction.", "n": 9}, {"lec": "", "q": "What is the output size of a 3×3 filter on a 6×6 image with no padding and stride 1?", "a": ["5×5", "3×3", "4×4", "6×6"], "c": 2, "why": "n − k + 1 = 6 − 3 + 1 = 4 in each direction; padding by 1 would keep 6×6.", "n": 10}, {"lec": "", "q": "Why does Canny use two thresholds (hysteresis)?", "a": ["To speed up the gradient", "Weak edge pixels are kept only if connected to strong ones, removing noise while keeping continuous edges", "To find corners", "To detect two colours"], "c": 1, "why": "One threshold either loses faint parts of real edges or keeps noise; two thresholds get both right.", "n": 11}, {"lec": "", "q": "Why are corners better than edges for matching?", "a": ["Edges are always noisy", "A corner moves visibly in every direction; along an edge you can slide without change", "Corners are larger", "Corners are brighter"], "c": 1, "why": "This is the same reasoning as the aperture problem: an edge is ambiguous along its length.", "n": 12}, {"lec": "", "q": "What makes SIFT scale invariant?", "a": ["It searches for features across a scale space (difference of Gaussians)", "It resizes every image to 256×256", "It ignores gradients", "It uses colour only"], "c": 0, "why": "A feature is found at the scale where it is most distinctive, and described at that scale.", "n": 13}, {"lec": "", "q": "What is RANSAC for?", "a": ["Detecting corners", "Blurring images", "Compressing descriptors", "Fitting a model robustly when many matches are wrong (outliers)"], "c": 3, "why": "It repeatedly fits from small random samples and keeps the model with most inliers.", "n": 14}, {"lec": "", "q": "How many point correspondences are needed to estimate a homography?", "a": ["4", "2", "3", "8"], "c": 0, "why": "A homography has 8 degrees of freedom and each point match gives 2 equations.", "n": 15}, {"lec": "", "q": "Why is the ratio test used when matching SIFT descriptors?", "a": ["A match is trusted only if the best match is clearly better than the second best", "To speed up the descriptor", "To find the scale", "To remove colour"], "c": 0, "why": "Ambiguous matches (repetitive texture) have two near-equal candidates and are discarded.", "n": 16}, {"lec": "", "q": "In rectified stereo, what does a larger disparity mean?", "a": ["The image is brighter", "The cameras are misaligned", "The point is closer to the cameras", "The point is farther away"], "c": 2, "why": "Z = f·B / d, so depth is inversely proportional to disparity.", "n": 17}, {"lec": "", "q": "What does the epipolar constraint give you?", "a": ["A match for a point must lie on a specific line in the other image", "The focal length", "The colour of each point", "The depth of every pixel directly"], "c": 0, "why": "Searching a line instead of the whole image makes matching faster and more reliable.", "n": 18}, {"lec": "", "q": "When is a homography enough to relate two images?", "a": ["Only when the cameras are 1 m apart", "Always, for any scene", "Only for black-and-white images", "The scene is planar or the camera only rotates"], "c": 3, "why": "With depth variation and translation, parallax breaks any single homography.", "n": 19}, {"lec": "", "q": "Why are distant objects hard to measure with stereo?", "a": ["They are always blurry", "They have no texture", "They are outside the epipolar line", "Their disparity is tiny, so a 1-pixel error causes a large depth error"], "c": 3, "why": "Depth error grows roughly with Z².", "n": 20}, {"lec": "", "q": "What does an affine transform preserve that a homography may not?", "a": ["The image size", "Straight lines stay straight", "Parallel lines stay parallel", "Colours"], "c": 2, "why": "Both preserve straight lines, but only affine maps keep parallels parallel.", "n": 21}, {"lec": "", "q": "What is the brightness constancy assumption?", "a": ["The whole image has constant brightness", "A moving point keeps the same intensity between frames", "Exposure never changes", "Brightness equals depth"], "c": 1, "why": "It links image derivatives to motion: Iₓu + I_y v + Iₜ = 0.", "n": 22}, {"lec": "", "q": "Why can’t flow be found from a single pixel?", "a": ["Frames are too far apart", "One equation, two unknowns (u and v)", "Pixels have no gradient", "It needs colour"], "c": 1, "why": "Lucas–Kanade adds equations by assuming a window moves together.", "n": 23}, {"lec": "", "q": "What is the aperture problem?", "a": ["The lens aperture is too small", "Along an edge, only motion perpendicular to it can be measured locally", "Images are cropped", "Flow is always zero"], "c": 1, "why": "Sliding along the edge changes nothing you can see through a small window.", "n": 24}, {"lec": "", "q": "Why use image pyramids for optical flow?", "a": ["To remove the need for gradients", "To store more frames", "To handle large motions by estimating at coarse resolution first", "To add colour channels"], "c": 2, "why": "At low resolution a big motion becomes small, satisfying LK’s small-motion assumption.", "n": 25}, {"lec": "", "q": "Lucas–Kanade works best at…", "a": ["Saturated white areas", "Flat, uniform regions", "Corners and textured regions", "Straight edges"], "c": 2, "why": "The 2×2 gradient matrix is well-conditioned only where there is texture in two directions.", "n": 26}, {"lec": "", "q": "Why do CNNs use weight sharing?", "a": ["To make every pixel independent", "To avoid nonlinearities", "The same filter detects a pattern anywhere in the image, with far fewer parameters", "To speed up the loss"], "c": 2, "why": "A cat ear is a cat ear wherever it appears.", "n": 27}, {"lec": "", "q": "What does IoU measure?", "a": ["Training speed", "Image brightness", "The number of objects", "How much a predicted box overlaps the true box"], "c": 3, "why": "Intersection over union: 1 for a perfect box, 0 for no overlap.", "n": 28}, {"lec": "", "q": "What is non-maximum suppression for?", "a": ["Finding edges", "Choosing the learning rate", "Segmenting pixels", "Removing duplicate boxes around the same object"], "c": 3, "why": "Keep the most confident box; drop others that overlap it too much.", "n": 29}, {"lec": "", "q": "How does semantic segmentation differ from instance segmentation?", "a": ["Instance ignores classes", "Semantic labels pixels by class; instance also separates individual objects", "They are identical", "Semantic uses boxes"], "c": 1, "why": "Two touching people are one region in semantic segmentation but two masks in instance segmentation.", "n": 30}, {"lec": "", "q": "Why does U-Net have skip connections?", "a": ["To bring fine spatial detail from the encoder to the decoder", "To make the network shallower", "To avoid using convolutions", "To reduce the number of classes"], "c": 0, "why": "Downsampling loses precise locations; skips restore them for sharp masks.", "n": 31}, {"lec": "", "q": "What do early CNN layers typically learn?", "a": ["Whole objects", "Bounding boxes", "Class labels", "Edges, colours and simple textures"], "c": 3, "why": "They resemble the hand-designed filters of classical vision.", "n": 32}];
+const TOPICS=[{"id": "formation", "title": "Image formation & cameras", "lec": "", "r": [1, 5], "idea": "A camera turns a 3D world into a 2D grid of numbers. The pinhole model explains the geometry: a point is projected by dividing by its depth, so far things look small and parallel lines meet at vanishing points. The intrinsic parameters (focal length, principal point, skew, lens distortion) describe the camera itself; the extrinsic parameters (rotation and translation) describe where it is in the world. Calibration, usually with a checkerboard, estimates both so that pixels can be turned back into real measurements. Each pixel then stores light intensity, sampled and quantized, often in three colour channels.", "vis": ["pic:camera-params"], "go": ["calc-pinhole"]}, {"id": "filtering", "title": "Filtering & edges", "lec": "", "r": [6, 11], "idea": "Most early vision is filtering: slide a small kernel over the image and replace each pixel with a weighted sum of its neighbourhood. Kernels whose weights add to 1 smooth the image and suppress noise; kernels whose weights add to 0 respond only where brightness changes, which is what an edge is. Derivatives amplify noise, so edge detection smooths first. The Canny detector does this carefully: Gaussian smoothing, gradients, thinning by non-maximum suppression, and hysteresis thresholds that keep only connected edges. Nonlinear filters such as the median remove outliers that averaging would only spread around.", "vis": ["anim:slide", "pic:filters"], "go": ["calc-conv"]}, {"id": "features", "title": "Features & matching", "lec": "", "r": [12, 16], "idea": "To stitch panoramas, track objects or build 3D models, you need points you can find again in another image. Corners are ideal because they change in every direction: the Harris detector finds them from the eigenvalues of the local gradient matrix. SIFT finds blob-like points across scales and describes each with a histogram of gradient directions, making matches robust to scale, rotation and lighting. ORB is a fast binary alternative. Matches always include mistakes, so RANSAC fits the geometric model that most matches agree with and ignores the outliers.", "vis": ["pic:features", "pic:ransac-order"], "go": []}, {"id": "geometry", "title": "Multi-view geometry & stereo", "lec": "", "r": [17, 21], "idea": "When the camera moves or two cameras look at the same scene, geometry ties the images together. A homography maps one view of a plane to another, which is all you need for panoramas from a rotating camera or for scanning a document. For general 3D scenes, a point in one image must lie on a line in the other (the epipolar line), described by the fundamental or essential matrix; this turns 2D search into 1D search. After rectification, stereo matching finds each pixel’s horizontal shift, the disparity, and depth follows from similar triangles: Z = f·B / d.", "vis": ["pic:transforms"], "go": ["calc-stereo", "calc-pinhole"]}, {"id": "motion", "title": "Optical flow & tracking", "lec": "", "r": [22, 26], "idea": "Optical flow is the apparent motion of each pixel between frames. It starts from brightness constancy: a point keeps its brightness as it moves, which gives one equation for two unknowns per pixel. Lucas–Kanade solves this by assuming the motion is the same within a small window, a small least-squares problem that works well at corners; Horn–Schunck adds a smoothness term to get a dense field everywhere. The aperture problem explains the limits: along a straight edge only perpendicular motion is visible. Pyramids handle large motions, and trackers such as KLT or Kalman filters follow points over time.", "vis": ["anim:aperture", "pic:flow"], "go": []}, {"id": "recognition", "title": "Recognition with deep learning", "lec": "", "r": [27, 32], "idea": "Modern recognition learns features instead of hand-designing them. A convolutional network stacks learned filters, nonlinearities and pooling, so early layers find edges and textures and deeper layers find parts and objects; weight sharing makes this efficient and translation-friendly. On top of the same backbone, different heads solve different tasks: one label per image (classification), boxes with labels (detection), a class per pixel (semantic segmentation) or a mask per object (instance segmentation). Detectors propose many boxes, grade them with IoU and clean up duplicates with non-maximum suppression; encoder–decoders such as U-Net recover full-resolution masks.", "vis": ["pic:vision-tasks"], "go": ["calc-iou"]}];
+const ANIM=(()=>{
+const S=(h,b,l)=>`<svg class="dg anim" viewBox="0 0 640 ${h}" role="img" aria-label="${l}">${b}</svg>`;
+const lerp=(a,b,u)=>a+(b-a)*u,cl=u=>Math.max(0,Math.min(1,u));
+const A={};
+
+A.slide={T:9,
+ svg:S(280,(()=>{let s='';for(let r=0;r<6;r++)for(let c=0;c<6;c++){const v=(c>=3)?'h':'k';s+=`<rect x="${40+c*36}" y="${30+r*36}" width="34" height="34" rx="3" class="${v}"/>`;}
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++)s+=`<rect data-o="${r*4+c}" x="${400+c*44}" y="${48+r*44}" width="42" height="42" rx="4" class="k"/>`;
+  return s+`<rect data-win="1" width="106" height="106" rx="4" class="ln lna" style="stroke-width:4;fill:none"/><text x="148" y="262" class="sm" text-anchor="middle">image (dark | bright)</text><text x="486" y="262" class="sm" text-anchor="middle">output (Sobel x)</text>`;})(),'A kernel sliding over an image'),
+ update(svg,t){t=Math.max(0,t);const k=Math.min(15,Math.floor(t/0.5));const r=Math.floor(k/4),c=k%4;const w=svg.querySelector('[data-win]');w.setAttribute('x',40+c*36-1);w.setAttribute('y',30+r*36-1);
+  svg.querySelectorAll('[data-o]').forEach(e=>{const i=+e.dataset.o,cc=i%4;e.setAttribute('class',i<=k?((cc===1||cc===2)?'h':'k'):'k');e.style.opacity=i<=k?1:.35;});},
+ caption(t){return t<8?'The 3×3 window slides one pixel at a time; each position produces one output pixel. Positions straddling the dark/bright boundary give a strong response.':'Result: the output lights up only along the vertical edge, and is smaller than the input (no padding).';}};
+A.aperture={T:8,
+ svg:S(270,`<defs><clipPath id="apc"><circle cx="200" cy="135" r="90"/></clipPath></defs><circle cx="200" cy="135" r="90" class="k"/><g clip-path="url(#apc)"><line data-ln="1" x1="0" y1="300" x2="300" y2="0" class="ln lnh" style="stroke-width:8"/></g><circle cx="200" cy="135" r="90" class="ln" style="fill:none"/>`+
+  `<text x="460" y="70" class="sm" text-anchor="middle">true motion: →</text><text x="460" y="100" class="sm" text-anchor="middle" data-seen="1">what the window can see: ↘ (perpendicular)</text>`,'The aperture problem'),
+ update(svg,t){t=Math.max(0,t);const dx=((t/8)*160)-40;const l=svg.querySelector('[data-ln]');l.setAttribute('x1',dx+40);l.setAttribute('x2',dx+340);svg.querySelector('[data-seen]').style.opacity=t>3?1:.2;},
+ caption(t){return t<3?'A long diagonal edge moves straight to the right…':'…but through a small window you only see it slide perpendicular to itself. Any motion along the edge is invisible. That is the aperture problem, and why corners are good to track.';}};
+
+return A;})();
+
+function animFigure(id){
+  const A=ANIM[id];const fig=h('figure',{class:'anim-fig'});const wrap=h('div',{class:'dg-wrap',html:A.svg});const svg=wrap.querySelector('svg');
+  const cap=h('figcaption',{class:'anim-cap'});const btn=h('button',{class:'btn anim-btn',type:'button'},'Pause');
+  let t0=performance.now(),paused=false,tp=0,raf=0;
+  const frame=now=>{if(!fig.isConnected){cancelAnimationFrame(raf);return;}const t=paused?tp:((now-t0)/1000)%A.T;try{A.update(svg,t);}catch(e){}cap.textContent=A.caption(t);if(!paused)raf=requestAnimationFrame(frame);};
+  btn.onclick=()=>{paused=!paused;btn.textContent=paused?'Play':'Pause';if(paused){tp=((performance.now()-t0)/1000)%A.T;}else{t0=performance.now()-tp*1000;raf=requestAnimationFrame(frame);}};
+  /* step buttons let you move through the animation by hand */
+  const step=d=>{if(!paused)btn.onclick();tp=((tp+d)%A.T+A.T)%A.T;A.update(svg,tp);cap.textContent=A.caption(tp);};
+  const back=h('button',{class:'btn anim-btn',type:'button','aria-label':'Step back'},'◀'),fwd=h('button',{class:'btn anim-btn',type:'button','aria-label':'Step forward'},'▶');
+  back.onclick=()=>step(-A.T/8);fwd.onclick=()=>step(A.T/8);
+  fig.append(wrap,h('div',{class:'anim-bar'},back,btn,fwd,cap));
+  if(reduceMotion()){paused=true;btn.textContent='Play';tp=A.T*0.55;requestAnimationFrame(()=>{A.update(svg,tp);cap.textContent=A.caption(tp);});}
+  else raf=requestAnimationFrame(frame);
+  return fig;
+}
+
+function mountConcept(Tp,host){
+  host.replaceChildren();
+  const qs=CONCEPT_QS.slice(Tp.r[0]-1,Tp.r[1]);
+  const score=h('span',{class:'score'});let got=0,done=0;
+  const upd=()=>{score.textContent=done?`${got} / ${done} right · ${qs.length-done} to go`:`${qs.length} questions`;score.className='score'+(done===qs.length?(got===qs.length?' good':' mid'):'');};
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},`${CITED?Tp.lec+' · ':''}concept review`),h('h2',null,Tp.title),h('p',{class:'lede'},Tp.idea)));
+  if(SRC){const sb=srcBox('learn-'+Tp.id);if(sb)host.append(sb);}
+  const vis=h('div',{class:'cv-vis'});
+  for(const v of Tp.vis){const [k,id]=v.split(':');if(k==='anim'&&ANIM[id])vis.append(animFigure(id));else if(k==='pic'&&PIC[id]){const f=h('figure',{class:'anim-fig'},h('div',{class:'dg-wrap',html:PIC[id]}));vis.append(f);}}
+  host.append(vis);
+  const links=Tp.go.map(k=>ROUTES.find(r=>r.key===k)).filter(Boolean);
+  if(links.length)host.append(h('p',{class:'cv-go'},'See it step by step: ',...links.flatMap((r,i)=>[i?' · ':'',h('a',{href:`#${r.key}`},r.def.title)])));
+  const bar=h('div',{class:'panel dbar'},h('button',{class:'btn',type:'button',onclick:()=>mountConcept(Tp,host)},'Start over'),h('span',{class:'spacer'}),score);
+  const list=h('ol',{class:'cq-list'});
+  qs.forEach(q=>{const why=h('div',{class:'cq-why',hidden:true});const opts=h('div',{class:'cq-opts'});
+    q.a.forEach((a,i)=>{const b=h('button',{class:'cq-opt',type:'button'},a);b.onclick=()=>{if(opts.dataset.done)return;opts.dataset.done='1';done++;const ok=i===q.c;if(ok)got++;
+      [...opts.children].forEach((x,j)=>{x.disabled=true;if(j===q.c)x.classList.add('ok');else if(j===i)x.classList.add('no');});
+      why.replaceChildren(h('b',{class:ok?'cq-ok':'cq-no'},ok?'✓ Right. ':`✗ It’s “${q.a[q.c]}”. `),document.createTextNode(q.why));why.hidden=false;upd();};opts.append(b);});
+    list.append(h('li',{class:'cq panel'},CITED?h('div',{class:'cq-cite'},SRC.qs[q.n-1]||q.lec):null,h('p',{class:'cq-q'},q.q),opts,why));});
+  host.append(bar,list);upd();
+  const wm=mattersBox('learn-'+Tp.id);if(wm)host.append(wm);
+  return {};
+}
+
+/* ================= sources (only in the annotated copy) ================= */
+const CITED=false,SRC={"refs": {"szeliski": {"t": "R. Szeliski, Computer Vision: Algorithms and Applications, 2nd ed. Springer, 2022.", "u": "https://szeliski.org/Book/"}, "hz": {"t": "R. Hartley and A. Zisserman, Multiple View Geometry in Computer Vision, 2nd ed. Cambridge University Press, 2004.", "u": ""}, "fp": {"t": "D. A. Forsyth and J. Ponce, Computer Vision: A Modern Approach, 2nd ed. Pearson, 2012.", "u": ""}, "zhang": {"t": "Z. Zhang, “A flexible new technique for camera calibration,” IEEE TPAMI, vol. 22, no. 11, pp. 1330–1334, 2000.", "u": "https://doi.org/10.1109/34.888718"}, "canny": {"t": "J. Canny, “A computational approach to edge detection,” IEEE TPAMI, vol. 8, no. 6, pp. 679–698, 1986.", "u": "https://doi.org/10.1109/TPAMI.1986.4767851"}, "harris": {"t": "C. Harris and M. Stephens, “A combined corner and edge detector,” Alvey Vision Conference, 1988.", "u": ""}, "lowe": {"t": "D. G. Lowe, “Distinctive image features from scale-invariant keypoints,” IJCV, vol. 60, no. 2, pp. 91–110, 2004.", "u": "https://doi.org/10.1023/B:VISI.0000029664.99615.94"}, "ransac": {"t": "M. A. Fischler and R. C. Bolles, “Random sample consensus,” Communications of the ACM, vol. 24, no. 6, pp. 381–395, 1981.", "u": "https://doi.org/10.1145/358669.358692"}, "lk": {"t": "B. D. Lucas and T. Kanade, “An iterative image registration technique with an application to stereo vision,” IJCAI, 1981.", "u": ""}, "hs": {"t": "B. K. P. Horn and B. G. Schunck, “Determining optical flow,” Artificial Intelligence, vol. 17, pp. 185–203, 1981.", "u": "https://doi.org/10.1016/0004-3702(81)90024-2"}, "resnet": {"t": "K. He, X. Zhang, S. Ren and J. Sun, “Deep residual learning for image recognition,” CVPR, 2016.", "u": "https://arxiv.org/abs/1512.03385"}, "unet": {"t": "O. Ronneberger, P. Fischer and T. Brox, “U-Net: Convolutional networks for biomedical image segmentation,” MICCAI, 2015.", "u": "https://arxiv.org/abs/1505.04597"}, "yolo": {"t": "J. Redmon et al., “You only look once: Unified, real-time object detection,” CVPR, 2016.", "u": "https://arxiv.org/abs/1506.02640"}, "fasterrcnn": {"t": "S. Ren, K. He, R. Girshick and J. Sun, “Faster R-CNN,” NeurIPS, 2015.", "u": "https://arxiv.org/abs/1506.01497"}, "opencv": {"t": "OpenCV documentation.", "u": "https://docs.opencv.org/"}}, "topic": {"learn-formation": "formation", "learn-filtering": "filtering", "learn-features": "features", "learn-geometry": "geometry", "learn-motion": "motion", "learn-recognition": "recognition", "calc-conv": "filtering", "calc-pinhole": "formation", "calc-stereo": "geometry", "calc-iou": "recognition", "drill-filters": "filtering", "drill-canny-order": "filtering", "drill-features": "features", "drill-transforms": "geometry", "drill-ransac-order": "features", "drill-camera-params": "formation", "drill-flow": "motion", "drill-vision-tasks": "recognition"}, "topicRefs": {"formation": ["szeliski", "hz", "zhang"], "filtering": ["szeliski", "canny", "fp"], "features": ["harris", "lowe", "ransac", "szeliski"], "geometry": ["hz", "szeliski"], "motion": ["lk", "hs", "szeliski"], "recognition": ["resnet", "fasterrcnn", "yolo", "unet"]}, "groupRefs": {"Recognition": ["resnet", "yolo", "unet"], "Features": ["lowe", "ransac"], "Motion": ["lk", "hs"], "Geometry": ["hz"], "Image formation": ["szeliski", "opencv"]}};
+function srcRefs(ids,label){return h('div',{class:'src-refs'},h('div',{class:'src-k'},label),h('ol',null,...ids.map(id=>{const r=SRC.refs[id];return r?h('li',null,r.t,r.u?[' ',h('a',{href:r.u,target:'_blank',rel:'noopener'},r.u.replace(/^https?:\/\//,''))]:null):null;}).filter(Boolean)));}
+function srcBox(key){if(!SRC)return null;const tp=SRC.topic[key];if(!CITED&&!tp)return null;
+  return h('details',{class:'src-box panel',open:CITED},h('summary',null,h('b',null,CITED?'Sources for this page':'Sources and further reading')),
+    CITED?h('div',{class:'src-row'},h('span',{class:'src-k'},'Lecture slides'),h('span',null,SRC.slides[key]||'—')):null,
+    CITED?h('div',{class:'src-row'},h('span',{class:'src-k'},'Homework'),h('span',null,SRC.hw[key]||'Not assessed in HW3–HW5')):null,
+    tp?srcRefs(SRC.topicRefs[tp],CITED?'Beyond the course materials':'Textbooks, standards and papers'):null);}
+/* ================= why does it matter ================= */
+const MATTERS={"learn-formation": "Every measurement a vision system makes, from a phone’s portrait mode to a self-driving car’s distance estimates, depends on the camera model. Calibration is what turns pixels into real-world units, so errors here spread into everything downstream.", "learn-filtering": "Filtering is everywhere: phone cameras denoise and sharpen every photo, document scanners find page edges, and medical imaging enhances structures. The same sliding-window idea is also the core operation inside convolutional neural networks.", "learn-features": "Feature matching makes panoramas, photo stitching, augmented reality, visual SLAM for robots and 3D reconstruction from photos possible. RANSAC’s idea, fitting what most data agrees on, is used far beyond vision whenever data contains outliers.", "learn-geometry": "Multi-view geometry is how robots and cars perceive depth, how phones measure rooms, and how 3D models are built from photos. Knowing that depth error grows with distance explains why stereo cameras are designed with particular baselines.", "learn-motion": "Optical flow and tracking power video stabilization, sports analytics, traffic monitoring, drones and video compression. The aperture problem explains why trackers prefer corners and sometimes lose track along smooth edges.", "learn-recognition": "Deep recognition is behind photo search, medical image analysis, quality inspection in factories and autonomous driving. IoU and NMS are the everyday tools for building and evaluating detectors, and knowing the tasks helps you choose the right model for a problem.", "calc-conv": "This multiply-and-add is the same operation a CNN layer performs millions of times. Doing it by hand shows why some kernels blur, some find edges, and why the sum of the weights matters.", "calc-pinhole": "Projection is the bridge between the 3D world and pixels. It is needed for AR overlays, camera calibration and any system that measures real distances from images.", "calc-stereo": "Stereo depth is used in robots, cars and phone cameras. Working out the depth error shows directly why far objects are harder to measure and how hardware choices fix that.", "calc-iou": "IoU is how every object detector is graded, and NMS is how duplicate boxes are removed before results are shown. Both are standard in industry vision pipelines.", "drill-filters": "Choosing the right filter is one of the most common tasks in image processing pipelines, from cleaning sensor noise to preparing images for detection.", "drill-canny-order": "Canny is still a standard edge detector, and its stages (smooth, differentiate, thin, threshold) are a model for designing robust vision pipelines.", "drill-features": "Knowing which detector or descriptor to use affects speed and accuracy in real applications such as AR on phones, where fast binary descriptors like ORB are popular.", "drill-transforms": "Picking the simplest transformation that fits the situation avoids overfitting and reduces the number of matches you need, which matters for robust image alignment.", "drill-ransac-order": "RANSAC appears in panorama stitching, 3D reconstruction and robotics, and in any field that fits models to messy data.", "drill-camera-params": "Separating intrinsics and extrinsics tells you what needs recalibrating: moving a camera changes only its extrinsics, while changing the lens changes its intrinsics.", "drill-flow": "Choosing between sparse and dense flow is a real engineering trade-off between speed and coverage in tracking and video analysis.", "drill-vision-tasks": "Picking the right task definition decides what data to label and which model to train, which is often the most important decision in a vision project."};
+function mattersBox(key){const t=MATTERS[key];return t?h('section',{class:'wm panel'},h('h3',null,'Why does it matter?'),h('p',null,t)):null;}
+/* ================= acronyms: inline expansion, tap cards, page list, glossary ================= */
+const GLOSS=[{"k": "CNN", "t": "Convolutional Neural Network", "w": "A network built from learned filters that slide over the image.", "y": "Weight sharing makes it efficient and well suited to images.", "g": "Recognition", "l": ""}, {"k": "IoU", "t": "Intersection over Union", "w": "Overlap area divided by combined area of two boxes or masks.", "y": "The standard measure of how good a predicted box or mask is.", "g": "Recognition", "l": ""}, {"k": "NMS", "t": "Non-Maximum Suppression", "w": "Keeping only the strongest response among overlapping ones.", "y": "Removes duplicate detections; also thins edges in Canny.", "g": "Recognition", "l": ""}, {"k": "mAP", "t": "mean Average Precision", "w": "Detection accuracy averaged over classes (and often IoU thresholds).", "y": "The headline metric for object detectors.", "g": "Recognition", "l": ""}, {"k": "YOLO", "t": "You Only Look Once", "w": "A single-stage detector that predicts boxes in one pass.", "y": "Real-time detection.", "g": "Recognition", "l": ""}, {"k": "R-CNN", "t": "Region-based CNN", "w": "A two-stage detector family: propose regions, then classify them.", "y": "High accuracy; Faster and Mask R-CNN extend it.", "g": "Recognition", "l": ""}, {"k": "ResNet", "t": "Residual Network", "w": "A CNN with skip connections that add each block’s input to its output.", "y": "Made very deep networks trainable.", "g": "Recognition", "l": ""}, {"k": "U-Net", "t": "U-shaped encoder–decoder network", "w": "An encoder–decoder with skip connections between matching resolutions.", "y": "Sharp segmentation masks, especially in medical imaging.", "g": "Recognition", "l": ""}, {"k": "ViT", "t": "Vision Transformer", "w": "A transformer applied to image patches.", "y": "An attention-based alternative to CNNs.", "g": "Recognition", "l": ""}, {"k": "SIFT", "t": "Scale-Invariant Feature Transform", "w": "Keypoints from difference-of-Gaussian extrema with 128-number gradient-histogram descriptors.", "y": "Robust matching across scale, rotation and lighting.", "g": "Features", "l": ""}, {"k": "ORB", "t": "Oriented FAST and Rotated BRIEF", "w": "Fast corner detection plus a binary descriptor.", "y": "A fast, free alternative to SIFT for real-time use.", "g": "Features", "l": ""}, {"k": "FAST", "t": "Features from Accelerated Segment Test", "w": "A very fast corner test on a circle of pixels.", "y": "Real-time keypoint detection.", "g": "Features", "l": ""}, {"k": "BRIEF", "t": "Binary Robust Independent Elementary Features", "w": "A descriptor made of pairwise pixel comparisons.", "y": "Very fast to compute and compare.", "g": "Features", "l": ""}, {"k": "HOG", "t": "Histogram of Oriented Gradients", "w": "Gradient-direction histograms over a grid of cells.", "y": "A classic descriptor for pedestrian detection.", "g": "Features", "l": ""}, {"k": "DoG", "t": "Difference of Gaussians", "w": "Subtracting two blurred versions of an image.", "y": "Approximates the Laplacian of Gaussian cheaply; used by SIFT.", "g": "Features", "l": ""}, {"k": "LoG", "t": "Laplacian of Gaussian", "w": "Gaussian smoothing followed by the Laplacian.", "y": "Detects blobs and edges at a chosen scale.", "g": "Features", "l": ""}, {"k": "RANSAC", "t": "Random Sample Consensus", "w": "Fit models to random minimal samples and keep the one most data agrees with.", "y": "Robust estimation despite many outliers.", "g": "Features", "l": ""}, {"k": "KLT", "t": "Kanade–Lucas–Tomasi tracker", "w": "Tracks corners frame to frame using Lucas–Kanade flow.", "y": "A classic, fast point tracker.", "g": "Motion", "l": ""}, {"k": "DOF", "t": "Degrees of freedom", "w": "The number of independent parameters of a transformation.", "y": "Tells you how many matches you need to estimate it.", "g": "Geometry", "l": ""}, {"k": "SLAM", "t": "Simultaneous Localization and Mapping", "w": "Building a map while tracking your position in it.", "y": "Core of robot navigation and AR.", "g": "Geometry", "l": ""}, {"k": "SfM", "t": "Structure from Motion", "w": "Recovering 3D structure and camera poses from many photos.", "y": "Builds 3D models from ordinary pictures.", "g": "Geometry", "l": ""}, {"k": "RGB", "t": "Red, Green, Blue", "w": "The three colour channels of most images.", "y": "", "g": "Image formation", "l": ""}, {"k": "HSV", "t": "Hue, Saturation, Value", "w": "A colour space separating colour from brightness.", "y": "Makes colour thresholds less sensitive to lighting.", "g": "Image formation", "l": ""}, {"k": "CCD", "t": "Charge-Coupled Device", "w": "An image sensor technology.", "y": "", "g": "Image formation", "l": ""}, {"k": "CMOS", "t": "Complementary Metal–Oxide–Semiconductor", "w": "The sensor technology in most modern cameras.", "y": "Cheap, low-power sensors in every phone.", "g": "Image formation", "l": ""}, {"k": "OpenCV", "t": "Open Source Computer Vision Library", "w": "The most widely used library of vision algorithms.", "y": "Ready-made filters, features, calibration and more.", "g": "Image formation", "l": ""}];
+const GL={};GLOSS.forEach(g=>{GL[g.k]=g;});
+const GL_KEYS=GLOSS.filter(g=>!g.noauto).map(g=>g.k).sort((a,b)=>b.length-a.length);
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+const GL_RE=new RegExp(`(?<![A-Za-z0-9])(?:(\\uE000)(\\d+)|(${GL_KEYS.map(reEsc).join('|')})(s?))(?![A-Za-z0-9])`,'g');
+const GL_SKIP='svg,button,select,option,input,textarea,label,a,script,style,.chip,.zone,.anim-cap,.eyebrow,.cq-src,.acr-panel,.ac-card,.ac,.ac-x,.kbd-hint,.lec,.dots,.cq-cite,.src-box';
+const GL_TAPONLY='h1,h2,h3,h4,.note-t,.slot-l,.slot-grp,.stage,.score,.gl-page,.rv-card';
+const GL_BLOCK='p,li,.cq,.rv-item,.note,.vhead,.rv-tip,.panel,section';
+let glSeen=new Set(),glPage='',glObs=null,glPanelTimer=0;
+function glSense(k,ctx){const g=GL[k];if(!g||!g.senses||ctx.includes(g.t))return g;for(const s of g.senses){if(new RegExp(s.re).test(ctx))return Object.assign({},g,s,{k});}return g;}
+function glCtx(node){const el=node.nodeType===1?node:node.parentElement;const b=el&&el.closest(GL_BLOCK);return (b?b.textContent:'')+' '+glPage;}
+function glAnnotateText(tn){
+  const s=tn.nodeValue;GL_RE.lastIndex=0;if(!GL_RE.test(s))return;GL_RE.lastIndex=0;
+  const par=tn.parentElement;const tapOnly=!!par.closest(GL_TAPONLY)||!!par.closest('[data-noexpand]');
+  const ctx=glCtx(tn);const frag=document.createDocumentFragment();let last=0,m;
+  while((m=GL_RE.exec(s))){
+    const key=m[1]?m[1]:m[3];const g=glSense(key,ctx);if(!g)continue;
+    frag.append(s.slice(last,m.index));
+    const sp=document.createElement('span');sp.className='ac';sp.tabIndex=0;sp.setAttribute('role','button');sp.dataset.k=key;if(g.t!==GL[key].t)sp.dataset.t=g.t;sp.textContent=m[0];
+    sp.setAttribute('aria-label',`${m[0]}: ${g.t}. Tap for details`);frag.append(sp);
+    const seenKey=key+'|'+g.t;
+    if(!m[1]&&!tapOnly&&!glSeen.has(seenKey)){glSeen.add(seenKey);
+      if(!ctx.toLowerCase().includes(g.t.toLowerCase())&&g.t!==key){const pre=s.slice(0,m.index),inParen=(pre.split('(').length-pre.split(')').length)>0;const x=document.createElement('span');x.className='ac-x';x.textContent=inParen?` — ${g.t}`:` (${g.t})`;frag.append(x);}}
+    last=m.index+m[0].length;}
+  if(!last)return;frag.append(s.slice(last));tn.replaceWith(frag);}
+function glAnnotate(root){
+  if(!root)return;
+  if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest(GL_SKIP))glAnnotateText(root);return;}
+  if(root.nodeType!==1||root.closest(GL_SKIP))return;
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(GL_SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const list=[];while(tw.nextNode())list.push(tw.currentNode);list.forEach(glAnnotateText);}
+function glWatch(view){
+  if(glObs)glObs.disconnect();
+  glObs=new MutationObserver(recs=>{glObs.disconnect();let changed=false;
+    for(const r of recs){if(r.target.closest&&r.target.closest('svg,.anim-cap,.acr-panel,.ac-card'))continue;changed=true;r.addedNodes.forEach(n=>{if(n.isConnected)glAnnotate(n);});}
+    glObs.observe(view,{childList:true,subtree:true});if(changed)glPanelSoon(view);});
+  glObs.observe(view,{childList:true,subtree:true});}
+function glPageTerms(view){
+  const parts=[];const tw=document.createTreeWalker(view,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.acr-panel,.ac-x')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  while(tw.nextNode())parts.push(tw.currentNode.nodeValue);
+  const txt=parts.join(' \n ');const found=new Map();GL_RE.lastIndex=0;let m;
+  while((m=GL_RE.exec(txt))){const key=m[1]||m[3];const g=glSense(key,txt.slice(Math.max(0,m.index-160),m.index+160)+' '+glPage);if(!g)continue;const id=key+'|'+g.t;if(!found.has(id))found.set(id,{key,g});}
+  return [...found.values()];}
+function glPanelSoon(view){clearTimeout(glPanelTimer);glPanelTimer=setTimeout(()=>glPanel(view),250);}
+function glPanel(view){
+  let p=view.querySelector('.acr-panel');const terms=glPageTerms(view);
+  if(!terms.length){if(p)p.remove();return;}
+  if(!p){p=h('details',{class:'acr-panel panel'});const head=view.querySelector('.vhead');if(head)head.after(p);else view.prepend(p);}
+  const open=p.open;
+  p.replaceChildren(h('summary',null,h('b',null,`Terms on this page (${terms.length})`),h('span',{class:'acr-hint'},' · tap any dotted term anywhere for what it is and why it exists')),
+    h('dl',{class:'acr-list'},...terms.flatMap(({key,g})=>[h('dt',null,h('span',{class:'ac',tabindex:'0',role:'button','data-k':key,'data-t':g.t!==GL[key].t?g.t:null},key)),h('dd',null,h('b',null,g.t),g.w?` — ${g.w}`:'')])));
+  p.open=open;}
+/* tap card */
+let glCard=null;
+function glClose(){if(glCard){glCard.remove();glCard=null;}}
+function glOpen(el){
+  const key=el.dataset.k;let g=GL[key];if(!g)return;
+  if(el.dataset.t&&g.senses){const s=g.senses.find(x=>x.t===el.dataset.t);if(s)g=Object.assign({},g,s);}
+  glClose();
+  const card=h('div',{class:'ac-card',role:'dialog','aria-label':`${key}: ${g.t}`},
+    h('div',{class:'ac-h'},h('span',{class:'ac-k'},key),h('button',{class:'ac-close',type:'button','aria-label':'Close',onclick:glClose},'×')),
+    h('div',{class:'ac-t'},g.t),
+    g.w?h('p',null,h('span',{class:'ac-lab'},'What it is'),g.w):null,
+    g.y?h('p',null,h('span',{class:'ac-lab'},'Why it exists'),g.y):null,
+    h('div',{class:'ac-f'},CITED&&g.l?h('span',null,g.l):h('span'),h('a',{href:'#glossary',onclick:()=>{window.__glFocus=key;glClose();}},'Full glossary →')));
+  document.body.append(card);glCard=card;
+  const r=el.getBoundingClientRect(),w=Math.min(340,window.innerWidth-16);card.style.width=w+'px';
+  let x=r.left+window.scrollX;x=Math.max(8+window.scrollX,Math.min(x,window.scrollX+window.innerWidth-w-8));
+  let y=r.bottom+window.scrollY+6;card.style.left=x+'px';card.style.top=y+'px';
+  const cr=card.getBoundingClientRect();if(cr.bottom>window.innerHeight-8&&r.top>cr.height+12)card.style.top=(r.top+window.scrollY-cr.height-6)+'px';
+  card.querySelector('.ac-close').focus({preventScroll:true});}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.ac');if(a){e.preventDefault();e.stopPropagation();glOpen(a);return;}if(glCard&&!e.target.closest('.ac-card'))glClose();},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')glClose();const a=e.target.closest&&e.target.closest('.ac');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();glOpen(a);}},true);
+window.addEventListener('hashchange',glClose);
+/* glossary page */
+function mountGlossary(host){
+  host.replaceChildren();host.dataset.noexpand='1';
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},'Reference'),h('h2',null,'Glossary'),
+    h('p',{class:'lede'},'Every abbreviation and key term in this study aid: its full name, what it is, and the problem it solves. Tap a dotted term inside an explanation to jump between related ideas.')));
+  const q=h('input',{type:'search',class:'gl-search',placeholder:'Search, e.g. PTK or handshake','aria-label':'Search the glossary',autocomplete:'off'});
+  host.append(h('div',{class:'panel gl-bar'},q));
+  const groups=[...new Set(GLOSS.map(g=>g.g))];const items=[];
+  const wrap=h('div',{class:'gl-page'});
+  for(const grp of groups){const sec=h('section',{class:'gl-sec'},h('h3',null,grp),SRC&&SRC.groupRefs[grp]?srcRefs(SRC.groupRefs[grp],CITED?'Sources beyond the course for this group':'Sources for this group'):null);
+    for(const g of GLOSS.filter(x=>x.g===grp)){
+      const senses=g.senses?[{t:g.t,w:g.w,y:g.y},...g.senses]:[{t:g.t,w:g.w,y:g.y}];
+      const it=h('article',{class:'gl-item',id:`gl-${g.k.replace(/[^A-Za-z0-9]/g,'_')}`},
+        h('div',{class:'gl-head'},h('span',{class:'gl-k'},g.k),CITED&&g.l?h('span',{class:'lec'},g.l):null),
+        ...senses.map(s=>h('div',{class:'gl-sense'},h('div',{class:'gl-t'},s.t),s.w?h('p',null,h('span',{class:'ac-lab'},'What it is'),s.w):null,s.y?h('p',null,h('span',{class:'ac-lab'},'Why it exists'),s.y):null)));
+      it._s=(g.k+' '+senses.map(s=>s.t+' '+s.w+' '+s.y).join(' ')).toLowerCase();items.push([it,sec]);sec.append(it);}
+    wrap.append(sec);}
+  host.append(wrap);
+  const none=h('p',{class:'gl-none',hidden:true},'No match.');host.append(none);
+  q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let any=false;
+    items.forEach(([it])=>{const show=!v||it._s.includes(v);it.hidden=!show;if(show)any=true;});
+    wrap.querySelectorAll('.gl-sec').forEach(s=>{s.hidden=![...s.querySelectorAll('.gl-item')].some(i=>!i.hidden);});none.hidden=any;});
+  if(window.__glFocus){const el=document.getElementById(`gl-${window.__glFocus.replace(/[^A-Za-z0-9]/g,'_')}`);window.__glFocus=null;if(el){requestAnimationFrame(()=>{el.scrollIntoView({block:'center'});el.classList.add('gl-hit');});}}
+  return {};
+}
+
+/* ================= navigation ================= */
+const ROUTES=[{key:'glossary',kind:'glossary',def:{title:'Glossary',lec:'A–Z'}},...TOPICS.map(t=>({key:`learn-${t.id}`,kind:'concept',def:t})),...CALCS.map(c=>({key:`calc-${c.id}`,kind:'calc',def:c})),...DRILLS.map(d=>({key:`drill-${d.id}`,kind:'drill',def:d}))];
+const DRILL_GROUPS=[["Filtering", ["filters", "canny-order"]], ["Features & geometry", ["features", "transforms", "ransac-order", "camera-params"]], ["Motion & recognition", ["flow", "vision-tasks"]]];
+function buildNav(){
+  const side=document.getElementById('side'),jump=document.getElementById('jump');
+  const link=r=>h('a',{href:`#${r.key}`,'data-key':r.key},h('span',null,r.def.title),CITED?h('span',{class:'lec'},r.def.lec.split(' · ')[0]):null);
+  side.append(h('div',{class:'nav-g nav-gl'},link(ROUTES[0])),h('div',{class:'nav-sep'}));
+  side.append(h('div',{class:'nav-mode'},'Concept review'),h('div',{class:'nav-g'},ROUTES.filter(r=>r.kind==='concept').map(link)));
+  const og0=h('optgroup',{label:'Concept review'});ROUTES.filter(r=>r.kind==='concept').forEach(r=>og0.append(h('option',{value:r.key},r.def.title)));
+  side.append(h('div',{class:'nav-sep'}));
+  side.append(h('div',{class:'nav-mode'},'Step-through calculations'));
+  const groups=[...new Set(CALCS.map(c=>c.group))];
+  const og1=h('optgroup',{label:'Step-through calculations'});
+  for(const g of groups){side.append(h('div',{class:'nav-g'},h('h3',null,g),ROUTES.filter(r=>r.kind==='calc'&&r.def.group===g).map(link)));}
+  ROUTES.filter(r=>r.kind==='calc').forEach(r=>og1.append(h('option',{value:r.key},r.def.title)));
+  side.append(h('div',{class:'nav-sep'}),h('div',{class:'nav-mode'},'Drag & drop drills'));
+  const og2=h('optgroup',{label:'Drag & drop drills'});
+  for(const [g,ids] of DRILL_GROUPS){side.append(h('div',{class:'nav-g'},h('h3',null,g),ids.map(id=>link(ROUTES.find(r=>r.key===`drill-${id}`)))));ids.forEach(id=>{const r=ROUTES.find(x=>x.key===`drill-${id}`);og2.append(h('option',{value:r.key},r.def.title));});}
+  jump.append(h('option',{value:'glossary'},'Glossary'),og0,og1,og2);jump.addEventListener('change',()=>{location.hash=jump.value;});
+}
+function route(){
+  const key=location.hash.slice(1);const r=ROUTES.find(x=>x.key===key)||ROUTES.find(x=>x.key==='learn-formation');
+  if(current&&current.stop)current.stop();
+  const view=document.getElementById('view');
+  if(glObs)glObs.disconnect();delete view.dataset.noexpand;glSeen=new Set();glPage=r.key;
+  current=r.kind==='calc'?mountCalc(r.def,view):r.kind==='concept'?mountConcept(r.def,view):r.kind==='glossary'?mountGlossary(view):mountDrill(r.def,view);
+  if(SRC&&(r.kind==='calc'||r.kind==='drill')){const vh=view.querySelector('.vhead'),sb=srcBox(r.key);if(vh&&sb)vh.after(sb);}
+  if(r.kind==='calc'||r.kind==='drill'){const wm=mattersBox(r.key);if(wm)view.append(wm);}
+  glAnnotate(view);if(r.kind!=='glossary')glPanel(view);glWatch(view);
+  document.querySelectorAll('#side a').forEach(a=>{if(a.dataset.key===r.key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  document.getElementById('jump').value=r.key;
+  if(location.hash&&key===r.key)window.scrollTo({top:0});
+}
+document.addEventListener('keydown',e=>{if(!current||!current.next)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  if(e.key==='ArrowRight'){e.preventDefault();current.next();}else if(e.key==='ArrowLeft'){e.preventDefault();current.prev();}else if(e.key===' '&&!(t&&t.tagName==='BUTTON')){e.preventDefault();current.play();}});
+buildNav();window.addEventListener('hashchange',route);route();
+</script>
+
+</html>

@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Learning Study Aid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: lab bench. Slim header, left rack of topics, main bench = inputs on top, stage left, step narration + transport controls right. */
+:root{
+  --bg:#EDF0F3; --panel:#FFFFFF; --panel-2:#F5F7F9; --ink:#132033; --muted:#566377; --line:#D2D9E2;
+  --accent:#0B6E79; --accent-soft:#D5EBEE; --on-accent:#FFFFFF;
+  --hot:#B85F0D; --hot-soft:#FBE7D1;
+  --neg:#B0441A; --neg-soft:#F7DFD3;
+  --good:#22804D; --good-soft:#D9EFE2; --bad:#B92D43; --bad-soft:#F7DCE1;
+  --shadow:0 1px 2px rgba(19,32,51,.06),0 3px 10px rgba(19,32,51,.06);
+  --f-display:"Archivo Narrow","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141B; --panel:#151E28; --panel-2:#1B2632; --ink:#E2E8EF; --muted:#97A4B5; --line:#2B3946;
+    --accent:#4CC0CC; --accent-soft:#143A40; --on-accent:#05272B;
+    --hot:#F1A14C; --hot-soft:#43301B; --neg:#F08B5E; --neg-soft:#43261A;
+    --good:#5CCA8C; --good-soft:#163827; --bad:#F1687D; --bad-soft:#47202A;
+    --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141B; --panel:#151E28; --panel-2:#1B2632; --ink:#E2E8EF; --muted:#97A4B5; --line:#2B3946;
+  --accent:#4CC0CC; --accent-soft:#143A40; --on-accent:#05272B;
+  --hot:#F1A14C; --hot-soft:#43301B; --neg:#F08B5E; --neg-soft:#43261A;
+  --good:#5CCA8C; --good-soft:#163827; --bad:#F1687D; --bad-soft:#47202A;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono)}
+b.mono{letter-spacing:.04em}
+h1,h2,h3{text-wrap:balance}
+a{color:var(--accent)}
+
+/* header */
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.top-in{max-width:1380px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{flex:none}
+.brand h1{font-family:var(--f-display);font-size:1.55rem;line-height:1;margin:0;letter-spacing:.01em}
+.brand .sub{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+.jump{margin-left:auto;display:none;max-width:100%}
+.jump select{width:100%}
+
+/* shell */
+.shell{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:248px minmax(0,1fr);gap:28px;padding-block:22px 48px}
+.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.nav-mode{font:700 1.02rem/1.2 var(--f-display);letter-spacing:.02em;margin:4px 0 2px;color:var(--ink)}
+.nav-mode + .nav-g h3{margin-top:8px}
+.nav-g h3{font:600 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px 10px}
+.nav-g a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:.9rem}
+.nav-g a .lec{font:400 .7rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.nav-g a:hover{background:var(--panel-2)}
+.nav-g a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav-g a[aria-current="page"] .lec{color:var(--accent)}
+.nav-sep{height:1px;background:var(--line);margin:18px 10px 14px}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);padding-block:16px 40px}
+  .side{display:none}
+  .jump{display:block;flex:1 1 260px}
+}
+
+/* view header */
+.vhead .eyebrow{font:600 .72rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.vhead h2{font-family:var(--f-display);font-size:2.05rem;line-height:1.08;margin:4px 0 6px}
+.lede{color:var(--muted);max-width:70ch;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+
+/* inputs */
+.inputs{margin-top:16px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.fields{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld-l{font-size:.76rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.fld-check{flex-direction:row;align-items:center;gap:8px;padding-bottom:6px}
+.fld-check .fld-l{font-size:.85rem;color:var(--ink);font-weight:500}
+input[type=text],input[type=number],select{font:500 .92rem var(--f-mono);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:16ch}
+input.w-wide{width:24ch}
+input[type=number]{width:9ch}
+input[type=range]{accent-color:var(--accent);width:150px}
+.rangev{font:600 .85rem var(--f-mono);color:var(--accent);min-width:3ch}
+.rangebox{display:flex;align-items:center;gap:8px}
+select{font-family:var(--f-body)}
+.row-acts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.presets .lbl{font-size:.76rem;color:var(--muted);font-weight:600;margin-right:2px}
+.pre{font:500 .8rem var(--f-body);border:1px dashed var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+.pre:hover{border-color:var(--accent);color:var(--accent)}
+.btn{font:600 .86rem var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn svg{width:14px;height:14px;fill:currentColor}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.zone:focus-visible,.pre:focus-visible,.dot:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.err{color:var(--bad);background:var(--bad-soft);border-radius:6px;padding:8px 12px;font-weight:500}
+
+/* bench */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:1150px){.bench{grid-template-columns:minmax(0,1fr)}}
+.stage{padding:18px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.narr{position:sticky;top:12px}
+@media (max-width:1150px){.narr{position:static}}
+.note{padding:16px 16px 12px;min-height:150px}
+.note-k{font:600 .7rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.note-t{font-family:var(--f-display);font-size:1.28rem;line-height:1.15;margin:3px 0 8px;font-weight:700}
+.note p{margin:0}
+.note b{color:var(--accent)}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.ctrls .spacer{flex:1}
+.dots{display:flex;flex-wrap:wrap;gap:4px;padding:0 16px 14px}
+.dot{width:13px;height:13px;border-radius:3px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;padding:0}
+.dot.past{background:var(--accent-soft);border-color:var(--accent-soft)}
+.dot.on{background:var(--accent);border-color:var(--accent)}
+.kbd-hint{font-size:.75rem;color:var(--muted);padding:0 16px 14px}
+
+.scrollx{overflow-x:auto;max-width:100%;padding-bottom:4px}
+.sec-l{font:600 .7rem var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.is-future{opacity:.35}
+
+/* bit tiles */
+.bit{font:600 1rem var(--f-mono);display:grid;place-items:center;min-height:2.2em;min-width:1.9em;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--ink);transition:background-color .35s,color .35s,border-color .35s,transform .35s,opacity .35s,box-shadow .35s}
+.bit.is-cur{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot);transform:translateY(-2px)}
+.bit.is-bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.bit.is-dim{opacity:.45}
+.bit.is-p{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.bit.is-cov{background:var(--hot-soft);border-color:var(--hot)}
+.bit.is-good{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.bit.is-empty{background:transparent;border-style:dashed;color:var(--muted)}
+
+/* hamming grids */
+.hdgrid,.hgrid{display:grid;gap:5px;align-items:center;width:max-content}
+.hl{font:600 .78rem var(--f-body);color:var(--muted);padding-right:6px;white-space:nowrap}
+.mk{text-align:center;font:600 1rem var(--f-mono);color:var(--muted);min-height:1.4em}
+.mk.bad{color:var(--bad)}
+.hc{text-align:center;font:500 .8rem var(--f-mono);color:var(--muted);min-height:1.5em;display:grid;place-items:center;border-radius:4px;transition:background-color .3s,color .3s}
+.hc.x{color:var(--hot);font-weight:600}
+.hrow-on .hc.x{background:var(--hot-soft)}
+.hl.on{color:var(--hot)}
+.hx{font:600 .78rem var(--f-mono);color:var(--muted);padding-left:8px;white-space:nowrap}
+.hx.ok{color:var(--good)}
+.hx.no{color:var(--bad)}
+.tally{display:flex;align-items:baseline;gap:12px}
+.tally-k{font:600 .78rem var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tally-v{font:700 2.2rem/1 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.tally-s{color:var(--muted);font-size:.85rem}
+.result{font:600 1.05rem var(--f-mono);padding:10px 12px;border-radius:8px;background:var(--accent-soft);color:var(--accent);word-break:break-all}
+.result[hidden]{display:none}
+.result .lbl{font:600 .7rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;display:block;color:var(--muted);margin-bottom:2px}
+
+/* tables */
+table.t{border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+table.t td.mono{font-family:var(--f-mono)}
+table.t tr.cur td{background:var(--hot-soft)}
+table.t tr.win td{background:var(--good-soft)}
+.yes{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+
+/* convolutional encoder */
+.conv-top{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-start}
+.regwrap{display:flex;align-items:center;gap:10px}
+.reg-in{font:600 .8rem var(--f-mono);color:var(--muted);text-align:center}
+.reg-in b{display:block;font-size:1.3rem;color:var(--hot)}
+.regs{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.reg{width:3.4em;text-align:center;border-right:1px solid var(--line);padding:4px 0;background:var(--panel-2);transition:background-color .35s}
+.reg:last-child{border-right:0}
+.reg-n{font:500 .72rem var(--f-mono);color:var(--muted)}
+.reg-v{font:700 1.4rem var(--f-mono);transition:color .3s}
+.reg.hot{background:var(--hot-soft)}
+.reg.hot .reg-v{color:var(--hot)}
+.reg.st{background:var(--accent-soft)}
+.state-tag{font:600 .8rem var(--f-mono);color:var(--muted)}
+.state-tag b{color:var(--accent);font-size:1rem}
+.eqs{display:flex;flex-direction:column;gap:4px;font:500 .9rem var(--f-mono)}
+.eq{white-space:nowrap}
+.eq .r{display:inline-block;min-width:1.2em;text-align:center;border-radius:4px;font-weight:700;transition:background-color .3s,color .3s}
+.eq .r.on{background:var(--accent);color:var(--on-accent)}
+.stream{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:2.4em}
+.grp{font:700 1.05rem var(--f-mono);padding:4px 9px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);transition:all .35s;letter-spacing:.05em}
+.grp.new{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.grp.tail{border-style:dashed}
+.grp.ghost-g{opacity:.25}
+.grp.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+
+/* trellis */
+.trellis{display:block;width:100%;min-width:560px;height:auto}
+.trellis .e{stroke:var(--line);stroke-width:1.4;transition:stroke .35s,stroke-width .35s,opacity .35s}
+.trellis .e.cur{stroke:var(--muted);stroke-width:2}
+.trellis .e.surv{stroke:var(--accent);stroke-width:2.2;opacity:.6}
+.trellis .e.lose{stroke:var(--muted);stroke-dasharray:3 5;opacity:.5}
+.trellis .e.dead{opacity:.25}
+.trellis .e.path{stroke:var(--accent);stroke-width:5;opacity:1}
+.trellis .e.asis{stroke:var(--hot);stroke-width:4;stroke-dasharray:8 5;opacity:1}
+.trellis .node circle{fill:var(--panel);stroke:var(--muted);stroke-width:1.5;transition:fill .35s,stroke .35s}
+.trellis .node text{font:600 12px var(--f-mono);fill:var(--ink);text-anchor:middle}
+.trellis .node.on circle{stroke:var(--accent);stroke-width:2.5}
+.trellis .node.here circle{fill:var(--accent);stroke:var(--accent)}
+.trellis .node.here text{fill:var(--on-accent)}
+.trellis .node.jmp circle{stroke:var(--hot);stroke-width:2.5}
+.trellis .pm{font:700 11.5px var(--f-mono);fill:var(--accent);text-anchor:middle}
+.trellis .pm.inf{fill:var(--muted);font-weight:400}
+.trellis .elab{font:500 10.5px var(--f-mono);fill:var(--muted);text-anchor:middle;opacity:0;transition:opacity .3s}
+.trellis .elab.show{opacity:1}
+.trellis .bm{opacity:0;transition:opacity .3s}
+.trellis .bm.show{opacity:1}
+.trellis .bm circle{fill:var(--hot-soft);stroke:var(--hot);stroke-width:1}
+.trellis .bm text{font:700 10px var(--f-mono);fill:var(--hot);text-anchor:middle}
+.trellis .clab{font:600 12.5px var(--f-mono);fill:var(--muted);text-anchor:middle}
+.trellis .clab.cur{fill:var(--hot)}
+.trellis .jump{stroke:var(--hot);stroke-width:2;stroke-dasharray:2 4;fill:none}
+.trellis .ylab{font:500 11px var(--f-body);fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:4px solid var(--accent)}
+.legend i.l2{border-top:2px dashed var(--muted)}
+.legend i.l3{border-top:4px dashed var(--hot)}
+.legend i.l4{width:14px;height:14px;border:1px solid var(--hot);background:var(--hot-soft);border-radius:50%}
+
+/* CDMA chips */
+.cgrid{display:grid;gap:4px;align-items:center;width:max-content}
+.cc{font:600 .8rem var(--f-mono);min-height:2em;min-width:2.3em;display:grid;place-items:center;border-radius:5px;border:1px solid var(--line);background:var(--panel-2);transition:background-color .35s,color .35s,border-color .35s,box-shadow .35s,opacity .35s}
+.cc.pos{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.cc.neg{color:var(--neg);background:var(--neg-soft);border-color:transparent}
+.cc.zero{color:var(--muted)}
+.cc.blank{background:transparent;border-style:dashed;color:transparent}
+.cc.hl{box-shadow:0 0 0 2px var(--hot)}
+.cspan{font:600 .8rem var(--f-mono);text-align:center;padding:5px 6px;border-radius:5px;color:var(--muted);white-space:nowrap}
+.cspan.on{background:var(--good-soft);color:var(--good)}
+.cspan.warn{background:var(--hot-soft);color:var(--hot)}
+.chead{font:600 .72rem var(--f-body);color:var(--muted);text-align:center;letter-spacing:.04em;white-space:nowrap}
+.csec{display:flex;flex-direction:column;gap:6px}
+
+/* LFSR */
+.lf{display:flex;flex-direction:column;gap:14px}
+.lfrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lfrow .tag{font:600 .74rem var(--f-body);color:var(--muted);width:4.5em;text-transform:uppercase;letter-spacing:.06em}
+.lfreg{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.lfc{width:3em;text-align:center;padding:3px 0;border-right:1px solid var(--line);background:var(--panel-2);transition:background-color .35s}
+.lfc:last-child{border-right:0}
+.lfc .n{font:500 .7rem var(--f-mono);color:var(--muted)}
+.lfc .v{font:700 1.3rem var(--f-mono)}
+.lfc.tap{background:var(--hot-soft)}
+.lfc.tap .n{color:var(--hot);font-weight:700}
+.lfc.newc{background:var(--accent-soft)}
+.lfc.outc{background:var(--good-soft)}
+.lfx{font:500 .92rem var(--f-mono)}
+.lfx b{color:var(--hot)}
+.seq{display:flex;flex-wrap:wrap;gap:4px}
+.seq .bit{min-height:1.9em;min-width:1.7em;font-size:.9rem}
+
+/* data rate */
+.sc-strip{display:flex;align-items:flex-end;gap:2px;width:max-content;padding-top:6px}
+.sc{display:flex;flex-direction:column-reverse;gap:1px;width:11px}
+.sc i{display:block;height:9px;border-radius:2px;background:var(--line);transition:background-color .35s,opacity .35s}
+.sc i.coded{background:var(--muted)}
+.sc i.data{background:var(--accent)}
+.sc.pilot i{background:var(--hot)}
+.sc .lab{font:500 8px var(--f-mono);color:var(--muted);text-align:center;height:12px}
+.calc-lines{display:flex;flex-direction:column;gap:6px;font:500 .98rem var(--f-mono)}
+.calc-lines div{transition:opacity .35s}
+.calc-lines .big{font:700 1.6rem var(--f-display);color:var(--accent)}
+
+/* svg generic */
+.chart{display:block;width:100%;height:auto;min-width:520px}
+.chart text{font-family:var(--f-mono);fill:var(--muted);font-size:11px}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.chart .grid{stroke:var(--line);stroke-width:1}
+canvas.wave{width:100%;height:280px;display:block;border-radius:8px;background:var(--panel-2)}
+.wave-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .8rem var(--f-mono);color:var(--muted)}
+.wave-legend span{display:inline-flex;align-items:center;gap:6px}
+.wave-legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+
+/* addressing */
+.devs{position:relative;display:flex;justify-content:space-between;gap:10px;padding:34px 0 8px}
+.dev{display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;min-width:0}
+.dev .ic{width:54px;height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel-2);display:grid;place-items:center;transition:border-color .35s,background-color .35s}
+.dev .ic svg{width:30px;height:30px;fill:none;stroke:var(--ink);stroke-width:1.6}
+.dev .nm{font:600 .85rem var(--f-mono)}
+.dev.tx .ic{border-color:var(--hot);background:var(--hot-soft)}
+.dev.rx .ic{border-color:var(--accent);background:var(--accent-soft)}
+.dev .role{font:600 .68rem var(--f-body);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;min-height:1em}
+.link{position:absolute;top:61px;height:0;border-top:2px dashed var(--line);z-index:0}
+.link.wired{border-top-style:solid}
+.env{position:absolute;top:2px;z-index:2;font:600 .72rem var(--f-mono);background:var(--hot);color:var(--panel);padding:3px 8px;border-radius:5px;white-space:nowrap;transform:translateX(-50%);transition:left .9s cubic-bezier(.5,0,.3,1)}
+.fhdr{display:grid;grid-template-columns:repeat(6,minmax(84px,1fr));gap:6px;min-width:560px}
+.fhdr.eth{grid-template-columns:repeat(2,minmax(120px,1fr));min-width:0;max-width:340px}
+.ff{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel-2);transition:background-color .35s,border-color .35s}
+.ff .k{font:600 .66rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ff .v{font:700 .95rem var(--f-mono);min-height:1.4em}
+.ff .r{font:500 .7rem var(--f-mono);color:var(--accent);min-height:1.2em}
+.ff.on{border-color:var(--accent);background:var(--accent-soft)}
+.ff.na .v{color:var(--muted);font-weight:400}
+
+/* drills */
+.drill{margin-top:16px;display:flex;flex-direction:column;gap:14px}
+.dbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}
+.dbar .spacer{flex:1}
+.score{font:600 .9rem var(--f-mono);padding:5px 10px;border-radius:6px;background:var(--panel-2);color:var(--muted)}
+.score:empty{display:none}
+.score.good{background:var(--good-soft);color:var(--good)}
+.score.mid{background:var(--hot-soft);color:var(--hot)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:14px;min-height:66px;border-radius:10px;border:1.5px dashed var(--line);background:var(--panel-2);transition:border-color .2s,background-color .2s}
+.pool:empty::before{content:"All cards placed. Press Check.";color:var(--muted);font-size:.88rem;align-self:center}
+.chip{font:500 .88rem/1.25 var(--f-body);padding:7px 11px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--shadow);text-align:left;max-width:100%;transition:border-color .2s,background-color .2s,opacity .2s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.chip.ok{border-color:var(--good);background:var(--good-soft)}
+.chip.no{border-color:var(--bad);background:var(--bad-soft)}
+.chip.dragging{opacity:.3}
+.ghost{position:fixed;z-index:60;pointer-events:none;margin:0;transform:rotate(-2deg) scale(1.04);box-shadow:0 12px 28px rgba(0,0,0,.22);cursor:grabbing}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.slots.order{grid-template-columns:minmax(0,1fr)}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.slots.order .slot{flex-direction:row;align-items:center}
+.slot-l{font-size:.88rem;font-weight:500;line-height:1.35}
+.slots.order .slot-l{font:700 1.3rem var(--f-display);color:var(--muted);width:2em;flex:none;text-align:center}
+.zone{min-height:44px;border:1.5px dashed var(--line);border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;transition:border-color .2s,background-color .2s;flex:1;min-width:0;cursor:pointer}
+.zone.over,.pool.over{border-color:var(--accent);background:var(--accent-soft)}
+.slot-grp{grid-column:1/-1;font:700 1rem var(--f-display);margin-top:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.slot-grp span{font:500 .78rem var(--f-mono);color:var(--muted)}
+.dhint{font-size:.8rem;color:var(--muted);margin:0}
+.reveal-note{font-size:.85rem;color:var(--muted)}
+
+
+.tsc-wrap{display:flex;flex-direction:column;gap:10px}
+.tsc-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.tsc-byte{display:flex;gap:2px}
+.tsc-byte .bit{min-width:1.35em;min-height:1.7em;font-size:.82rem}
+/* drill pictures */
+.dg{display:block;width:100%;height:auto;max-width:640px;margin:4px auto 0}
+.dg text{font-family:var(--f-body);font-size:18px;fill:var(--ink)}
+.dg text.sm{font-size:15px;fill:var(--muted)}
+.dg text.b{font-weight:600}
+.dg .k{fill:var(--panel-2);stroke:var(--line);stroke-width:1.5}
+.dg .a{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.dg .h{fill:var(--hot-soft);stroke:var(--hot);stroke-width:1.5}
+.dg .g{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5}
+.dg .r{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+.dg .ln{stroke:var(--muted);stroke-width:2;fill:none}
+.dg .ln.lna,.dg .lna{stroke:var(--accent)}.dg .ln.lnh,.dg .lnh{stroke:var(--hot)}.dg .ln.lng,.dg .lng{stroke:var(--good)}.dg .ln.lnr,.dg .lnr{stroke:var(--bad)}
+.dg path.lna,.dg path.lnh,.dg path.lnr,.dg path.lng{fill:none;stroke-width:2.5}
+.dg .hd{fill:var(--muted)}.dg .hd.lna{fill:var(--accent)}.dg .hd.lnh{fill:var(--hot)}.dg .hd.lng{fill:var(--good)}.dg .hd.lnr{fill:var(--bad)}
+.dg circle.hd{fill:var(--ink)}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg-wrap .dg{min-width:560px}
+.pic-peek{margin:0}
+.pic-peek>summary{cursor:pointer;font:600 .9rem var(--f-body);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:6px}
+.pic-peek[open]>summary{margin-bottom:4px}
+.pic-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.rv-tip .dg-wrap{margin-top:10px;background:var(--panel);border-radius:8px;padding:6px}
+/* concept review */
+.cv-vis{display:flex;flex-direction:column;gap:14px;margin:14px 0 6px}
+.anim-fig{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.anim-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.anim-btn{min-width:44px}
+.anim-cap{flex:1 1 220px;font-size:.92rem;color:var(--ink);min-height:2.6em}
+.cv-go{margin:6px 0 16px;font-size:.95rem;color:var(--muted)}
+.cv-go a{color:var(--accent)}
+.cq-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.cq{padding:14px 16px}
+.cq-q{margin:0 0 10px;font-weight:600;font-size:1.02rem}
+.cq-src{display:inline-block;font:600 .72rem var(--f-mono);color:var(--muted);margin-right:8px;vertical-align:1px}
+.cq-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:600px){.cq-opts{grid-template-columns:minmax(0,1fr)}}
+.cq-opt{min-height:44px;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font:inherit;cursor:pointer}
+.cq-opt:hover:not(:disabled){border-color:var(--accent)}
+.cq-opt:disabled{cursor:default;opacity:.75}
+.cq-opt.ok{opacity:1;background:var(--good-soft);border-color:var(--good)}
+.cq-opt.no{opacity:1;background:var(--bad-soft);border-color:var(--bad)}
+.cq-opt.ok::before{content:'✓ ';color:var(--good);font-weight:700}
+.cq-opt.no::before{content:'✗ ';color:var(--bad);font-weight:700}
+.cq-why{margin-top:10px;font-size:.95rem;line-height:1.5}
+.cq-ok{color:var(--good)}.cq-no{color:var(--bad)}
+
+/* acronyms */
+.ac{border-bottom:1px dotted currentColor;cursor:help;border-radius:2px}
+.ac:hover,.ac:focus-visible{background:color-mix(in srgb,var(--accent) 16%,transparent);outline:none}
+.ac-x{color:var(--muted);font-size:.94em}
+.acr-panel{margin:0 0 16px;padding:10px 14px}
+.acr-panel summary{cursor:pointer;font-size:14px}
+.acr-hint{color:var(--muted);font-weight:400;font-size:13px}
+.acr-list{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0 4px;font-size:14px;line-height:1.45}
+.acr-list dt{font-family:var(--f-mono,monospace);font-weight:600}
+.acr-list dd{margin:0;color:var(--ink)}
+.ac-card{position:absolute;z-index:1000;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px;line-height:1.5}
+.ac-h{display:flex;align-items:center;justify-content:space-between}
+.ac-k{font-family:var(--f-mono,monospace);font-weight:700;font-size:16px;color:var(--accent)}
+.ac-close{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;padding:2px 6px}
+.ac-t{font-weight:600;margin:2px 0 6px}
+.ac-card p{margin:6px 0}
+.ac-lab{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
+.ac-f{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}
+.ac-f a{color:var(--accent)}
+.gl-bar{padding:10px 12px;margin-bottom:14px}
+.gl-search{width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg,transparent);color:var(--ink)}
+.gl-sec h3{margin:22px 0 8px}
+.gl-item{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--panel)}
+.gl-item.gl-hit{outline:2px solid var(--accent)}
+.gl-head{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+.gl-k{font-family:var(--f-mono,monospace);font-weight:700;font-size:16px;color:var(--accent)}
+.gl-t{font-weight:600;margin:2px 0 4px}
+.gl-sense+.gl-sense{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.gl-item p{margin:4px 0;line-height:1.5}
+.nav-gl a{font-weight:600}
+@media (max-width:640px){.acr-list{grid-template-columns:1fr;gap:2px}.acr-list dd{margin-bottom:6px}}
+
+/* sources (annotated copy) */
+.src-box{margin:0 0 14px;padding:10px 14px;font-size:14px;line-height:1.5}
+.src-box summary{cursor:pointer}
+.src-row{display:grid;grid-template-columns:120px 1fr;gap:10px;margin-top:8px}
+.src-k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.src-refs{margin-top:10px}.src-refs ol{margin:4px 0 0;padding-left:20px}.src-refs li{margin:3px 0}.src-refs a{color:var(--accent);word-break:break-all}
+.cq-cite{font-family:var(--f-mono,monospace);font-size:12px;color:var(--muted);margin-bottom:4px}
+@media (max-width:640px){.src-row{grid-template-columns:1fr;gap:2px}}
+/* why does it matter */
+.wm{margin:22px 0 8px;padding:14px 18px;border-left:4px solid var(--accent);border-radius:0 10px 10px 0}
+.wm h3{margin:0 0 6px;font-size:17px}
+.wm p{margin:0;line-height:1.6;max-width:72ch}
+/* drill review */
+.review{padding:16px 16px 10px;display:flex;flex-direction:column;gap:12px}
+.review[hidden]{display:none}
+.rv-title{font:700 1.15rem var(--f-display);margin:0}
+.rv-tip{background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+.rv-tip-k{font:600 .72rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.rv-tip p{margin:2px 0 0;font-size:.95rem}
+.rv-sub{font:600 .9rem var(--f-body);margin:4px 0 6px;color:var(--bad)}
+.rv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rv-item{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:9px 12px;background:var(--panel)}
+.rv-no{border-left-color:var(--bad)}.rv-miss{border-left-color:var(--hot)}.rv-ok{border-left-color:var(--good)}
+.rv-head{display:flex;gap:8px;align-items:baseline;font-weight:600}
+.rv-mark{font-family:var(--f-mono);width:1em;flex:none}
+.rv-no .rv-mark{color:var(--bad)}.rv-miss .rv-mark{color:var(--hot)}.rv-item.rv-ok .rv-mark{color:var(--good)}
+.rv-move{font-size:.88rem;color:var(--muted);margin:3px 0 0 1.5em}
+.rv-move b{color:var(--ink)}
+.rv-why{margin:4px 0 0 1.5em;font-size:.93rem;line-height:1.45}
+details.rv-right{border:0;padding:0}
+details.rv-right>summary{cursor:pointer;font:600 .9rem var(--f-body);color:var(--good);padding:6px 0;min-height:44px;display:flex;align-items:center}
+.why-btn{white-space:nowrap}
+.chip-fix{display:block;font-size:.76rem;font-weight:600;color:var(--bad);margin-top:3px}
+/* handshake diagram */
+.hs .hs-box{fill:var(--panel-2);stroke:var(--line)}
+.hs text{font-size:12px}
+.hs .hs-t{fill:var(--ink);font-weight:600;font-family:var(--f-body)}
+.hs .hs-life{stroke:var(--line);stroke-width:2;stroke-dasharray:4 4}
+.hs .hs-tag{fill:var(--accent-soft);stroke:var(--accent)}
+.hs .hs-msg line{stroke:var(--muted);stroke-width:2}
+.hs .hs-msg path{fill:var(--muted)}
+.hs .hs-msg.cur line{stroke:var(--hot);stroke-width:3}
+.hs .hs-msg.cur path{fill:var(--hot)}
+.hs .hs-msg.cur text{fill:var(--hot);font-weight:600}
+.hs .hs-done{fill:var(--good-soft);stroke:var(--good)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+
+<header class="top">
+  <div class="top-in gut">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="var(--accent)"/><path d="M6 22 C10 10, 14 10, 18 22 S26 34, 30 22 S34 14, 35 18" stroke="var(--on-accent)" stroke-width="2.4" fill="none" stroke-linecap="round"/><g fill="var(--on-accent)" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="600"><text x="7" y="11">1</text><text x="14" y="11">0</text><text x="21" y="11">1</text></g></svg>
+      <div><h1>Deep Learning Study Aid</h1><span class="sub">CSC 8851</span></div>
+    </div>
+    <label class="jump" for="jump"><span class="fld-l" style="display:block;margin-bottom:3px">Go to</span><select id="jump"></select></label>
+  </div>
+</header>
+<div class="shell gut">
+  <nav class="side" id="side" aria-label="Topics"></nav>
+  <main id="view"></main>
+</div>
+
+<script>
+try{const t=localStorage.getItem('jn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+</script>
+<script>
+'use strict';
+/* ================= utilities ================= */
+const SVGNS='http://www.w3.org/2000/svg';
+function h(tag,props,...kids){const e=document.createElement(tag);if(props)for(const k in props){const v=props[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on')&&typeof v==='function')e.addEventListener(k.slice(2),v);else if(k==='checked'||k==='selected'||k==='disabled')e[k]=!!v;else e.setAttribute(k,v===true?'':String(v));}for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+function sv(tag,attrs,...kids){const e=document.createElementNS(SVGNS,tag);if(attrs)for(const k in attrs){if(attrs[k]!=null)e.setAttribute(k,attrs[k]);}for(const c of kids.flat(9)){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const MINUS='−';
+const fs=v=>v>0?'+'+v:(v<0?MINUS+Math.abs(v):'0');
+const fnum=(x,d=3)=>{let s=(Math.abs(x)<1e-9?0:+x.toFixed(d)).toString();return s.replace('-',MINUS);};
+const xor=a=>a.reduce((p,q)=>p^q,0);
+const isPow2=p=>p>0&&(p&(p-1))===0;
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function bitsIn(s,name,min,max){const t=String(s??'').replace(/[\s,|_]/g,'');if(!t)throw new Error(`Enter ${name}.`);if(!/^[01]+$/.test(t))throw new Error(`${cap(name)} can only contain 0s and 1s.`);if(t.length<min||t.length>max)throw new Error(`${cap(name)} needs ${min===max?min:`${min} to ${max}`} bits (it has ${t.length}).`);return t;}
+function intIn(s,name,min,max){const n=Number(s);if(!Number.isInteger(n)||n<min||n>max)throw new Error(`${cap(name)} must be a whole number from ${min} to ${max}.`);return n;}
+function numIn(s,name,min,max){const n=Number(String(s).replace(MINUS,'-'));if(!Number.isFinite(n)||n<min||n>max)throw new Error(`${cap(name)} must be a number from ${min} to ${max}.`);return n;}
+function chipsIn(s,name){const toks=String(s??'').replace(/[−–]/g,'-').split(/[\s,<>()]+/).filter(Boolean);if(!toks.length)throw new Error(`Enter ${name}.`);const v=toks.map(x=>{if(/^\+?1$/.test(x))return 1;if(x==='-1')return -1;throw new Error(`${cap(name)} can only use +1 and −1 (found "${x}").`);});if(v.length<2||v.length>16)throw new Error(`${cap(name)} needs 2 to 16 chips.`);return v;}
+const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* convolutional code helpers */
+const STATES=['00','01','10','11'];
+const convOut=(G,s,b)=>{const reg=[b,+s[0],+s[1]];return G.map(g=>xor(g.map((c,j)=>c&reg[j]))).join('');};
+const convNext=(s,b)=>`${b}${s[0]}`;
+const genIn=(s,name)=>bitsIn(s,name,3,3).split('').map(Number);
+const ham=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d;};
+
+function makeTrellis(host,L,G,{metrics=false,colLabels=null}={}){
+  const colW=118,rowH=66,padL=58,padR=40,padT=42,r=17;
+  const W=padL+padR+L*colW,H=padT+3*rowH+46;
+  const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,class:'trellis',role:'img','aria-label':'Trellis diagram with states 00, 01, 10, 11'});
+  const gE=sv('g'),gO=sv('g'),gL=sv('g'),gN=sv('g'),gC=sv('g');
+  const X=t=>padL+t*colW,Y=s=>padT+STATES.indexOf(s)*rowH;
+  const edges={},bms={},outs={},nodes={},mets={},clabs=[];
+  for(let t=0;t<L;t++)for(const s of STATES)for(const b of [0,1]){
+    const ns=convNext(s,b),key=`${t}|${s}|${b}`;
+    const x1=X(t)+r,y1=Y(s),x2=X(t+1)-r,y2=Y(ns);
+    const ln=sv('line',{x1,y1,x2,y2,class:'e'});gE.append(ln);edges[key]=ln;
+    const fx=x1+(x2-x1)*0.68,fy=y1+(y2-y1)*0.68;
+    const o=sv('text',{x:fx,y:fy-6,class:'elab'},convOut(G,s,b));gL.append(o);outs[key]=o;
+    if(metrics){const bx=x1+(x2-x1)*0.3,by=y1+(y2-y1)*0.3;const g=sv('g',{class:'bm'});const tx=sv('text',{x:bx,y:by+3.6},'');g.append(sv('circle',{cx:bx,cy:by,r:8.5}),tx);gL.append(g);bms[key]={g,tx};}
+  }
+  for(let t=0;t<=L;t++)for(const s of STATES){
+    const g=sv('g',{class:'node'});g.append(sv('circle',{cx:X(t),cy:Y(s),r}),sv('text',{x:X(t),y:Y(s)+4},s));gN.append(g);nodes[`${t}|${s}`]=g;
+    if(metrics){const m=sv('text',{x:X(t),y:Y(s)-r-6,class:'pm'},'');gN.append(m);mets[`${t}|${s}`]=m;}
+  }
+  for(let t=0;t<L;t++){const tx=sv('text',{x:(X(t)+X(t+1))/2,y:H-12,class:'clab'},colLabels?colLabels[t]:'');gC.append(tx);clabs.push(tx);}
+  gC.append(sv('text',{x:6,y:padT-24,class:'ylab'},'state'));
+  svg.append(gE,gO,gL,gN,gC);
+  const wrap=h('div',{class:'scrollx'},svg);host.append(wrap);
+  return {svg,edges,bms,outs,nodes,mets,clabs,X,Y,r,gO,L};
+}
+function trellisReset(T){
+  for(const k in T.edges)T.edges[k].setAttribute('class','e');
+  for(const k in T.outs)T.outs[k].classList.remove('show');
+  for(const k in T.bms)T.bms[k].g.classList.remove('show');
+  for(const k in T.nodes)T.nodes[k].setAttribute('class','node');
+  for(const k in T.mets){T.mets[k].textContent='';T.mets[k].setAttribute('class','pm');}
+  T.clabs.forEach(c=>c.classList.remove('cur'));
+  T.gO.replaceChildren();
+}
+
+/* ================= calculators ================= */
+const CALCS=[];const defCalc=o=>CALCS.push(o);
+
+const vecIn=(s,name,n)=>{const v=String(s??'').replace(/[−–]/g,'-').split(/[\s,]+/).filter(Boolean).map(Number);if(v.length!==n||v.some(x=>!Number.isFinite(x)))throw new Error(`${cap(name)} needs ${n} numbers.`);return v;};
+const matIn=(s,name,rows,cols)=>{const r=String(s??'').split(/[;\n]+/).map(x=>x.trim()).filter(Boolean);if(r.length!==rows)throw new Error(`${cap(name)} needs ${rows} rows separated by “;”.`);return r.map((x,i)=>vecIn(x,`${name} row ${i+1}`,cols));};
+const lineStage=lines=>({setup(st){const L=lines.map(t=>h('div',{html:t}));st.append(h('div',{class:'calc-lines'},...L));return {L};},
+  paint(c,s){c.L.forEach((e,i)=>{e.style.opacity=i<=s.i?1:.15;e.classList.toggle('big',i===s.i&&!!s.big);});}});
+const f3=x=>fnum(x,3),f4=x=>fnum(x,4);
+
+defCalc({id:'neuron',group:'Training',title:'One neuron: forward and backward',
+  blurb:'Push two inputs through one sigmoid neuron, measure the squared error, then use the chain rule to get every gradient and take one gradient-descent step. This is backpropagation in miniature.',
+  inputs:[{id:'x',label:'Inputs x₁ x₂',value:'1 2'},{id:'w',label:'Weights w₁ w₂',value:'0.5 -0.3'},{id:'b',label:'Bias b',type:'number',value:'0.1',step:'any'},{id:'t',label:'Target t',type:'number',value:'1',step:'any'},{id:'lr',label:'Learning rate η',type:'number',value:'0.5',step:'any',min:0}],
+  presets:[{label:'Default',v:{x:'1 2',w:'0.5 -0.3',b:'0.1',t:'1',lr:'0.5'}},{label:'Already right',v:{x:'1 1',w:'2 2',b:'0',t:'1',lr:'0.5'}},{label:'Big step',v:{x:'1 2',w:'0.5 -0.3',b:'0.1',t:'1',lr:'5'}}],
+  build(v){const x=vecIn(v.x,'inputs',2),w=vecIn(v.w,'weights',2),b=numIn(v.b,'bias',-1e6,1e6),t=numIn(v.t,'target',-1e6,1e6),lr=numIn(v.lr,'learning rate',0,1e6);
+    const sig=z=>1/(1+Math.exp(-z));const z=w[0]*x[0]+w[1]*x[1]+b,y=sig(z),L=0.5*(y-t)**2,dy=y-t,dz=y*(1-y),d=dy*dz;
+    const gw=[d*x[0],d*x[1]],gb=d,w2=[w[0]-lr*gw[0],w[1]-lr*gw[1]],b2=b-lr*gb,y2=sig(w2[0]*x[0]+w2[1]*x[1]+b2),L2=0.5*(y2-t)**2;
+    const lines=[`z = w·x + b = ${f3(w[0])}·${f3(x[0])} + ${f3(w[1])}·${f3(x[1])} + ${f3(b)} = <b>${f4(z)}</b>`,`y = σ(z) = 1 / (1 + e^(−z)) = <b>${f4(y)}</b>`,`L = ½(y − t)² = <b>${f4(L)}</b>`,
+      `∂L/∂y = y − t = ${f4(dy)} · ∂y/∂z = y(1 − y) = ${f4(dz)}`,`δ = ∂L/∂z = ${f4(dy)} × ${f4(dz)} = <b>${f4(d)}</b>`,`∂L/∂w = δ·x = (${f4(gw[0])}, ${f4(gw[1])}) · ∂L/∂b = δ = ${f4(gb)}`,
+      `w ← w − η∇ = (${f4(w2[0])}, ${f4(w2[1])}) · b ← ${f4(b2)}`,`New loss: ${f4(L)} → <b>${f4(L2)}</b>`];
+    const steps=[{t:'Weighted sum',n:'Each input is multiplied by its weight and the bias is added. This single number z is all the neuron “sees”.'},
+      {t:'Activation',n:'The sigmoid squashes z into (0, 1). Without a nonlinearity like this, stacking layers would collapse into one linear map.'},
+      {t:'Loss',n:`Squared error compares the output with the target ${f3(t)}. Training means making this number smaller.`},
+      {t:'Local derivatives',n:'Backpropagation starts at the loss and multiplies local derivatives on the way back. The sigmoid’s derivative y(1 − y) is largest at y = 0.5 and tiny near 0 or 1, which is the vanishing-gradient problem.'},
+      {t:'Error signal δ',n:'δ = ∂L/∂z is the chain rule in action: how much the loss changes if z changes. Every earlier gradient reuses it, which is why backprop is efficient.'},
+      {t:'Weight gradients',n:'Each weight’s gradient is δ times the input it multiplied. An input of 0 gives a weight no gradient at all, because that weight had no effect.'},
+      {t:'Gradient-descent step',n:`Move each parameter a step of size η = ${f3(lr)} against its gradient.`},
+      {t:L2<L?'Loss went down':'Loss went up',n:L2<L?'One step reduced the loss. Training repeats this over many examples and many steps.':'The step overshot: the learning rate is too large for this point. Try a smaller η.'}].map((s,i)=>({...s,snap:{i,big:i===7}}));
+    return {steps,...lineStage(lines)};}});
+
+defCalc({id:'attention',group:'Transformers',title:'Scaled dot-product attention',
+  blurb:'One query looks at three tokens. Score each key against the query, scale by √d, turn the scores into weights with softmax, and mix the values with those weights.',
+  inputs:[{id:'q',label:'Query q (2 numbers)',value:'1 0'},{id:'k',label:'Keys k₁; k₂; k₃',value:'1 0; 0 1; 1 1'},{id:'v',label:'Values v₁; v₂; v₃',value:'1 2; 3 4; 5 6'}],
+  presets:[{label:'Default',v:{q:'1 0',k:'1 0; 0 1; 1 1',v:'1 2; 3 4; 5 6'}},{label:'Sharp focus',v:{q:'4 0',k:'1 0; 0 1; -1 0',v:'1 0; 0 1; 5 5'}},{label:'No preference',v:{q:'0 0',k:'1 0; 0 1; 1 1',v:'1 2; 3 4; 5 6'}}],
+  build(v){const q=vecIn(v.q,'query',2),K=matIn(v.k,'keys',3,2),V=matIn(v.v,'values',3,2);const d=2,s=K.map(k=>k[0]*q[0]+k[1]*q[1]),sc=s.map(x=>x/Math.sqrt(d));
+    const m=Math.max(...sc),e=sc.map(x=>Math.exp(x-m)),Z=e.reduce((a,b)=>a+b,0),a=e.map(x=>x/Z),o=[0,1].map(j=>a.reduce((acc,ai,i)=>acc+ai*V[i][j],0));
+    const lines=[`scores qᵀkᵢ = (${s.map(f3).join(', ')})`,`÷ √d = √2 → (${sc.map(f3).join(', ')})`,`softmax → weights (${a.map(f3).join(', ')}) · sum = 1`,
+      `output = Σ aᵢvᵢ = ${a.map((ai,i)=>`${f3(ai)}·(${V[i].join(', ')})`).join(' + ')}`,`= <b>(${o.map(f3).join(', ')})</b>`];
+    const steps=[{t:'Dot-product scores',n:'Each score measures how well a key matches the query: big when they point the same way, negative when opposite.'},
+      {t:'Scale by √d',n:'With longer vectors, dot products grow, which would push softmax into near one-hot outputs with tiny gradients. Dividing by √d keeps the scores in a trainable range.'},
+      {t:'Softmax',n:'Exponentiate and normalize so the weights are positive and add to 1. Larger scores get exponentially more weight, but every token gets some.'},
+      {t:'Mix the values',n:'The output is a weighted average of the value vectors. The query decides where to look; the values decide what comes back.'},
+      {t:'Result',n:'Every token does this in parallel with its own query, and multi-head attention repeats it with different learned projections so tokens can attend to different things at once.'}].map((x,i)=>({...x,snap:{i,big:i===4}}));
+    return {steps,...lineStage(lines)};}});
+
+defCalc({id:'ddpm',group:'Generative models',title:'Diffusion: noising one value',
+  blurb:'Walk through the DDPM forward process: build the noise schedule, multiply the α’s together, and jump straight from clean data x₀ to the noisy xₜ in one step.',
+  inputs:[{id:'x0',label:'Clean value x₀',type:'number',value:'1',step:'any'},{id:'eps',label:'Noise sample ε',type:'number',value:'-0.5',step:'any'},{id:'T',label:'Total steps T',type:'number',value:'1000',min:2,step:'1'},{id:'t',label:'Step t',type:'number',value:'500',min:1,step:'1'},{id:'b1',label:'β₁',type:'number',value:'0.0001',step:'any'},{id:'bT',label:'β_T',type:'number',value:'0.02',step:'any'}],
+  presets:[{label:'Halfway (t = 500)',v:{t:'500'}},{label:'Early (t = 10)',v:{t:'10'}},{label:'End (t = 1000)',v:{t:'1000'}}],
+  build(v){const T=intIn(v.T,'T',2,100000),t=intIn(v.t,'t',1,T),x0=numIn(v.x0,'x₀',-1e6,1e6),eps=numIn(v.eps,'ε',-1e6,1e6),b1=numIn(v.b1,'β₁',0,0.999),bT=numIn(v.bT,'β_T',0,0.999);
+    const beta=s=>b1+(s-1)*(bT-b1)/(T-1);let ab=1;for(let s=1;s<=t;s++)ab*=1-beta(s);const xt=Math.sqrt(ab)*x0+Math.sqrt(1-ab)*eps;
+    const lines=[`βₜ = β₁ + (t − 1)(β_T − β₁)/(T − 1) = <b>${fnum(beta(t),5)}</b>`,`αₛ = 1 − βₛ for every step s ≤ t`,`ᾱₜ = α₁·α₂·…·αₜ = <b>${fnum(ab,5)}</b>`,
+      `xₜ = √ᾱₜ·x₀ + √(1 − ᾱₜ)·ε = ${f4(Math.sqrt(ab))}·${f3(x0)} + ${f4(Math.sqrt(1-ab))}·${f3(eps)}`,`xₜ = <b>${f4(xt)}</b> · signal share ${Math.round(ab*100)}%`];
+    const steps=[{t:'Noise schedule',n:'β says how much noise each step adds. A linear schedule starts tiny and grows, so early steps barely change the data.'},
+      {t:'Keep-rates',n:'αₛ = 1 − βₛ is how much of the signal survives one step.'},
+      {t:'Multiply them',n:'ᾱₜ is the product of all keep-rates up to t. It shrinks toward 0, which means almost pure noise by the last step.'},
+      {t:'Jump in one step',n:'Because Gaussian noise adds up neatly, you can sample xₜ directly from x₀ without simulating every step. Training uses this to pick a random t for each example.'},
+      {t:'What the network learns',n:'The model sees xₜ and t and is trained to predict ε. Generation runs this in reverse: start from pure noise and remove the predicted noise step by step.'}].map((x,i)=>({...x,snap:{i,big:i===4}}));
+    return {steps,...lineStage(lines)};}});
+
+defCalc({id:'gcn',group:'Graphs',title:'One graph convolution layer',
+  blurb:'Four nodes in a path A–B–C–D, each with one feature. Add self-loops, average each node with its neighbours using symmetric normalization, then apply a weight and ReLU.',
+  inputs:[{id:'h',label:'Features of A B C D',value:'1 0 2 -1'},{id:'w',label:'Weight w',type:'number',value:'1',step:'any'}],
+  presets:[{label:'Default',v:{h:'1 0 2 -1',w:'1'}},{label:'One hot node',v:{h:'0 0 4 0',w:'1'}},{label:'Negative weight',v:{h:'1 0 2 -1',w:'-1'}}],
+  build(v){const H=vecIn(v.h,'features',4),w=numIn(v.w,'weight',-1e6,1e6);const nb=[[0,1],[0,1,2],[1,2,3],[2,3]],deg=nb.map(n=>n.length),N='ABCD';
+    const agg=nb.map((n,i)=>n.reduce((s,j)=>s+H[j]/Math.sqrt(deg[i]*deg[j]),0)),out=agg.map(x=>Math.max(0,w*x));
+    const lines=[`Neighbourhoods with self-loops: ${nb.map((n,i)=>`${N[i]}: {${n.map(j=>N[j]).join(',')}}`).join(' · ')}`,`Degrees (with self-loop): ${deg.join(', ')}`,
+      `Weight of edge i–j = 1/√(dᵢ·dⱼ)`,...agg.map((x,i)=>`${N[i]}: ${nb[i].map(j=>`${f3(H[j])}/√${deg[i]*deg[j]}`).join(' + ')} = ${f3(x)}`),`After ×w and ReLU: <b>(${out.map(f3).join(', ')})</b>`];
+    const steps=[{t:'Add self-loops',n:'Each node also listens to itself, so its own feature is not lost when it averages its neighbours.'},
+      {t:'Count degrees',n:'Busy nodes have more neighbours. Without correction, they would dominate the sums.'},
+      {t:'Normalize',n:'Symmetric normalization divides each message by √ of both endpoints’ degrees, keeping feature scales stable as layers stack.'},
+      ...agg.map((x,i)=>({t:`Aggregate at ${N[i]}`,n:`${N[i]} combines the normalized features of ${nb[i].map(j=>N[j]).join(', ')}.`})),
+      {t:'Transform and activate',n:'Multiply by the learned weight and apply ReLU. Stacking k layers lets information travel k hops; too many layers make every node look the same (over-smoothing).'}].map((x,i,arr)=>({...x,snap:{i,big:i===arr.length-1}}));
+    return {steps,...lineStage(lines)};}});
+
+
+/* ================= drills ================= */
+const DRILLS=[];
+const match=(id,title,lec,prompt,pairs,o={})=>DRILLS.push({id,title,lec,prompt,kind:'match',items:pairs.map(p=>p[0]),slots:pairs.map(p=>({label:p[1],answer:[p[0]]})),...o});
+const sortD=(id,title,lec,prompt,buckets,items)=>DRILLS.push({id,title,lec,prompt,kind:'sort',items:items.map(x=>x[0]),slots:buckets.map((b,i)=>({label:b,multi:true,answer:items.filter(x=>x[1]===i).map(x=>x[0])}))});
+const order=(id,title,lec,prompt,items)=>DRILLS.push({id,title,lec,prompt,kind:'order',items:[...items],slots:items.map((x,i)=>({label:String(i+1),answer:[x]}))});
+
+
+match('activations','Activation functions','','Match each activation with what defines it.',[['Sigmoid','Squashes to (0, 1); saturates at both ends'],['tanh','Squashes to (−1, 1); zero-centred'],['ReLU','max(0, z): cheap, no saturation for z > 0'],['Leaky ReLU','Small slope for z < 0 so units never fully die'],['Softmax','Turns a vector of scores into probabilities that sum to 1'],['GELU','Smooth ReLU-like curve used in transformers']]);
+match('optimizers','Optimizers','','Match each optimizer with its idea.',[['SGD','Step against the gradient of a mini-batch'],['Momentum','Keep a running velocity to roll through small bumps and damp zig-zags'],['RMSProp','Divide each step by a running average of squared gradients'],['Adam','Momentum plus per-parameter scaling, with bias correction']]);
+sortD('gen-models','Which generative model?','','Sort each statement into the family it describes.',['VAE','GAN','Autoregressive','Diffusion'],[['Maximizes the ELBO',0],['Reparameterization trick: z = μ + σ·ε',0],['Encoder maps inputs to a distribution over z',0],['Generator vs discriminator minimax game',1],['Mode collapse',1],['No explicit likelihood',1],['p(x) = Π p(xᵢ | x₁…xᵢ₋₁)',2],['Generates one token at a time',2],['Exact likelihood by the chain rule',2],['Learns to predict the added noise ε',3],['Fixed forward process that adds Gaussian noise',3],['Many denoising steps at generation time',3]]);
+order('transformer-order','Inside a transformer block','','Put the steps of an encoder in order, from raw text to the block’s output.',['Tokenize the text','Look up token embeddings','Add positional encodings','Multi-head self-attention','Add & layer-normalize','Position-wise feed-forward network','Add & layer-normalize again']);
+match('regularizers','Fighting overfitting','','Match each technique with how it helps.',[['Dropout','Randomly zero units in training so no unit can rely on another'],['Weight decay (L2)','Penalize large weights for smoother functions'],['Early stopping','Stop when validation loss starts rising'],['Data augmentation','Show label-preserving variations of the inputs'],['Batch normalization','Normalize layer inputs per mini-batch; steadier, faster training']]);
+order('ddpm-train','One DDPM training step','','Put one training step of a diffusion model in order.',['Take a clean training example x₀','Pick a random step t','Sample Gaussian noise ε','Make xₜ = √ᾱₜ·x₀ + √(1 − ᾱₜ)·ε','The network predicts ε from xₜ and t','Loss = ‖ε − predicted ε‖², then backpropagate']);
+order('gnn-steps','One message-passing layer','','Put the steps of one GNN layer (and the graph-level readout) in order.',['Each node holds a feature vector','Build a message along every edge','Aggregate incoming messages (sum, mean or max)','Update the node from its old state and the aggregate','Repeat for k layers to see k hops away','Readout: pool all nodes for a graph-level prediction']);
+sortD('learning-settings','Labels, partial labels or none?','','Sort each method by how much labelling it needs.',['Supervised','Semi-supervised','Unsupervised / self-supervised'],[['Image classification with labelled data',0],['Fine-tuning on labelled examples',0],['Pseudo-labelling confident predictions',1],['Consistency regularization (FixMatch)',1],['Few labels plus many unlabelled examples',1],['Autoencoder reconstruction',2],['Contrastive learning (SimCLR)',2],['Clustering',2]]);
+
+
+/* ================= explanations for every drill ================= */
+
+const WHY={
+'activations':{tip:'Ask two questions: what range does it output, and where is its gradient near zero? That decides where each one is used.',why:{
+ 'Sigmoid':'Outputs look like probabilities, so it suits a binary output. In hidden layers its flat ends kill gradients (vanishing gradients).',
+ 'tanh':'Like sigmoid but centred on 0, which makes optimization a bit easier; it still saturates.',
+ 'ReLU':'Gradient is exactly 1 for positive inputs, so deep networks train much faster. Units stuck below 0 can “die”.',
+ 'Leaky ReLU':'The small negative slope keeps a gradient alive, fixing dying ReLUs.',
+ 'Softmax':'Used on the output layer for multi-class problems and inside attention to turn scores into weights.',
+ 'GELU':'Weights inputs by how likely they are to be positive; the default in BERT and GPT-style models.'}},
+'optimizers':{tip:'Plain SGD only uses today’s gradient. The others remember: momentum remembers direction, RMSProp remembers scale, Adam remembers both.',why:{
+ 'SGD':'Cheap and noisy; the noise can even help escape poor regions, but a single learning rate must suit every parameter.',
+ 'Momentum':'Like a ball rolling downhill: consistent directions speed up, oscillating ones cancel.',
+ 'RMSProp':'Parameters with large, noisy gradients take smaller steps; rare features get bigger ones.',
+ 'Adam':'The most common default. Bias correction fixes the running averages starting at zero.'}},
+'gen-models':{tip:'Ask how each one makes a sample: decode a latent (VAE), fool a critic (GAN), one piece at a time (autoregressive), or remove noise step by step (diffusion).',why:{
+ 'Maximizes the ELBO':'VAEs cannot compute log p(x) directly, so they maximize a lower bound: reconstruction minus a KL term.',
+ 'Reparameterization trick: z = μ + σ·ε':'Moves the randomness into ε so gradients can flow through μ and σ.',
+ 'Encoder maps inputs to a distribution over z':'That is what makes it variational: each input becomes a Gaussian, not a single point.',
+ 'Generator vs discriminator minimax game':'The generator improves by fooling a discriminator that is learning at the same time.',
+ 'Mode collapse':'A GAN failure where the generator produces only a few kinds of sample that fool the discriminator.',
+ 'No explicit likelihood':'GANs are implicit models: they can sample, but cannot score how likely an input is.',
+ 'p(x) = Π p(xᵢ | x₁…xᵢ₋₁)':'The chain rule of probability: predict each piece given everything before it.',
+ 'Generates one token at a time':'GPT-style language models are autoregressive; sampling is sequential, so it is slow for long outputs.',
+ 'Exact likelihood by the chain rule':'Each factor is a normal softmax, so the total log-likelihood is exact.',
+ 'Learns to predict the added noise ε':'DDPM training is a simple regression: guess the noise that was mixed in.',
+ 'Fixed forward process that adds Gaussian noise':'Nothing is learned going forward; only the reverse (denoising) is learned.',
+ 'Many denoising steps at generation time':'Quality is excellent but sampling is slow, which is why faster samplers exist.'}},
+'transformer-order':{tip:'Text → numbers → position → mix across tokens (attention) → process each token (FFN), with a residual “add & norm” after each sub-layer.',why:{
+ 'Tokenize the text':'Split text into subword tokens from a fixed vocabulary.',
+ 'Look up token embeddings':'Each token ID becomes a learned vector.',
+ 'Add positional encodings':'Attention itself ignores order, so position has to be added explicitly.',
+ 'Multi-head self-attention':'Every token gathers information from every other token, with several heads looking for different relationships.',
+ 'Add & layer-normalize':'The residual connection keeps the original signal and gradients flowing; layer norm keeps values in range.',
+ 'Position-wise feed-forward network':'The same small MLP is applied to each token separately, transforming what attention gathered.',
+ 'Add & layer-normalize again':'Another residual and normalization, so blocks can be stacked dozens deep.'}},
+'regularizers':{tip:'Overfitting means memorizing the training set. Each technique makes memorizing harder or stops before it happens.',why:{
+ 'Dropout':'Acts like training many thinned networks and averaging them at test time.',
+ 'Weight decay (L2)':'Adds λ‖w‖² to the loss, pulling weights toward zero.',
+ 'Early stopping':'The point where validation loss rises is where memorization starts.',
+ 'Data augmentation':'Flips, crops and colour changes teach invariances and multiply the data for free.',
+ 'Batch normalization':'Mainly speeds and steadies training; its mini-batch noise also has a mild regularizing effect.'}},
+'ddpm-train':{tip:'Training never runs the whole chain: pick one random t, make xₜ in one jump, and ask the network for the noise.',why:{
+ 'Take a clean training example x₀':'Start from real data.',
+ 'Pick a random step t':'Random t means one network learns to denoise at every noise level.',
+ 'Sample Gaussian noise ε':'This ε is the answer the network must recover.',
+ 'Make xₜ = √ᾱₜ·x₀ + √(1 − ᾱₜ)·ε':'The closed form lets you jump straight to step t.',
+ 'The network predicts ε from xₜ and t':'Usually a U-Net that is told the step t.',
+ 'Loss = ‖ε − predicted ε‖², then backpropagate':'A plain mean-squared error, which is why diffusion training is stable compared with GANs.'}},
+'gnn-steps':{tip:'Message, aggregate, update; repeat k times to see k hops; read out for a whole-graph answer.',why:{
+ 'Each node holds a feature vector':'For a molecule: the atom type, charge and so on.',
+ 'Build a message along every edge':'Often the neighbour’s features times a learned weight, possibly using edge features.',
+ 'Aggregate incoming messages (sum, mean or max)':'Must not depend on neighbour order (permutation invariance), so sum, mean or max are used.',
+ 'Update the node from its old state and the aggregate':'Combine with a learned function, e.g. a small MLP or GRU.',
+ 'Repeat for k layers to see k hops away':'Each layer widens every node’s view by one hop.',
+ 'Readout: pool all nodes for a graph-level prediction':'Needed for whole-graph tasks such as predicting a molecule’s property.'}},
+'learning-settings':{tip:'Count the labels: all, some, or none.',why:{
+ 'Image classification with labelled data':'Every training image has a human label.',
+ 'Fine-tuning on labelled examples':'Adapting a pretrained model with a labelled set is supervised.',
+ 'Pseudo-labelling confident predictions':'The model labels unlabelled data itself and trains on its confident guesses.',
+ 'Consistency regularization (FixMatch)':'Predictions should not change under augmentation, which needs no labels for the unlabelled part.',
+ 'Few labels plus many unlabelled examples':'The definition of semi-supervised learning.',
+ 'Autoencoder reconstruction':'The input is its own target, so no labels are needed.',
+ 'Contrastive learning (SimCLR)':'Two augmented views of the same image are pulled together; labels are made from the data itself.',
+ 'Clustering':'Groups similar points with no labels at all.'}},
+};
+
+
+/* ================= pictures for every drill ================= */
+const PIC=(()=>{
+const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const T=(x,y,t,c='',a='middle')=>{const ls=String(t).split('\n');const dy=c.includes('sm')?17:21;const y0=y-(ls.length-1)*dy/2;
+  return `<text x="${x}" y="${y0}" class="${c}" text-anchor="${a}" dominant-baseline="middle">${ls.map((l,i)=>`<tspan x="${x}" ${i?`dy="${dy}"`:''}>${E(l)}</tspan>`).join('')}</text>`;};
+const R=(x,y,w,h,c='k',r=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${c}"/>`;
+const B=(x,y,w,h,t,c='k',tc='')=>R(x,y,w,h,c)+T(x+w/2,y+h/2,t,tc);
+const A=(x1,y1,x2,y2,c='',lab='',lx=0,ly=-12)=>{const an=Math.atan2(y2-y1,x2-x1),L=11,hx=x2-L*Math.cos(an),hy=y2-L*Math.sin(an),p=(s)=>[hx+6*Math.cos(an+s*Math.PI/2),hy+6*Math.sin(an+s*Math.PI/2)];
+  const [a1,a2]=[p(1),p(-1)];return `<line x1="${x1}" y1="${y1}" x2="${hx}" y2="${hy}" class="ln ${c}"/><polygon points="${x2},${y2} ${a1} ${a2}" class="hd ${c}"/>`+(lab?T((x1+x2)/2+lx,(y1+y2)/2+ly,lab,'sm'):'');};
+const L=(x1,y1,x2,y2,c='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ln ${c}"/>`;
+const C=(cx,cy,r,c='k')=>`<circle cx="${cx}" cy="${cy}" r="${r}" class="${c}"/>`;
+const P=(d,c='k')=>`<path d="${d}" class="${c}"/>`;
+const S=(h,body,label)=>`<svg class="dg" viewBox="0 0 640 ${h}" role="img" aria-label="${E(label)}">${body}</svg>`;
+const phone=(x,y,c='k')=>R(x-11,y-18,22,36,c,4)+`<line x1="${x-4}" y1="${y+12}" x2="${x+4}" y2="${y+12}" class="ln"/>`;
+const ap=(x,y,lab='AP',c='a')=>R(x-28,y-14,56,28,c,6)+L(x-14,y-14,x-20,y-30)+L(x+14,y-14,x+20,y-30)+T(x,y,lab,'b');
+const lock=(x,y,c='a',open=false)=>R(x-11,y-4,22,17,c,3)+P(open?`M${x-7} ${y-4} v-8 a7 7 0 0 1 14 0 v-2`:`M${x-7} ${y-4} v-6 a7 7 0 0 1 14 0 v6`,'ln');
+const D={};
+
+const curve=(f,x0,x1,X,Y,c)=>{let d='';for(let i=0;i<=80;i++){const x=x0+(x1-x0)*i/80;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(f(x)).toFixed(1);}return P(d,'ln '+c);};
+D['activations']=S(250,(()=>{const X=x=>40+(x+4)*70,Y=y=>140-y*80;return L(40,140,600,140)+L(320,30,320,230)+
+  curve(x=>1/(1+Math.exp(-x)),-4,4,X,Y,'lna')+curve(Math.tanh,-4,4,X,Y,'lnh')+curve(x=>Math.max(0,x)/2,-4,4,X,y=>140-y*80,'lng')+
+  T(560,56,'sigmoid','sm')+T(120,212,'tanh','sm')+T(520,24,'ReLU (scaled)','sm')+T(600,156,'z','sm');})(),'Sigmoid, tanh and ReLU curves');
+D['optimizers']=S(290,[0,1,2,3].map(i=>`<ellipse cx="320" cy="130" rx="${60+i*70}" ry="${18+i*26}" class="ln"/>`).join('')+C(320,130,5,'hd')+
+  P('M60 60 L120 200 L170 70 L215 185 L250 90 L282 165 L302 115 L318 132','ln lnh')+P('M60 60 Q140 70 220 110 T318 130','ln lng')+T(320,252,'orange: SGD zig-zags across the narrow valley','sm')+T(320,276,'green: momentum averages the zig-zags into a smooth path','sm'),'Optimizer paths on a loss surface');
+D['gen-models']=S(320,B(20,20,140,40,'VAE','a','b')+B(180,20,70,40,'enc')+B(270,20,60,40,'z','h')+B(350,20,70,40,'dec')+A(250,40,270,40)+A(330,40,350,40)+
+  B(20,90,140,40,'GAN','a','b')+B(180,90,110,40,'G(noise)')+B(330,90,130,40,'D: real?','h')+A(290,110,330,110)+
+  B(20,160,140,40,'Autoregressive','a','b')+[0,1,2,3].map(i=>B(180+i*70,160,56,40,'x'+(i+1),i<3?'k':'g')).join('')+A(236,180,250,180)+A(306,180,320,180)+A(376,180,390,180)+
+  B(20,230,140,40,'Diffusion','a','b')+[0,1,2,3].map(i=>B(180+i*90,230,70,40,['noise','xₜ₋₁','…','x₀'][i],i?'k':'r')).join('')+A(250,250,270,250)+A(340,250,360,250)+A(430,250,450,250)+T(320,300,'arrows show how a sample is produced','sm'),'Four ways to generate data');
+D['transformer-order']=S(330,B(220,280,200,36,'tokens → embeddings','k','sm')+B(220,236,200,32,'+ positions','k','sm')+R(180,40,280,184,'k',12)+
+  B(210,170,220,40,'multi-head attention','a','sm')+B(210,128,220,30,'add & norm','g','sm')+B(210,76,220,40,'feed-forward','h','sm')+B(210,46,220,24,'add & norm','g','sm')+
+  A(320,236,320,212)+A(320,170,320,160)+A(320,128,320,118)+A(320,76,320,72)+P('M200 250 C150 230 150 150 205 143','ln lng')+P('M440 140 C500 130 500 70 435 58','ln lng')+T(540,100,'residual\nconnections','sm')+T(560,200,'× N blocks','sm'),'A transformer block');
+D['regularizers']=S(250,[0,1,2].map(i=>[0,1,2,3].map(j=>C(160+i*160,50+j*50,16,(i===1&&(j===1||j===3))?'r':'a')).join('')).join('')+
+  [0,1].map(i=>[0,1,2,3].map(j=>[0,1,2,3].map(k=>(i===0&&(k===1||k===3))||(i===1&&(j===1||j===3))?'':L(176+i*160,50+j*50,304+i*160,50+k*50)).join('')).join('')).join('')+
+  T(320,240,'dropout: crossed-out units are switched off for this training step','sm')+T(320,100,'✕','b')+T(320,200,'✕','b'),'Dropout switches off random units');
+D['ddpm-train']=S(220,B(20,80,90,50,'x₀','g','b')+A(110,105,140,105)+B(140,80,110,50,'+ noise ε','r','sm')+A(250,105,280,105)+B(280,80,80,50,'xₜ','h','b')+A(360,105,390,105)+B(390,70,110,70,'network\n(t)','a','sm')+A(500,105,530,105)+B(530,80,90,50,'ε̂','a','b')+
+  P('M575 80 C575 20 195 20 195 78','ln lnr')+T(385,30,'loss = ‖ε − ε̂‖²','sm')+T(320,190,'one random t per example; no long chain needed in training','sm'),'One diffusion training step');
+D['gnn-steps']=S(260,[[160,70],[80,170],[240,170],[160,230]].map(([x,y],i)=>C(x,y,22,i===0?'h':'a')).join('')+L(160,92,90,150)+L(160,92,230,150)+L(102,170,218,170)+L(240,192,170,212)+
+  A(100,150,145,92,'lnh')+A(225,150,176,92,'lnh')+T(160,70,'v','b')+T(410,70,'1. messages from neighbours','sm',)+T(410,110,'2. aggregate (sum / mean / max)','sm')+T(410,150,'3. update v’s vector','sm')+T(410,190,'4. repeat k times = k hops','sm')+T(410,230,'5. pool all nodes for a graph','sm'),'Message passing on a graph');
+D['learning-settings']=S(220,[0,1,2].map(i=>R(30+i*205,40,190,140,'k',10)+T(125+i*205,24,['all labelled','some labelled','no labels'][i],'b')+
+  [0,1,2,3,4,5].map(j=>C(70+i*205+(j%3)*55,80+Math.floor(j/3)*55,14,(i===0||(i===1&&j<2))?'a':'k')).join('')).join('')+T(320,206,'filled = labelled example','sm'),'How much labelling each setting needs');
+
+
+return D;})();
+
+/* ================= drill engine ================= */
+let rngSeed=7;const rnd=()=>{rngSeed=(rngSeed*16807)%2147483647;return rngSeed/2147483647;};
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+function mountDrill(D,host){
+  host.replaceChildren();
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},`${CITED?D.lec+' · ':''}drag & drop`),h('h2',null,D.title),h('p',{class:'lede'},D.prompt)));
+  const items=D.items.map((label,i)=>({id:`${D.id}-${i}`,label}));
+  const score=h('span',{class:'score'},'');
+  const bar=h('div',{class:'panel dbar'},h('button',{class:'btn primary',type:'button',onclick:check},'Check'),h('button',{class:'btn',type:'button',onclick:reveal},'Show answers'),h('button',{class:'btn',type:'button',onclick:()=>reset(true)},'Shuffle & reset'),h('span',{class:'spacer'}),score,h('button',{class:'btn why-btn',type:'button',onclick:()=>{if(rev.hidden)check();rev.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'});}},'Why? ↓'));
+  const pool=h('div',{class:'pool','data-zone':'pool',role:'list','aria-label':'Cards to place'});
+  const slotsEl=h('div',{class:'slots'+(D.kind==='order'?' order':'')});
+  const zones=[];let lastGroup=null;
+  D.slots.forEach((s,i)=>{if(s.group&&s.group!==lastGroup){slotsEl.append(h('div',{class:'slot-grp'},s.group,s.sub?h('span',null,s.sub):null));lastGroup=s.group;}
+    const z=h('div',{class:'zone','data-zone':String(i),tabindex:'0',role:'button','aria-label':`Drop zone: ${s.label}`});zones.push(z);slotsEl.append(h('div',{class:'slot'},h('div',{class:'slot-l'},s.label),z));});
+  const hint=h('p',{class:'dhint'},'Drag a card onto a box, or tap a card and then tap a box. Tap a placed card to send it back.');
+  const rev=h('section',{class:'review panel',hidden:true,'aria-live':'polite'});
+  const peek=PIC[D.id]?h('details',{class:'pic-peek'},h('summary',null,'See the picture (it shows the answers)'),h('div',{class:'pic-box dg-wrap',html:PIC[D.id]})):null;
+  host.append(h('div',{class:'drill'},bar,hint,peek,pool,slotsEl,rev));
+  const chips={};let selected=null,suppress=false;
+  for(const it of items){const c=h('button',{class:'chip',type:'button','aria-pressed':'false','data-id':it.id},it.label);chips[it.id]=c;
+    c.addEventListener('click',()=>{if(suppress)return;if(c.parentElement!==pool&&selected!==it.id){moveTo(it.id,pool);return;}select(selected===it.id?null:it.id);});
+    c.addEventListener('pointerdown',e=>startDrag(e,it.id));}
+  const zoneEl=z=>z==='pool'?pool:zones[+z];
+  function select(id){selected=id;for(const k in chips)chips[k].setAttribute('aria-pressed',String(k===id));}
+  function clearMarks(){for(const k in chips){chips[k].classList.remove('ok','no');chips[k].querySelector('.chip-fix')?.remove();}score.textContent='';score.className='score';rev.hidden=true;rev.replaceChildren();}
+  function moveTo(id,zone){const chip=chips[id],from=chip.parentElement;const slot=zone===pool?null:D.slots[zones.indexOf(zone)];
+    if(slot&&!slot.multi){const occ=[...zone.children].find(x=>x!==chip);if(occ)from.append(occ);}
+    zone.append(chip);select(null);clearMarks();}
+  [pool,...zones].forEach(z=>{z.addEventListener('click',e=>{if(e.target!==z)return;if(selected)moveTo(selected,z);});z.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===z&&selected){e.preventDefault();moveTo(selected,z);}});});
+  let drag=null;
+  function startDrag(e,id){if(e.pointerType==='mouse'&&e.button!==0)return;const chip=chips[id],r=chip.getBoundingClientRect();drag={id,chip,sx:e.clientX,sy:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,ghost:null,pid:e.pointerId,over:null};try{chip.setPointerCapture(e.pointerId);}catch(_){}
+    chip.addEventListener('pointermove',onMove);chip.addEventListener('pointerup',onUp);chip.addEventListener('pointercancel',onCancel);}
+  function zoneAt(x,y){const el=document.elementFromPoint(x,y);return el?el.closest('[data-zone]'):null;}
+  function onMove(e){if(!drag||e.pointerId!==drag.pid)return;if(!drag.ghost){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;const g=drag.chip.cloneNode(true);g.classList.add('ghost');g.classList.remove('ok','no');g.removeAttribute('aria-pressed');g.style.width=drag.w+'px';document.body.append(g);drag.ghost=g;drag.chip.classList.add('dragging');}
+    drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';const z=zoneAt(e.clientX,e.clientY);if(z!==drag.over){if(drag.over)drag.over.classList.remove('over');if(z&&host.contains(z))z.classList.add('over');drag.over=z;}}
+  function finish(){if(!drag)return;const c=drag.chip;c.removeEventListener('pointermove',onMove);c.removeEventListener('pointerup',onUp);c.removeEventListener('pointercancel',onCancel);if(drag.ghost){drag.ghost.remove();c.classList.remove('dragging');suppress=true;setTimeout(()=>suppress=false,0);}if(drag.over)drag.over.classList.remove('over');drag=null;}
+  function onUp(e){if(!drag)return;if(drag.ghost){const z=zoneAt(e.clientX,e.clientY);if(z&&host.contains(z))moveTo(drag.id,z);}finish();}
+  function onCancel(){finish();}
+  function check(){let ok=0;const total=items.length;
+    D.slots.forEach((s,i)=>{const want=[...s.answer];[...zones[i].children].forEach(c=>{const lab=items.find(x=>x.id===c.dataset.id).label;const k=want.indexOf(lab);if(k>=0){want.splice(k,1);c.classList.add('ok');c.classList.remove('no');ok++;}else{c.classList.add('no');c.classList.remove('ok');}});});
+    [...pool.children].forEach(c=>c.classList.remove('ok','no'));
+    score.textContent=`${ok} / ${total} correct${pool.children.length?` · ${pool.children.length} not placed`:''}`;score.className='score '+(ok===total?'good':ok>=total/2?'mid':'');
+    buildReview(ok===total);}
+  function slotName(i){const s=D.slots[i];return D.kind==='order'?`position ${s.label}`:(s.group?`${s.group}: ${s.label}`:s.label);}
+  function buildReview(all){const W=WHY[D.id]||{};const wrong=[],right=[],missing=[];
+    for(const k in chips)chips[k].querySelector('.chip-fix')?.remove();
+    zones.forEach((z,i)=>[...z.children].forEach(c=>{if(!c.classList.contains('no'))return;const lab=items.find(x=>x.id===c.dataset.id).label;
+      const t=D.kind==='fields'?`→ ${D.slots[i].answer[0]} goes here`:`→ ${D.slots.map((s,j)=>s.answer.includes(lab)?(D.kind==='order'?`position ${s.label}`:s.label):null).filter(Boolean).join(' or ')}`;
+      c.append(h('span',{class:'chip-fix'},t));}));
+    if(D.kind==='fields'){D.slots.forEach((s,i)=>{const c=zones[i].firstElementChild;const got=c?items.find(x=>x.id===c.dataset.id).label:null;const e={card:slotName(i),where:s.answer[0],got,why:(W.slots||[])[i]};(got===s.answer[0]?right:got?wrong:missing).push(e);});}
+    else{for(const it of items){const c=chips[it.id],par=c.parentElement;const homes=D.slots.map((s,i)=>s.answer.includes(it.label)?i:-1).filter(i=>i>=0);
+      const e={card:it.label,where:homes.map(slotName).join(' or '),why:(W.why||{})[it.label]};
+      if(par===pool)missing.push(e);else{const zi=zones.indexOf(par);e.got=slotName(zi);(c.classList.contains('ok')?right:wrong).push(e);}}}
+    const row=(e,kind)=>h('li',{class:'rv-item rv-'+kind},h('div',{class:'rv-head'},h('span',{class:'rv-mark','aria-hidden':'true'},kind==='ok'?'✓':kind==='no'?'✗':'○'),h('span',{class:'rv-card'},e.card)),
+      kind==='ok'?null:h('div',{class:'rv-move'},kind==='no'?[h('span',null,D.kind==='fields'?`You put ${e.got}. Correct: `:`You put it in ${e.got}. It goes in `),h('b',null,e.where),'.']:[h('span',null,D.kind==='fields'?'Empty. Correct: ':'Not placed. It goes in '),h('b',null,e.where),'.']),
+      kind==='ok'&&D.kind!=='fields'?h('div',{class:'rv-move'},h('span',null,'In '),h('b',null,e.where)):(kind==='ok'?h('div',{class:'rv-move'},h('b',null,e.where)):null),
+      e.why?h('p',{class:'rv-why'},e.why):null);
+    rev.replaceChildren(...[h('h3',{class:'rv-title',id:`rv-${D.id}`},all?'All correct. Here is why.':'Why each answer goes where it does'),
+      W.tip?h('div',{class:'rv-tip'},h('span',{class:'rv-tip-k'},'Remember'),h('p',null,W.tip),PIC[D.id]?h('div',{class:'dg-wrap',html:PIC[D.id]}):null):null,
+      wrong.length||missing.length?h('div',null,h('h4',{class:'rv-sub'},`To fix (${wrong.length+missing.length})`),h('ul',{class:'rv-list'},...wrong.map(e=>row(e,'no')),...missing.map(e=>row(e,'miss')))):null,
+      right.length?h('details',{class:'rv-right',open:all||null},h('summary',null,`What you got right (${right.length}), and why`),h('ul',{class:'rv-list'},...right.map(e=>row(e,'ok')))):null].filter(Boolean));
+    rev.hidden=false;}
+  function reveal(){for(const id in chips)pool.append(chips[id]);D.slots.forEach((s,i)=>{for(const lab of s.answer){const c=[...pool.children].find(x=>items.find(y=>y.id===x.dataset.id).label===lab);if(c)zones[i].append(c);}});select(null);check();}
+  function reset(sh){clearMarks();select(null);const order_=sh?shuffle(items):items;pool.replaceChildren(...order_.map(x=>chips[x.id]));}
+  reset(true);
+  return {check,reveal,items,zones,pool};
+}
+
+/* ================= calc player ================= */
+let current=null;
+function mountCalc(def,host){
+  host.replaceChildren();
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},`${CITED?def.lec+' · ':''}step-through`),h('h2',null,def.title),h('p',{class:'lede'},def.blurb)));
+  const ctls={};const fields=h('div',{class:'fields'});
+  for(const inp of def.inputs){const id=`in-${def.id}-${inp.id}`;let ctl,extra=null;
+    if(inp.type==='select'){ctl=h('select',{id},inp.options.map(([v,l])=>h('option',{value:v,selected:String(v)===String(inp.value)},l)));}
+    else if(inp.type==='check'){ctl=h('input',{id,type:'checkbox',checked:!!inp.value});}
+    else if(inp.type==='range'){ctl=h('input',{id,type:'range',min:inp.min,max:inp.max,step:inp.step,value:inp.value});extra=h('span',{class:'rangev'},String(inp.value));ctl.addEventListener('input',()=>extra.textContent=ctl.value);}
+    else ctl=h('input',{id,type:inp.type||'text',value:inp.value,class:inp.cls||null,min:inp.min??null,max:inp.max??null,step:inp.step??null,autocomplete:'off',spellcheck:'false'});
+    ctls[inp.id]={ctl,extra,inp};
+    ctl.addEventListener('change',run);
+    if(inp.type==='check')fields.append(h('label',{class:'fld fld-check',for:id},ctl,h('span',{class:'fld-l'},inp.label)));
+    else fields.append(h('label',{class:'fld',for:id},h('span',{class:'fld-l'},inp.label),extra?h('span',{class:'rangebox'},ctl,extra):ctl));}
+  const read=()=>{const v={};for(const k in ctls){const {ctl,inp}=ctls[k];v[k]=inp.type==='check'?ctl.checked:ctl.value;}return v;};
+  const setVals=vals=>{for(const k in vals){const c=ctls[k];if(!c)continue;if(c.inp.type==='check')c.ctl.checked=!!vals[k];else c.ctl.value=vals[k];if(c.extra)c.extra.textContent=c.ctl.value;}};
+  const presets=h('div',{class:'presets'},h('span',{class:'lbl'},'Examples'),(def.presets||[]).map(p=>h('button',{class:'pre',type:'button',onclick:()=>{setVals(p.v);run();}},p.label)));
+  const err=h('div',{class:'err',role:'alert'});err.hidden=true;
+  const form=h('form',{class:'panel inputs',onsubmit:e=>{e.preventDefault();run();}},fields,h('div',{class:'row-acts'},h('button',{class:'btn primary',type:'submit'},'Restart steps'),presets),err);
+  const stage=h('div',{class:'panel stage','aria-live':'off'});
+  const noteK=h('div',{class:'note-k'}),noteT=h('div',{class:'note-t'}),noteP=h('p');
+  const icon=p=>h('span',{html:`<svg viewBox="0 0 16 16"><path d="${p}"/></svg>`,style:'display:inline-flex'});
+  const bFirst=h('button',{class:'btn',type:'button','aria-label':'First step',title:'First step'},icon('M3 2h2v12H3zM14 2v12L6 8z'));
+  const bPrev=h('button',{class:'btn',type:'button','aria-label':'Previous step',title:'Previous (←)'},icon('M11 2v12L3 8z'));
+  const bPlay=h('button',{class:'btn primary',type:'button',title:'Play / pause (space)'},'Play');
+  const bNext=h('button',{class:'btn',type:'button','aria-label':'Next step',title:'Next (→)'},icon('M5 2v12l8-6z'));
+  const speed=h('select',{id:`speed-${def.id}`,'aria-label':'Speed'},h('option',{value:'2600'},'Slow'),h('option',{value:'1700',selected:true},'Normal'),h('option',{value:'900'},'Fast'));
+  const dots=h('div',{class:'dots'});
+  const narr=h('div',{class:'panel narr'},h('div',{class:'note','aria-live':'polite'},noteK,noteT,noteP),h('div',{class:'ctrls'},bFirst,bPrev,bPlay,bNext,h('span',{class:'spacer'}),speed),dots,h('div',{class:'kbd-hint'},'Keys: ← → to step, space to play.'));
+  host.append(form,h('div',{class:'bench'},stage,narr));
+  let steps=[],k=0,ctx=null,paint=null,timer=null;
+  function stop(){clearInterval(timer);timer=null;bPlay.textContent='Play';}
+  function play(){if(timer){stop();return;}if(k>=steps.length-1)go(0);bPlay.textContent='Pause';timer=setInterval(()=>{if(k>=steps.length-1){stop();return;}go(k+1);},+speed.value);}
+  speed.addEventListener('change',()=>{if(timer){stop();play();}});
+  function go(i){if(!steps.length)return;k=Math.max(0,Math.min(steps.length-1,i));try{paint(ctx,steps[k].snap,k);}catch(e){console.error(e);}
+    noteK.textContent=`Step ${k+1} of ${steps.length}`;noteT.textContent=steps[k].t;noteP.innerHTML=steps[k].n;
+    bPrev.disabled=bFirst.disabled=k===0;bNext.disabled=k===steps.length-1;
+    [...dots.children].forEach((d,j)=>{d.className='dot'+(j===k?' on':j<k?' past':'');d.setAttribute('aria-current',j===k?'step':'false');});}
+  function run(){stop();err.hidden=true;let built;try{built=def.build(read());}catch(e){err.textContent=e.message;err.hidden=false;return;}
+    stage.replaceChildren();ctx=built.setup(stage);paint=built.paint;steps=built.steps;
+    dots.replaceChildren(...steps.map((s,j)=>h('button',{class:'dot',type:'button','aria-label':`Step ${j+1}: ${s.t}`,title:s.t,onclick:()=>{stop();go(j);}})));go(0);}
+  bFirst.onclick=()=>{stop();go(0);};bPrev.onclick=()=>{stop();go(k-1);};bNext.onclick=()=>{stop();go(k+1);};bPlay.onclick=play;
+  run();
+  return {next:()=>{stop();go(k+1);},prev:()=>{stop();go(k-1);},play,stop,get count(){return steps.length;},get index(){return k;},go,run,err};
+}
+
+
+/* ================= concept review ================= */
+const CONCEPT_QS=[{"lec": "", "q": "Why does a deep network need nonlinear activations?", "a": ["They make training faster on GPUs", "They normalize the outputs to sum to 1", "Without them, any stack of layers collapses into one linear function", "They reduce the number of weights"], "c": 2, "why": "A product of linear maps is still linear, so depth would add nothing. The nonlinearity is what lets layers build more complex functions.", "n": 1}, {"lec": "", "q": "What does backpropagation compute?", "a": ["Which training examples are mislabelled", "The gradient of the loss with respect to every weight, using the chain rule", "The best learning rate", "The network’s output on new data"], "c": 1, "why": "Backprop is the chain rule applied from the loss backwards, reusing intermediate results so all gradients cost about as much as one forward pass.", "n": 2}, {"lec": "", "q": "Training loss keeps falling but validation loss starts rising. What is happening?", "a": ["The data is perfectly balanced", "Underfitting: the model is too small", "The learning rate is too small", "Overfitting: the model is memorizing the training set"], "c": 3, "why": "The gap between training and validation means the model is learning patterns that don’t generalize. Early stopping, dropout, weight decay or more data help.", "n": 3}, {"lec": "", "q": "Loss jumps around and grows instead of falling. What is the most likely fix?", "a": ["Lower the learning rate", "Add more layers", "Train on fewer examples", "Remove the bias terms"], "c": 0, "why": "A learning rate that is too large overshoots the minimum on every step, exactly like the bouncing ball in the animation.", "n": 4}, {"lec": "", "q": "Why do sigmoid hidden layers make very deep networks hard to train?", "a": ["Their derivative is at most 0.25 and near 0 when saturated, so gradients vanish through many layers", "They output negative values", "They need too much memory", "They cannot be differentiated"], "c": 0, "why": "Multiplying many small derivatives shrinks the gradient exponentially. ReLU, residual connections and normalization were key fixes.", "n": 5}, {"lec": "", "q": "What does Adam add over plain SGD?", "a": ["Exact second derivatives (the Hessian)", "Momentum and a separate, adaptive step size for every parameter", "A second network that checks the first", "Automatic data augmentation"], "c": 1, "why": "Adam keeps running averages of the gradient (momentum) and the squared gradient (per-parameter scaling), with bias correction.", "n": 6}, {"lec": "", "q": "What two terms make up the VAE objective (the ELBO)?", "a": ["L1 and L2 weight penalties", "Generator loss and discriminator loss", "Reconstruction likelihood and a KL divergence to the prior", "Cross-entropy and accuracy"], "c": 2, "why": "Reconstruction pushes outputs to match inputs; the KL term keeps each encoded distribution near N(0, I) so the latent space is smooth and sampleable.", "n": 7}, {"lec": "", "q": "Why is the reparameterization trick needed?", "a": ["It makes the encoder smaller", "You can’t backpropagate through a random sample, so the noise is moved into an input ε", "It turns the VAE into a GAN", "It removes the need for a decoder"], "c": 1, "why": "Writing z = μ + σ·ε with ε ~ N(0, I) makes z a differentiable function of μ and σ.", "n": 8}, {"lec": "", "q": "What happens if the KL term is weighted to zero?", "a": ["Training cannot start", "Reconstructions become blurry", "It behaves like a plain autoencoder and sampling random z gives poor results", "The model becomes autoregressive"], "c": 2, "why": "Without the KL pressure, codes can scatter anywhere, leaving gaps where random z decode to nonsense.", "n": 9}, {"lec": "", "q": "Why are VAE samples often blurry?", "a": ["The decoder has too many layers", "The latent space is too large", "Averaging over uncertainty with a pixel-wise likelihood favours smooth, mean-like images", "They use too much dropout"], "c": 2, "why": "A Gaussian pixel likelihood rewards predicting the average of plausible images, and an average of sharp images is blurry.", "n": 10}, {"lec": "", "q": "Which statement about an ordinary autoencoder is true?", "a": ["It learns a compressed representation by reconstructing its own input", "Its encoder and decoder must share weights", "It needs labels for every example", "It generates new data by design"], "c": 0, "why": "The input is its own target, so it is unsupervised; it is great for compression and denoising but not designed for sampling.", "n": 11}, {"lec": "", "q": "What does the discriminator in a GAN learn?", "a": ["To remove noise step by step", "To encode images into a latent space", "To predict the next token", "To tell real samples from generated ones"], "c": 3, "why": "It is a binary classifier whose feedback is the generator’s only training signal.", "n": 12}, {"lec": "", "q": "What is mode collapse?", "a": ["The discriminator outputs 0.5 for everything", "The generator produces only a few kinds of output that fool the discriminator", "The latent space shrinks to one dimension", "The loss becomes negative"], "c": 1, "why": "The generator finds a few “safe” outputs instead of covering the whole data distribution.", "n": 13}, {"lec": "", "q": "At the ideal equilibrium of the original GAN game, what does the discriminator output?", "a": ["The likelihood of the data", "0.5 for every input", "1 for real and 0 for fake", "A random value"], "c": 1, "why": "If the generator matches the data distribution perfectly, the discriminator cannot do better than guessing.", "n": 14}, {"lec": "", "q": "Why can GAN training stall when the discriminator is too strong early on?", "a": ["The data runs out", "The generator gets too many parameters", "The generator’s gradients become tiny because its samples are rejected with near certainty", "The learning rate becomes zero"], "c": 2, "why": "A saturated discriminator gives almost no signal about how to improve; the non-saturating loss and Wasserstein losses were introduced to help.", "n": 15}, {"lec": "", "q": "Compared with VAEs, GAN samples are typically…", "a": ["Sharper, but GANs give no likelihood and are harder to train", "Identical in quality", "Blurrier and easier to train", "Only possible for text"], "c": 0, "why": "GANs avoid the pixel-averaging that blurs VAE samples, at the cost of stability and likelihood.", "n": 16}, {"lec": "", "q": "Why is the dot product divided by √d in attention?", "a": ["To keep scores from growing with dimension and saturating the softmax", "To speed up the matrix multiply", "To make the weights sum to 1", "To add positional information"], "c": 0, "why": "Large scores make softmax nearly one-hot with tiny gradients; scaling keeps the variance of the scores around 1.", "n": 17}, {"lec": "", "q": "Why do transformers need positional encodings?", "a": ["To replace the feed-forward layers", "To normalize activations", "Attention treats its input as a set and would ignore word order", "To reduce memory"], "c": 2, "why": "Without positions, “dog bites man” and “man bites dog” would look the same to self-attention.", "n": 18}, {"lec": "", "q": "What does a causal (look-ahead) mask do?", "a": ["Randomly drops tokens", "Hides padding tokens only", "Removes half of the attention heads", "Stops each position from attending to later positions"], "c": 3, "why": "It makes the model autoregressive: predicting token i may only use tokens before i.", "n": 19}, {"lec": "", "q": "What is the main cost of self-attention on long sequences?", "a": ["Time and memory grow with the square of the sequence length", "It needs labels for every token", "It cannot run on GPUs", "It forgets the first token"], "c": 0, "why": "Every token attends to every other token: n² pairs.", "n": 20}, {"lec": "", "q": "Why use several attention heads instead of one?", "a": ["Each head can attend to a different kind of relationship at once", "To reduce the vocabulary size", "To replace residual connections", "To make the output a probability"], "c": 0, "why": "Different learned projections let heads specialize, e.g. syntax in one and coreference in another.", "n": 21}, {"lec": "", "q": "What does an autoregressive model maximize during training?", "a": ["The log-likelihood of each token given the previous ones", "A lower bound on the likelihood", "The reconstruction of a latent code", "The discriminator’s error"], "c": 0, "why": "By the chain rule, the sum of next-token log-probabilities is the exact log-likelihood (teacher forcing).", "n": 22}, {"lec": "", "q": "In a DDPM, what is learned?", "a": ["Only the forward noising process", "Only the reverse, denoising process", "An encoder to a small latent space", "Both a generator and a discriminator"], "c": 1, "why": "The forward process is fixed by the noise schedule; the network learns to reverse it.", "n": 23}, {"lec": "", "q": "What does the network usually predict at each step?", "a": ["The class label", "The next token", "Whether the image is real", "The noise ε that was added"], "c": 3, "why": "Predicting ε turns training into a mean-squared-error regression, which is stable.", "n": 24}, {"lec": "", "q": "Why can training pick a random t without running the chain?", "a": ["Each step is independent of x₀", "The network ignores t", "The forward process has a closed form for xₜ given x₀", "The schedule is constant"], "c": 2, "why": "Products of Gaussian steps give one Gaussian with mean √ᾱₜ·x₀ and variance 1 − ᾱₜ.", "n": 25}, {"lec": "", "q": "What happens to ᾱₜ as t grows toward T?", "a": ["It stays constant", "It grows toward 1", "It shrinks toward 0, so xₜ becomes almost pure noise", "It becomes negative"], "c": 2, "why": "ᾱₜ is a product of numbers below 1.", "n": 26}, {"lec": "", "q": "What is the main practical drawback of diffusion models?", "a": ["Blurry samples", "No way to condition on text", "Slow generation: many denoising steps per sample", "Mode collapse"], "c": 2, "why": "Each step is a full network pass; distillation and better samplers cut the step count.", "n": 27}, {"lec": "", "q": "Why must a GNN’s aggregation be permutation invariant?", "a": ["So it can run on GPUs", "To reduce memory", "A node’s neighbours have no natural order", "To make the output a probability"], "c": 2, "why": "Relabelling the nodes must not change the answer, so sum, mean or max are used.", "n": 28}, {"lec": "", "q": "After 3 message-passing layers, a node’s representation depends on…", "a": ["Nodes up to 3 hops away", "Only its direct neighbours", "Every node in the graph", "Only itself"], "c": 0, "why": "Each layer extends the receptive field by one hop.", "n": 29}, {"lec": "", "q": "What is over-smoothing?", "a": ["With many layers, node representations converge and become indistinguishable", "Edges are removed during training", "The graph becomes fully connected", "The loss becomes too smooth to optimize"], "c": 0, "why": "Repeated averaging blurs differences between nodes, so most GNNs stay shallow.", "n": 30}, {"lec": "", "q": "Why does a GCN normalize by node degree?", "a": ["To speed up the softmax", "To make the graph undirected", "So high-degree nodes don’t produce huge sums that dominate", "To remove self-loops"], "c": 2, "why": "Normalization keeps feature scales stable regardless of how many neighbours a node has.", "n": 31}, {"lec": "", "q": "What does a readout layer do?", "a": ["Reads the adjacency matrix from disk", "Chooses which edges to keep", "Pools node vectors into one vector for graph-level prediction", "Predicts missing node labels"], "c": 2, "why": "Needed for tasks like predicting a molecule’s toxicity from the whole graph.", "n": 32}, {"lec": "", "q": "What is pseudo-labelling?", "a": ["Removing labels to prevent overfitting", "Training on the model’s own confident predictions for unlabelled data", "Using human labels twice", "Labelling data at random"], "c": 1, "why": "It turns unlabelled data into extra training data; a confidence threshold limits the damage from wrong guesses.", "n": 33}, {"lec": "", "q": "What does consistency regularization assume?", "a": ["Labels never change between epochs", "The model is always correct", "All classes are equally common", "A good model gives the same prediction for different augmentations of the same input"], "c": 3, "why": "Disagreement between augmented views is penalized, which needs no labels.", "n": 34}, {"lec": "", "q": "What does MC dropout give you?", "a": ["A faster forward pass", "An estimate of predictive uncertainty from many stochastic forward passes", "Exact Bayesian posteriors", "A smaller model"], "c": 1, "why": "Keeping dropout on at test time and looking at the spread of predictions approximates Bayesian inference.", "n": 35}, {"lec": "", "q": "How does a Bayesian neural network differ from a standard one?", "a": ["It has no biases", "It cannot be trained with gradients", "It uses only sigmoid activations", "It keeps a probability distribution over its weights"], "c": 3, "why": "Averaging over plausible weights makes predictions that know when they are unsure.", "n": 36}, {"lec": "", "q": "In an energy-based model, likely data has…", "a": ["Negative probability", "Low energy", "Zero gradient", "High energy"], "c": 1, "why": "p(x) ∝ exp(−E(x)), so lower energy means higher probability.", "n": 37}, {"lec": "", "q": "Contrastive self-supervised learning (e.g. SimCLR) trains by…", "a": ["Reconstructing the image pixel by pixel", "Adding noise and removing it", "Predicting human labels", "Pulling two augmented views of the same image together and pushing other images apart"], "c": 3, "why": "The labels come from the data itself: “these two views are the same image”.", "n": 38}];
+const TOPICS=[{"id": "training", "title": "How networks learn", "lec": "", "r": [1, 6], "idea": "A neural network is a stack of simple functions: multiply by weights, add a bias, apply a nonlinearity. Learning means adjusting the weights to make a loss smaller. Backpropagation uses the chain rule to get the gradient of the loss for every weight in one backward pass, and an optimizer steps the weights against that gradient. The nonlinearity is what lets depth matter, the learning rate decides whether training converges or bounces, and regularization stops the network from simply memorizing its training data.", "vis": ["anim:gd", "pic:optimizers"], "go": ["calc-neuron"]}, {"id": "vae", "title": "Autoencoders & VAEs", "lec": "", "r": [7, 11], "idea": "An autoencoder squeezes its input through a small bottleneck and learns to rebuild it, so the bottleneck has to capture what matters. A variational autoencoder (VAE) makes the bottleneck probabilistic: the encoder outputs a mean and a variance, a latent z is sampled from that Gaussian, and the decoder rebuilds the input from z. Training maximizes the ELBO, which balances a reconstruction term against a KL term that keeps the latent space close to a standard normal. That regularity is what lets you sample new data by decoding random z. The reparameterization trick, z = μ + σ·ε, moves the randomness into ε so gradients can flow.", "vis": ["pic:gen-models"], "go": []}, {"id": "gan", "title": "GANs", "lec": "", "r": [12, 16], "idea": "A generative adversarial network trains two networks against each other. The generator turns random noise into samples; the discriminator tries to tell those samples from real data. The generator improves only by fooling the discriminator, so the two play a minimax game. GANs make very sharp samples but give no likelihood and are notoriously unstable: if the discriminator wins too easily the generator gets no useful gradient, and the generator can collapse onto a few outputs that work (mode collapse). Variants such as the Wasserstein GAN change the loss to make the game better behaved.", "vis": ["pic:gen-models"], "go": []}, {"id": "transformers", "title": "Attention, transformers & autoregressive models", "lec": "", "r": [17, 22], "idea": "Recurrent networks read a sequence one step at a time, which is slow and makes long-range links hard. Attention lets every token look directly at every other token: it scores how well each key matches a query, turns the scores into weights with softmax, and averages the values. Transformers stack attention with small feed-forward networks, residual connections and normalization, and add positional encodings because attention ignores order. An autoregressive model factorizes p(x) into “next piece given everything before”; with a causal mask, a transformer becomes exactly that, which is how GPT-style models generate text one token at a time.", "vis": ["pic:transformer-order"], "go": ["calc-attention"]}, {"id": "diffusion", "title": "Diffusion models", "lec": "", "r": [23, 27], "idea": "A diffusion model learns to undo noise. A fixed forward process adds a little Gaussian noise at each of many steps until the data is pure noise; because Gaussians add neatly, you can jump straight to any step t with xₜ = √ᾱₜ·x₀ + √(1 − ᾱₜ)·ε. A network (usually a U-Net) is trained to look at xₜ and t and predict the noise ε, which is a simple, stable regression. To generate, start from random noise and repeatedly remove the predicted noise. The price is speed: sampling takes many network evaluations, which is why faster samplers and latent diffusion exist.", "vis": ["anim:noise", "pic:ddpm-train"], "go": ["calc-ddpm"]}, {"id": "gnn", "title": "Graph neural networks", "lec": "", "r": [28, 32], "idea": "Molecules, social networks and road maps are graphs, and their nodes have no natural order, so ordinary CNNs and RNNs don’t fit. A graph neural network passes messages: each node gathers its neighbours’ features, combines them with an order-independent function (sum, mean or max), and updates its own vector. One layer sees one hop; k layers see k hops. A GCN uses a normalized average including the node itself; attention-based GATs learn how much each neighbour matters. A readout pools all nodes for whole-graph predictions such as a molecule’s properties. Too many layers make all nodes look alike (over-smoothing).", "vis": ["pic:gnn-steps"], "go": ["calc-gcn"]}, {"id": "beyond", "title": "Few labels, uncertainty & energy", "lec": "", "r": [33, 38], "idea": "Labels are expensive, so semi-supervised learning uses a few labelled examples plus many unlabelled ones: pseudo-labelling trains on the model’s own confident guesses, and consistency regularization asks for the same prediction under different augmentations. Self-supervised methods such as contrastive learning invent their own labels from the data. Bayesian neural networks keep a distribution over weights instead of one value, so they can say how unsure they are; MC dropout approximates this cheaply by keeping dropout on at test time and averaging many passes. Energy-based models score configurations with an energy function, low for likely data, and sample with methods such as Langevin dynamics.", "vis": ["pic:learning-settings", "pic:regularizers"], "go": []}];
+const ANIM=(()=>{
+const S=(h,b,l)=>`<svg class="dg anim" viewBox="0 0 640 ${h}" role="img" aria-label="${l}">${b}</svg>`;
+const lerp=(a,b,u)=>a+(b-a)*u,cl=u=>Math.max(0,Math.min(1,u));
+const A={};
+
+A.gd={T:12,
+ svg:S(270,`<path d="${(()=>{let d='';for(let i=0;i<=80;i++){const w=-1+8*i/80;d+=(i?'L':'M')+(60+w*65).toFixed(1)+' '+(240-(w-3)**2*12).toFixed(1);}return d;})()}" class="ln"/>`+
+  `<line x1="60" y1="244" x2="590" y2="244" class="ln"/><text x="590" y="262" class="sm" text-anchor="end">weight w</text><text x="255" y="20" class="sm" text-anchor="middle">loss L(w) = (w − 3)²</text>`+
+  `<g data-trail="1"></g><circle data-ball="1" r="9" class="h"/>`,'Gradient descent on a loss curve'),
+ path(eta){const p=[-0.6];for(let k=0;k<7;k++)p.push(p[k]-eta*2*(p[k]-3));return p;},
+ update(svg,t){t=Math.max(0,t);const eta=t<6?0.2:0.95,ts=t<6?t:t-6,ws=this.path(eta),k=Math.min(6,Math.floor(ts/0.8)),u=Math.min(1,(ts-k*0.8)/0.5);const w=k<6?ws[k]+(ws[k+1]-ws[k])*Math.min(1,u):ws[6];
+  const XY=w=>[60+w*65,240-(w-3)**2*12];const [x,y]=XY(w);const b=svg.querySelector('[data-ball]');b.setAttribute('cx',x);b.setAttribute('cy',y);
+  svg.querySelector('[data-trail]').innerHTML=ws.slice(0,k+1).map(v=>{const [a,c]=XY(v);return `<circle cx="${a}" cy="${c}" r="4" class="${eta<0.5?'g':'r'}"/>`;}).join('');},
+ caption(t){return t<6?'Learning rate 0.2: each step moves against the slope and the steps shrink as the slope flattens near the minimum.':'Learning rate 0.95: every step overshoots to the other side, so the ball bounces across the valley and barely settles.';}};
+A.noise={T:10,
+ svg:S(260,`<g data-pts="1"></g><text x="320" y="248" class="sm" text-anchor="middle" data-lab="1"></text>`,'Diffusion turns data into noise and back'),
+ pts:(()=>{const p=[];for(let i=0;i<40;i++){const a=i/40*2*Math.PI;p.push([Math.cos(a),Math.sin(a)]);}return p;})(),
+ eps:(()=>{let s=3;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};return Array.from({length:40},()=>{const u=r()||1e-9,v=r();const m=Math.sqrt(-2*Math.log(u));return [m*Math.cos(2*Math.PI*v),m*Math.sin(2*Math.PI*v)];});})(),
+ update(svg,t){t=Math.max(0,t);const u=t<5?t/5:(10-t)/5,ab=Math.cos(u*Math.PI/2)**2;svg.querySelector('[data-pts]').innerHTML=this.pts.map((p,i)=>{const x=Math.sqrt(ab)*p[0]+Math.sqrt(1-ab)*this.eps[i][0]*0.8,y=Math.sqrt(ab)*p[1]+Math.sqrt(1-ab)*this.eps[i][1]*0.8;
+  return `<circle cx="${(320+x*90).toFixed(1)}" cy="${(120+y*90).toFixed(1)}" r="5" class="${t<5?'h':'a'}"/>`;}).join('');svg.querySelector('[data-lab]').textContent=`signal kept: ${Math.round(ab*100)}%`;},
+ caption(t){return t<5?'Forward process: each step mixes in a little Gaussian noise until the ring of data points is pure noise.':'Reverse process: a trained network removes the predicted noise step by step, and the structure comes back.';}};
+
+return A;})();
+
+function animFigure(id){
+  const A=ANIM[id];const fig=h('figure',{class:'anim-fig'});const wrap=h('div',{class:'dg-wrap',html:A.svg});const svg=wrap.querySelector('svg');
+  const cap=h('figcaption',{class:'anim-cap'});const btn=h('button',{class:'btn anim-btn',type:'button'},'Pause');
+  let t0=performance.now(),paused=false,tp=0,raf=0;
+  const frame=now=>{if(!fig.isConnected){cancelAnimationFrame(raf);return;}const t=paused?tp:((now-t0)/1000)%A.T;try{A.update(svg,t);}catch(e){}cap.textContent=A.caption(t);if(!paused)raf=requestAnimationFrame(frame);};
+  btn.onclick=()=>{paused=!paused;btn.textContent=paused?'Play':'Pause';if(paused){tp=((performance.now()-t0)/1000)%A.T;}else{t0=performance.now()-tp*1000;raf=requestAnimationFrame(frame);}};
+  /* step buttons let you move through the animation by hand */
+  const step=d=>{if(!paused)btn.onclick();tp=((tp+d)%A.T+A.T)%A.T;A.update(svg,tp);cap.textContent=A.caption(tp);};
+  const back=h('button',{class:'btn anim-btn',type:'button','aria-label':'Step back'},'◀'),fwd=h('button',{class:'btn anim-btn',type:'button','aria-label':'Step forward'},'▶');
+  back.onclick=()=>step(-A.T/8);fwd.onclick=()=>step(A.T/8);
+  fig.append(wrap,h('div',{class:'anim-bar'},back,btn,fwd,cap));
+  if(reduceMotion()){paused=true;btn.textContent='Play';tp=A.T*0.55;requestAnimationFrame(()=>{A.update(svg,tp);cap.textContent=A.caption(tp);});}
+  else raf=requestAnimationFrame(frame);
+  return fig;
+}
+
+function mountConcept(Tp,host){
+  host.replaceChildren();
+  const qs=CONCEPT_QS.slice(Tp.r[0]-1,Tp.r[1]);
+  const score=h('span',{class:'score'});let got=0,done=0;
+  const upd=()=>{score.textContent=done?`${got} / ${done} right · ${qs.length-done} to go`:`${qs.length} questions`;score.className='score'+(done===qs.length?(got===qs.length?' good':' mid'):'');};
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},`${CITED?Tp.lec+' · ':''}concept review`),h('h2',null,Tp.title),h('p',{class:'lede'},Tp.idea)));
+  if(SRC){const sb=srcBox('learn-'+Tp.id);if(sb)host.append(sb);}
+  const vis=h('div',{class:'cv-vis'});
+  for(const v of Tp.vis){const [k,id]=v.split(':');if(k==='anim'&&ANIM[id])vis.append(animFigure(id));else if(k==='pic'&&PIC[id]){const f=h('figure',{class:'anim-fig'},h('div',{class:'dg-wrap',html:PIC[id]}));vis.append(f);}}
+  host.append(vis);
+  const links=Tp.go.map(k=>ROUTES.find(r=>r.key===k)).filter(Boolean);
+  if(links.length)host.append(h('p',{class:'cv-go'},'See it step by step: ',...links.flatMap((r,i)=>[i?' · ':'',h('a',{href:`#${r.key}`},r.def.title)])));
+  const bar=h('div',{class:'panel dbar'},h('button',{class:'btn',type:'button',onclick:()=>mountConcept(Tp,host)},'Start over'),h('span',{class:'spacer'}),score);
+  const list=h('ol',{class:'cq-list'});
+  qs.forEach(q=>{const why=h('div',{class:'cq-why',hidden:true});const opts=h('div',{class:'cq-opts'});
+    q.a.forEach((a,i)=>{const b=h('button',{class:'cq-opt',type:'button'},a);b.onclick=()=>{if(opts.dataset.done)return;opts.dataset.done='1';done++;const ok=i===q.c;if(ok)got++;
+      [...opts.children].forEach((x,j)=>{x.disabled=true;if(j===q.c)x.classList.add('ok');else if(j===i)x.classList.add('no');});
+      why.replaceChildren(h('b',{class:ok?'cq-ok':'cq-no'},ok?'✓ Right. ':`✗ It’s “${q.a[q.c]}”. `),document.createTextNode(q.why));why.hidden=false;upd();};opts.append(b);});
+    list.append(h('li',{class:'cq panel'},CITED?h('div',{class:'cq-cite'},SRC.qs[q.n-1]||q.lec):null,h('p',{class:'cq-q'},q.q),opts,why));});
+  host.append(bar,list);upd();
+  const wm=mattersBox('learn-'+Tp.id);if(wm)host.append(wm);
+  return {};
+}
+
+/* ================= sources (only in the annotated copy) ================= */
+const CITED=false,SRC={"refs": {"goodfellow": {"t": "I. Goodfellow, Y. Bengio and A. Courville, Deep Learning. MIT Press, 2016.", "u": "https://www.deeplearningbook.org/"}, "prince": {"t": "S. J. D. Prince, Understanding Deep Learning. MIT Press, 2023.", "u": "https://udlbook.github.io/udlbook/"}, "rumelhart": {"t": "D. E. Rumelhart, G. E. Hinton and R. J. Williams, “Learning representations by back-propagating errors,” Nature, vol. 323, pp. 533–536, 1986.", "u": "https://doi.org/10.1038/323533a0"}, "adam": {"t": "D. P. Kingma and J. Ba, “Adam: A method for stochastic optimization,” ICLR, 2015.", "u": "https://arxiv.org/abs/1412.6980"}, "dropout": {"t": "N. Srivastava et al., “Dropout: A simple way to prevent neural networks from overfitting,” JMLR, vol. 15, pp. 1929–1958, 2014.", "u": "https://jmlr.org/papers/v15/srivastava14a.html"}, "bn": {"t": "S. Ioffe and C. Szegedy, “Batch normalization,” ICML, 2015.", "u": "https://arxiv.org/abs/1502.03167"}, "vae": {"t": "D. P. Kingma and M. Welling, “Auto-encoding variational Bayes,” ICLR, 2014.", "u": "https://arxiv.org/abs/1312.6114"}, "gan": {"t": "I. Goodfellow et al., “Generative adversarial nets,” NeurIPS, 2014.", "u": "https://arxiv.org/abs/1406.2661"}, "wgan": {"t": "M. Arjovsky, S. Chintala and L. Bottou, “Wasserstein GAN,” ICML, 2017.", "u": "https://arxiv.org/abs/1701.07875"}, "attention": {"t": "A. Vaswani et al., “Attention is all you need,” NeurIPS, 2017.", "u": "https://arxiv.org/abs/1706.03762"}, "ddpm": {"t": "J. Ho, A. Jain and P. Abbeel, “Denoising diffusion probabilistic models,” NeurIPS, 2020.", "u": "https://arxiv.org/abs/2006.11239"}, "gcn": {"t": "T. N. Kipf and M. Welling, “Semi-supervised classification with graph convolutional networks,” ICLR, 2017.", "u": "https://arxiv.org/abs/1609.02907"}, "mpnn": {"t": "J. Gilmer et al., “Neural message passing for quantum chemistry,” ICML, 2017.", "u": "https://arxiv.org/abs/1704.01212"}, "mcdropout": {"t": "Y. Gal and Z. Ghahramani, “Dropout as a Bayesian approximation,” ICML, 2016.", "u": "https://arxiv.org/abs/1506.02142"}, "fixmatch": {"t": "K. Sohn et al., “FixMatch: Simplifying semi-supervised learning with consistency and confidence,” NeurIPS, 2020.", "u": "https://arxiv.org/abs/2001.07685"}, "simclr": {"t": "T. Chen, S. Kornblith, M. Norouzi and G. Hinton, “A simple framework for contrastive learning of visual representations,” ICML, 2020.", "u": "https://arxiv.org/abs/2002.05709"}}, "topic": {"learn-training": "training", "learn-vae": "vae", "learn-gan": "gan", "learn-transformers": "transformers", "learn-diffusion": "diffusion", "learn-gnn": "gnn", "learn-beyond": "beyond", "calc-neuron": "training", "calc-attention": "transformers", "calc-ddpm": "diffusion", "calc-gcn": "gnn", "drill-activations": "training", "drill-optimizers": "training", "drill-regularizers": "training", "drill-gen-models": "vae", "drill-ddpm-train": "diffusion", "drill-transformer-order": "transformers", "drill-gnn-steps": "gnn", "drill-learning-settings": "beyond"}, "topicRefs": {"training": ["goodfellow", "prince", "rumelhart", "adam", "dropout", "bn"], "vae": ["vae", "prince", "goodfellow"], "gan": ["gan", "wgan", "prince"], "transformers": ["attention", "prince"], "diffusion": ["ddpm", "prince"], "gnn": ["gcn", "mpnn", "prince"], "beyond": ["fixmatch", "simclr", "mcdropout", "goodfellow"]}, "groupRefs": {"Training": ["goodfellow", "adam"], "Architectures": ["goodfellow", "attention"], "Generative models": ["vae", "gan", "ddpm"], "Graphs": ["gcn", "mpnn"], "Learning settings": ["mcdropout", "fixmatch"]}};
+function srcRefs(ids,label){return h('div',{class:'src-refs'},h('div',{class:'src-k'},label),h('ol',null,...ids.map(id=>{const r=SRC.refs[id];return r?h('li',null,r.t,r.u?[' ',h('a',{href:r.u,target:'_blank',rel:'noopener'},r.u.replace(/^https?:\/\//,''))]:null):null;}).filter(Boolean)));}
+function srcBox(key){if(!SRC)return null;const tp=SRC.topic[key];if(!CITED&&!tp)return null;
+  return h('details',{class:'src-box panel',open:CITED},h('summary',null,h('b',null,CITED?'Sources for this page':'Sources and further reading')),
+    CITED?h('div',{class:'src-row'},h('span',{class:'src-k'},'Lecture slides'),h('span',null,SRC.slides[key]||'—')):null,
+    CITED?h('div',{class:'src-row'},h('span',{class:'src-k'},'Homework'),h('span',null,SRC.hw[key]||'Not assessed in HW3–HW5')):null,
+    tp?srcRefs(SRC.topicRefs[tp],CITED?'Beyond the course materials':'Textbooks, standards and papers'):null);}
+/* ================= why does it matter ================= */
+const MATTERS={"learn-training": "Every modern AI system, from photo apps to chatbots, is trained with exactly this loop: forward pass, loss, backpropagation, optimizer step. Knowing how learning rate, activations and regularization behave is what lets you fix a model that won’t train or won’t generalize, which is most of the day-to-day work of building models.", "learn-vae": "VAEs taught the field how to build smooth, meaningful latent spaces. Their ideas run through modern systems: image generators such as Stable Diffusion compress pictures with a VAE before the diffusion model works on them, and scientists use VAEs to explore new molecules by moving around a learned latent space.", "learn-gan": "GANs produced the first strikingly realistic synthetic faces and are still used for super-resolution, image-to-image translation and data augmentation. Understanding their instability also explains why the field moved toward diffusion models, and why detecting synthetic media is now an important problem.", "learn-transformers": "Transformers power large language models, machine translation, code assistants and many vision models. Attention is the single most important idea in current AI, and knowing what a causal mask and next-token prediction are is the key to understanding how chatbots work and where their limits come from.", "learn-diffusion": "Diffusion models are behind today’s best image, audio and video generators, and they are spreading into science, for example designing proteins and molecules. Knowing that they learn to remove noise explains both their quality and why generation is slower than a single forward pass.", "learn-gnn": "Many real-world datasets are graphs: molecules for drug discovery, transport networks, social networks and recommendation systems. GNNs are the standard tool for learning from them, and over-smoothing and readout choices matter directly when predicting properties of molecules.", "learn-beyond": "Real projects rarely have enough labels, and real decisions need to know when a model is unsure, for example in medicine. Semi-supervised and self-supervised learning cut labelling costs, and uncertainty estimates help decide when to trust a prediction and when to ask a human.", "calc-neuron": "Every gradient in a billion-parameter model is computed with the same chain-rule pattern you just followed by hand. Doing it once makes vanishing gradients and learning-rate problems concrete instead of mysterious.", "calc-attention": "This small calculation is repeated billions of times inside every language model. Seeing the scaling and softmax step by step explains why attention focuses, and why its cost grows with sequence length.", "calc-ddpm": "The noise schedule controls how a diffusion model sees data at every step. Being able to compute xₜ by hand makes it clear why training can sample random steps and why the last steps are nearly pure noise.", "calc-gcn": "This is one layer of the kind of model used to predict molecular properties and recommend items in social networks. Working it by hand shows exactly how a node’s neighbourhood shapes its representation.", "drill-activations": "Choosing the activation is one of the first design decisions in any network, and the wrong choice in hidden layers can stop a deep model from training at all.", "drill-optimizers": "The optimizer and its settings often decide whether training takes hours or days, or works at all. Adam is the usual default, but knowing why helps when it misbehaves.", "drill-regularizers": "Almost every useful model needs regularization to work on new data. Knowing which tool addresses which problem saves a lot of trial and error.", "drill-gen-models": "Each generative family makes a different trade-off between sample quality, speed and likelihood. Knowing them helps you pick the right tool and read new research.", "drill-ddpm-train": "This six-step loop is the whole training recipe behind modern image generators. Its simplicity is a big reason diffusion replaced GANs for many tasks.", "drill-transformer-order": "Knowing the order of operations in a transformer block makes papers, model cards and code readable, and helps when debugging shapes in practice.", "drill-gnn-steps": "Message passing is the common template behind almost every GNN. Once the steps are familiar, new architectures become small variations on them.", "drill-learning-settings": "Deciding how much labelling a project needs often decides its budget and timeline, so recognizing these settings is a practical skill."};
+function mattersBox(key){const t=MATTERS[key];return t?h('section',{class:'wm panel'},h('h3',null,'Why does it matter?'),h('p',null,t)):null;}
+/* ================= acronyms: inline expansion, tap cards, page list, glossary ================= */
+const GLOSS=[{"k": "MLP", "t": "Multilayer Perceptron", "w": "A stack of fully connected layers with nonlinear activations.", "y": "The basic neural network; still the building block inside transformers and GNNs.", "g": "Training", "l": ""}, {"k": "ReLU", "t": "Rectified Linear Unit", "w": "The activation max(0, z).", "y": "Its gradient is 1 for positive inputs, which made training deep networks practical.", "g": "Training", "l": ""}, {"k": "GELU", "t": "Gaussian Error Linear Unit", "w": "A smooth ReLU-like activation.", "y": "Standard in transformers such as BERT and GPT.", "g": "Training", "l": ""}, {"k": "SGD", "t": "Stochastic Gradient Descent", "w": "Gradient descent using small random batches of the data.", "y": "Each step is cheap, so huge datasets become trainable; the noise can also help generalization.", "g": "Training", "l": ""}, {"k": "Adam", "t": "Adaptive Moment Estimation", "w": "An optimizer combining momentum with per-parameter step sizes.", "y": "Works well with little tuning, so it is the usual default.", "g": "Training", "l": ""}, {"k": "RMSProp", "t": "Root Mean Square Propagation", "w": "An optimizer that divides each step by a running average of squared gradients.", "y": "Evens out step sizes across parameters with very different gradient scales.", "g": "Training", "l": ""}, {"k": "MSE", "t": "Mean Squared Error", "w": "The average of squared differences between prediction and target.", "y": "The standard regression loss, and the loss used to train diffusion models.", "g": "Training", "l": ""}, {"k": "BPTT", "t": "Backpropagation Through Time", "w": "Backpropagation applied to an unrolled recurrent network.", "y": "How RNNs are trained; long sequences make gradients vanish or explode.", "g": "Training", "l": ""}, {"k": "GPU", "t": "Graphics Processing Unit", "w": "A processor with thousands of simple cores.", "y": "Neural network maths is mostly matrix multiplication, which GPUs do in parallel.", "g": "Training", "l": ""}, {"k": "CUDA", "t": "Compute Unified Device Architecture", "w": "NVIDIA’s platform for programming GPUs.", "y": "Lets deep learning libraries run on NVIDIA GPUs.", "g": "Training", "l": ""}, {"k": "CNN", "t": "Convolutional Neural Network", "w": "A network that slides small learned filters over its input.", "y": "Shares weights across positions, so it suits images.", "g": "Architectures", "l": ""}, {"k": "RNN", "t": "Recurrent Neural Network", "w": "A network that processes a sequence one step at a time with a hidden state.", "y": "The pre-transformer standard for sequences; hard to parallelize.", "g": "Architectures", "l": ""}, {"k": "LSTM", "t": "Long Short-Term Memory", "w": "An RNN cell with gates that control what to remember and forget.", "y": "Gates let gradients survive over long sequences.", "g": "Architectures", "l": ""}, {"k": "GRU", "t": "Gated Recurrent Unit", "w": "A simpler gated RNN cell than the LSTM.", "y": "Similar benefits with fewer parameters.", "g": "Architectures", "l": ""}, {"k": "FFN", "t": "Feed-Forward Network", "w": "The small MLP applied to each token inside a transformer block.", "y": "Transforms the information that attention gathered.", "g": "Architectures", "l": ""}, {"k": "ViT", "t": "Vision Transformer", "w": "A transformer applied to image patches treated as tokens.", "y": "Showed attention can rival CNNs on images given enough data.", "g": "Architectures", "l": ""}, {"k": "GPT", "t": "Generative Pre-trained Transformer", "w": "A decoder-only, autoregressive transformer language model.", "y": "The architecture family behind modern chatbots.", "g": "Architectures", "l": ""}, {"k": "BERT", "t": "Bidirectional Encoder Representations from Transformers", "w": "An encoder-only transformer trained by filling in masked words.", "y": "Gives strong text representations for classification and search.", "g": "Architectures", "l": ""}, {"k": "LLM", "t": "Large Language Model", "w": "A very large transformer trained to predict text.", "y": "Can be prompted or fine-tuned for many language tasks.", "g": "Architectures", "l": ""}, {"k": "NLP", "t": "Natural Language Processing", "w": "Computing with human language.", "y": "", "g": "Architectures", "l": ""}, {"k": "U-Net", "t": "U-shaped encoder–decoder network", "w": "An encoder–decoder CNN with skip connections between matching resolutions.", "y": "Keeps fine detail; the usual denoiser in diffusion models.", "g": "Architectures", "l": ""}, {"k": "VAE", "t": "Variational Autoencoder", "w": "An autoencoder whose latent code is a probability distribution.", "y": "A smooth, regular latent space lets you sample new data.", "g": "Generative models", "l": ""}, {"k": "ELBO", "t": "Evidence Lower Bound", "w": "A lower bound on log p(x): reconstruction minus a KL term.", "y": "The quantity VAEs maximize because log p(x) itself is intractable.", "g": "Generative models", "l": ""}, {"k": "KL", "t": "Kullback–Leibler divergence", "w": "A measure of how one probability distribution differs from another.", "y": "Keeps VAE codes close to the prior; appears throughout probabilistic ML.", "g": "Generative models", "l": ""}, {"k": "GAN", "t": "Generative Adversarial Network", "w": "A generator and a discriminator trained against each other.", "y": "Produces sharp samples without needing a likelihood.", "g": "Generative models", "l": ""}, {"k": "WGAN", "t": "Wasserstein GAN", "w": "A GAN trained with an earth-mover (Wasserstein) distance.", "y": "Gives smoother gradients and steadier training.", "g": "Generative models", "l": ""}, {"k": "DDPM", "t": "Denoising Diffusion Probabilistic Model", "w": "A diffusion model trained to predict the noise added at a random step.", "y": "Simple, stable training and excellent sample quality.", "g": "Generative models", "l": ""}, {"k": "MLE", "t": "Maximum Likelihood Estimation", "w": "Choosing parameters that make the observed data most probable.", "y": "The principle behind cross-entropy loss and autoregressive training.", "g": "Generative models", "l": ""}, {"k": "NLL", "t": "Negative Log-Likelihood", "w": "Minus the log-probability the model assigns to the data.", "y": "Minimizing it is maximum likelihood; cross-entropy is a special case.", "g": "Generative models", "l": ""}, {"k": "FID", "t": "Fréchet Inception Distance", "w": "Compares feature statistics of real and generated images.", "y": "A common score for generated image quality (lower is better).", "g": "Generative models", "l": ""}, {"k": "GNN", "t": "Graph Neural Network", "w": "A network that learns on graphs by passing messages between nodes.", "y": "Fits data with no natural order, such as molecules.", "g": "Graphs", "l": ""}, {"k": "GCN", "t": "Graph Convolutional Network", "w": "A GNN layer that takes a degree-normalized average of neighbours.", "y": "Simple and effective baseline for node classification.", "g": "Graphs", "l": ""}, {"k": "GAT", "t": "Graph Attention Network", "w": "A GNN that learns attention weights for each neighbour.", "y": "Lets important neighbours count more.", "g": "Graphs", "l": ""}, {"k": "MPNN", "t": "Message Passing Neural Network", "w": "The general message–aggregate–update framework for GNNs.", "y": "Unifies many GNN designs, first popular for molecules.", "g": "Graphs", "l": ""}, {"k": "BNN", "t": "Bayesian Neural Network", "w": "A network with a probability distribution over its weights.", "y": "Predictions come with uncertainty.", "g": "Learning settings", "l": ""}, {"k": "MC dropout", "t": "Monte Carlo dropout", "w": "Keeping dropout on at test time and averaging many passes.", "y": "A cheap approximation to Bayesian uncertainty.", "g": "Learning settings", "l": ""}, {"k": "EBM", "t": "Energy-Based Model", "w": "A model that assigns low energy to likely data, p(x) ∝ exp(−E(x)).", "y": "A flexible way to define distributions without normalizing them.", "g": "Learning settings", "l": ""}, {"k": "MCMC", "t": "Markov Chain Monte Carlo", "w": "Sampling by running a random process whose long-run distribution is the target.", "y": "How EBMs and Bayesian models draw samples.", "g": "Learning settings", "l": ""}, {"k": "XAI", "t": "Explainable AI", "w": "Methods that explain why a model made a prediction.", "y": "Builds trust and helps find mistakes in models.", "g": "Learning settings", "l": ""}, {"k": "SHAP", "t": "SHapley Additive exPlanations", "w": "Assigns each input feature a share of a prediction using game theory.", "y": "A widely used way to explain individual predictions.", "g": "Learning settings", "l": ""}];
+const GL={};GLOSS.forEach(g=>{GL[g.k]=g;});
+const GL_KEYS=GLOSS.filter(g=>!g.noauto).map(g=>g.k).sort((a,b)=>b.length-a.length);
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+const GL_RE=new RegExp(`(?<![A-Za-z0-9])(?:(\\uE000)(\\d+)|(${GL_KEYS.map(reEsc).join('|')})(s?))(?![A-Za-z0-9])`,'g');
+const GL_SKIP='svg,button,select,option,input,textarea,label,a,script,style,.chip,.zone,.anim-cap,.eyebrow,.cq-src,.acr-panel,.ac-card,.ac,.ac-x,.kbd-hint,.lec,.dots,.cq-cite,.src-box';
+const GL_TAPONLY='h1,h2,h3,h4,.note-t,.slot-l,.slot-grp,.stage,.score,.gl-page,.rv-card';
+const GL_BLOCK='p,li,.cq,.rv-item,.note,.vhead,.rv-tip,.panel,section';
+let glSeen=new Set(),glPage='',glObs=null,glPanelTimer=0;
+function glSense(k,ctx){const g=GL[k];if(!g||!g.senses||ctx.includes(g.t))return g;for(const s of g.senses){if(new RegExp(s.re).test(ctx))return Object.assign({},g,s,{k});}return g;}
+function glCtx(node){const el=node.nodeType===1?node:node.parentElement;const b=el&&el.closest(GL_BLOCK);return (b?b.textContent:'')+' '+glPage;}
+function glAnnotateText(tn){
+  const s=tn.nodeValue;GL_RE.lastIndex=0;if(!GL_RE.test(s))return;GL_RE.lastIndex=0;
+  const par=tn.parentElement;const tapOnly=!!par.closest(GL_TAPONLY)||!!par.closest('[data-noexpand]');
+  const ctx=glCtx(tn);const frag=document.createDocumentFragment();let last=0,m;
+  while((m=GL_RE.exec(s))){
+    const key=m[1]?m[1]:m[3];const g=glSense(key,ctx);if(!g)continue;
+    frag.append(s.slice(last,m.index));
+    const sp=document.createElement('span');sp.className='ac';sp.tabIndex=0;sp.setAttribute('role','button');sp.dataset.k=key;if(g.t!==GL[key].t)sp.dataset.t=g.t;sp.textContent=m[0];
+    sp.setAttribute('aria-label',`${m[0]}: ${g.t}. Tap for details`);frag.append(sp);
+    const seenKey=key+'|'+g.t;
+    if(!m[1]&&!tapOnly&&!glSeen.has(seenKey)){glSeen.add(seenKey);
+      if(!ctx.toLowerCase().includes(g.t.toLowerCase())&&g.t!==key){const pre=s.slice(0,m.index),inParen=(pre.split('(').length-pre.split(')').length)>0;const x=document.createElement('span');x.className='ac-x';x.textContent=inParen?` — ${g.t}`:` (${g.t})`;frag.append(x);}}
+    last=m.index+m[0].length;}
+  if(!last)return;frag.append(s.slice(last));tn.replaceWith(frag);}
+function glAnnotate(root){
+  if(!root)return;
+  if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest(GL_SKIP))glAnnotateText(root);return;}
+  if(root.nodeType!==1||root.closest(GL_SKIP))return;
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(GL_SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const list=[];while(tw.nextNode())list.push(tw.currentNode);list.forEach(glAnnotateText);}
+function glWatch(view){
+  if(glObs)glObs.disconnect();
+  glObs=new MutationObserver(recs=>{glObs.disconnect();let changed=false;
+    for(const r of recs){if(r.target.closest&&r.target.closest('svg,.anim-cap,.acr-panel,.ac-card'))continue;changed=true;r.addedNodes.forEach(n=>{if(n.isConnected)glAnnotate(n);});}
+    glObs.observe(view,{childList:true,subtree:true});if(changed)glPanelSoon(view);});
+  glObs.observe(view,{childList:true,subtree:true});}
+function glPageTerms(view){
+  const parts=[];const tw=document.createTreeWalker(view,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.acr-panel,.ac-x')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  while(tw.nextNode())parts.push(tw.currentNode.nodeValue);
+  const txt=parts.join(' \n ');const found=new Map();GL_RE.lastIndex=0;let m;
+  while((m=GL_RE.exec(txt))){const key=m[1]||m[3];const g=glSense(key,txt.slice(Math.max(0,m.index-160),m.index+160)+' '+glPage);if(!g)continue;const id=key+'|'+g.t;if(!found.has(id))found.set(id,{key,g});}
+  return [...found.values()];}
+function glPanelSoon(view){clearTimeout(glPanelTimer);glPanelTimer=setTimeout(()=>glPanel(view),250);}
+function glPanel(view){
+  let p=view.querySelector('.acr-panel');const terms=glPageTerms(view);
+  if(!terms.length){if(p)p.remove();return;}
+  if(!p){p=h('details',{class:'acr-panel panel'});const head=view.querySelector('.vhead');if(head)head.after(p);else view.prepend(p);}
+  const open=p.open;
+  p.replaceChildren(h('summary',null,h('b',null,`Terms on this page (${terms.length})`),h('span',{class:'acr-hint'},' · tap any dotted term anywhere for what it is and why it exists')),
+    h('dl',{class:'acr-list'},...terms.flatMap(({key,g})=>[h('dt',null,h('span',{class:'ac',tabindex:'0',role:'button','data-k':key,'data-t':g.t!==GL[key].t?g.t:null},key)),h('dd',null,h('b',null,g.t),g.w?` — ${g.w}`:'')])));
+  p.open=open;}
+/* tap card */
+let glCard=null;
+function glClose(){if(glCard){glCard.remove();glCard=null;}}
+function glOpen(el){
+  const key=el.dataset.k;let g=GL[key];if(!g)return;
+  if(el.dataset.t&&g.senses){const s=g.senses.find(x=>x.t===el.dataset.t);if(s)g=Object.assign({},g,s);}
+  glClose();
+  const card=h('div',{class:'ac-card',role:'dialog','aria-label':`${key}: ${g.t}`},
+    h('div',{class:'ac-h'},h('span',{class:'ac-k'},key),h('button',{class:'ac-close',type:'button','aria-label':'Close',onclick:glClose},'×')),
+    h('div',{class:'ac-t'},g.t),
+    g.w?h('p',null,h('span',{class:'ac-lab'},'What it is'),g.w):null,
+    g.y?h('p',null,h('span',{class:'ac-lab'},'Why it exists'),g.y):null,
+    h('div',{class:'ac-f'},CITED&&g.l?h('span',null,g.l):h('span'),h('a',{href:'#glossary',onclick:()=>{window.__glFocus=key;glClose();}},'Full glossary →')));
+  document.body.append(card);glCard=card;
+  const r=el.getBoundingClientRect(),w=Math.min(340,window.innerWidth-16);card.style.width=w+'px';
+  let x=r.left+window.scrollX;x=Math.max(8+window.scrollX,Math.min(x,window.scrollX+window.innerWidth-w-8));
+  let y=r.bottom+window.scrollY+6;card.style.left=x+'px';card.style.top=y+'px';
+  const cr=card.getBoundingClientRect();if(cr.bottom>window.innerHeight-8&&r.top>cr.height+12)card.style.top=(r.top+window.scrollY-cr.height-6)+'px';
+  card.querySelector('.ac-close').focus({preventScroll:true});}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.ac');if(a){e.preventDefault();e.stopPropagation();glOpen(a);return;}if(glCard&&!e.target.closest('.ac-card'))glClose();},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')glClose();const a=e.target.closest&&e.target.closest('.ac');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();glOpen(a);}},true);
+window.addEventListener('hashchange',glClose);
+/* glossary page */
+function mountGlossary(host){
+  host.replaceChildren();host.dataset.noexpand='1';
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},'Reference'),h('h2',null,'Glossary'),
+    h('p',{class:'lede'},'Every abbreviation and key term in this study aid: its full name, what it is, and the problem it solves. Tap a dotted term inside an explanation to jump between related ideas.')));
+  const q=h('input',{type:'search',class:'gl-search',placeholder:'Search, e.g. PTK or handshake','aria-label':'Search the glossary',autocomplete:'off'});
+  host.append(h('div',{class:'panel gl-bar'},q));
+  const groups=[...new Set(GLOSS.map(g=>g.g))];const items=[];
+  const wrap=h('div',{class:'gl-page'});
+  for(const grp of groups){const sec=h('section',{class:'gl-sec'},h('h3',null,grp),SRC&&SRC.groupRefs[grp]?srcRefs(SRC.groupRefs[grp],CITED?'Sources beyond the course for this group':'Sources for this group'):null);
+    for(const g of GLOSS.filter(x=>x.g===grp)){
+      const senses=g.senses?[{t:g.t,w:g.w,y:g.y},...g.senses]:[{t:g.t,w:g.w,y:g.y}];
+      const it=h('article',{class:'gl-item',id:`gl-${g.k.replace(/[^A-Za-z0-9]/g,'_')}`},
+        h('div',{class:'gl-head'},h('span',{class:'gl-k'},g.k),CITED&&g.l?h('span',{class:'lec'},g.l):null),
+        ...senses.map(s=>h('div',{class:'gl-sense'},h('div',{class:'gl-t'},s.t),s.w?h('p',null,h('span',{class:'ac-lab'},'What it is'),s.w):null,s.y?h('p',null,h('span',{class:'ac-lab'},'Why it exists'),s.y):null)));
+      it._s=(g.k+' '+senses.map(s=>s.t+' '+s.w+' '+s.y).join(' ')).toLowerCase();items.push([it,sec]);sec.append(it);}
+    wrap.append(sec);}
+  host.append(wrap);
+  const none=h('p',{class:'gl-none',hidden:true},'No match.');host.append(none);
+  q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let any=false;
+    items.forEach(([it])=>{const show=!v||it._s.includes(v);it.hidden=!show;if(show)any=true;});
+    wrap.querySelectorAll('.gl-sec').forEach(s=>{s.hidden=![...s.querySelectorAll('.gl-item')].some(i=>!i.hidden);});none.hidden=any;});
+  if(window.__glFocus){const el=document.getElementById(`gl-${window.__glFocus.replace(/[^A-Za-z0-9]/g,'_')}`);window.__glFocus=null;if(el){requestAnimationFrame(()=>{el.scrollIntoView({block:'center'});el.classList.add('gl-hit');});}}
+  return {};
+}
+
+/* ================= navigation ================= */
+const ROUTES=[{key:'glossary',kind:'glossary',def:{title:'Glossary',lec:'A–Z'}},...TOPICS.map(t=>({key:`learn-${t.id}`,kind:'concept',def:t})),...CALCS.map(c=>({key:`calc-${c.id}`,kind:'calc',def:c})),...DRILLS.map(d=>({key:`drill-${d.id}`,kind:'drill',def:d}))];
+const DRILL_GROUPS=[["Training", ["activations", "optimizers", "regularizers"]], ["Generative models", ["gen-models", "ddpm-train"]], ["Transformers & graphs", ["transformer-order", "gnn-steps"]], ["Learning settings", ["learning-settings"]]];
+function buildNav(){
+  const side=document.getElementById('side'),jump=document.getElementById('jump');
+  const link=r=>h('a',{href:`#${r.key}`,'data-key':r.key},h('span',null,r.def.title),CITED?h('span',{class:'lec'},r.def.lec.split(' · ')[0]):null);
+  side.append(h('div',{class:'nav-g nav-gl'},link(ROUTES[0])),h('div',{class:'nav-sep'}));
+  side.append(h('div',{class:'nav-mode'},'Concept review'),h('div',{class:'nav-g'},ROUTES.filter(r=>r.kind==='concept').map(link)));
+  const og0=h('optgroup',{label:'Concept review'});ROUTES.filter(r=>r.kind==='concept').forEach(r=>og0.append(h('option',{value:r.key},r.def.title)));
+  side.append(h('div',{class:'nav-sep'}));
+  side.append(h('div',{class:'nav-mode'},'Step-through calculations'));
+  const groups=[...new Set(CALCS.map(c=>c.group))];
+  const og1=h('optgroup',{label:'Step-through calculations'});
+  for(const g of groups){side.append(h('div',{class:'nav-g'},h('h3',null,g),ROUTES.filter(r=>r.kind==='calc'&&r.def.group===g).map(link)));}
+  ROUTES.filter(r=>r.kind==='calc').forEach(r=>og1.append(h('option',{value:r.key},r.def.title)));
+  side.append(h('div',{class:'nav-sep'}),h('div',{class:'nav-mode'},'Drag & drop drills'));
+  const og2=h('optgroup',{label:'Drag & drop drills'});
+  for(const [g,ids] of DRILL_GROUPS){side.append(h('div',{class:'nav-g'},h('h3',null,g),ids.map(id=>link(ROUTES.find(r=>r.key===`drill-${id}`)))));ids.forEach(id=>{const r=ROUTES.find(x=>x.key===`drill-${id}`);og2.append(h('option',{value:r.key},r.def.title));});}
+  jump.append(h('option',{value:'glossary'},'Glossary'),og0,og1,og2);jump.addEventListener('change',()=>{location.hash=jump.value;});
+}
+function route(){
+  const key=location.hash.slice(1);const r=ROUTES.find(x=>x.key===key)||ROUTES.find(x=>x.key==='learn-training');
+  if(current&&current.stop)current.stop();
+  const view=document.getElementById('view');
+  if(glObs)glObs.disconnect();delete view.dataset.noexpand;glSeen=new Set();glPage=r.key;
+  current=r.kind==='calc'?mountCalc(r.def,view):r.kind==='concept'?mountConcept(r.def,view):r.kind==='glossary'?mountGlossary(view):mountDrill(r.def,view);
+  if(SRC&&(r.kind==='calc'||r.kind==='drill')){const vh=view.querySelector('.vhead'),sb=srcBox(r.key);if(vh&&sb)vh.after(sb);}
+  if(r.kind==='calc'||r.kind==='drill'){const wm=mattersBox(r.key);if(wm)view.append(wm);}
+  glAnnotate(view);if(r.kind!=='glossary')glPanel(view);glWatch(view);
+  document.querySelectorAll('#side a').forEach(a=>{if(a.dataset.key===r.key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  document.getElementById('jump').value=r.key;
+  if(location.hash&&key===r.key)window.scrollTo({top:0});
+}
+document.addEventListener('keydown',e=>{if(!current||!current.next)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  if(e.key==='ArrowRight'){e.preventDefault();current.next();}else if(e.key==='ArrowLeft'){e.preventDefault();current.prev();}else if(e.key===' '&&!(t&&t.tagName==='BUTTON')){e.preventDefault();current.play();}});
+buildNav();window.addEventListener('hashchange',route);route();
+</script>
+
+</html>

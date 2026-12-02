@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parallel Algorithms Study Aid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: lab bench. Slim header, left rack of topics, main bench = inputs on top, stage left, step narration + transport controls right. */
+:root{
+  --bg:#EDF0F3; --panel:#FFFFFF; --panel-2:#F5F7F9; --ink:#132033; --muted:#566377; --line:#D2D9E2;
+  --accent:#0B6E79; --accent-soft:#D5EBEE; --on-accent:#FFFFFF;
+  --hot:#B85F0D; --hot-soft:#FBE7D1;
+  --neg:#B0441A; --neg-soft:#F7DFD3;
+  --good:#22804D; --good-soft:#D9EFE2; --bad:#B92D43; --bad-soft:#F7DCE1;
+  --shadow:0 1px 2px rgba(19,32,51,.06),0 3px 10px rgba(19,32,51,.06);
+  --f-display:"Archivo Narrow","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141B; --panel:#151E28; --panel-2:#1B2632; --ink:#E2E8EF; --muted:#97A4B5; --line:#2B3946;
+    --accent:#4CC0CC; --accent-soft:#143A40; --on-accent:#05272B;
+    --hot:#F1A14C; --hot-soft:#43301B; --neg:#F08B5E; --neg-soft:#43261A;
+    --good:#5CCA8C; --good-soft:#163827; --bad:#F1687D; --bad-soft:#47202A;
+    --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141B; --panel:#151E28; --panel-2:#1B2632; --ink:#E2E8EF; --muted:#97A4B5; --line:#2B3946;
+  --accent:#4CC0CC; --accent-soft:#143A40; --on-accent:#05272B;
+  --hot:#F1A14C; --hot-soft:#43301B; --neg:#F08B5E; --neg-soft:#43261A;
+  --good:#5CCA8C; --good-soft:#163827; --bad:#F1687D; --bad-soft:#47202A;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono)}
+b.mono{letter-spacing:.04em}
+h1,h2,h3{text-wrap:balance}
+a{color:var(--accent)}
+
+/* header */
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.top-in{max-width:1380px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{flex:none}
+.brand h1{font-family:var(--f-display);font-size:1.55rem;line-height:1;margin:0;letter-spacing:.01em}
+.brand .sub{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+.jump{margin-left:auto;display:none;max-width:100%}
+.jump select{width:100%}
+
+/* shell */
+.shell{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:248px minmax(0,1fr);gap:28px;padding-block:22px 48px}
+.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.nav-mode{font:700 1.02rem/1.2 var(--f-display);letter-spacing:.02em;margin:4px 0 2px;color:var(--ink)}
+.nav-mode + .nav-g h3{margin-top:8px}
+.nav-g h3{font:600 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px 10px}
+.nav-g a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:.9rem}
+.nav-g a .lec{font:400 .7rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.nav-g a:hover{background:var(--panel-2)}
+.nav-g a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav-g a[aria-current="page"] .lec{color:var(--accent)}
+.nav-sep{height:1px;background:var(--line);margin:18px 10px 14px}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);padding-block:16px 40px}
+  .side{display:none}
+  .jump{display:block;flex:1 1 260px}
+}
+
+/* view header */
+.vhead .eyebrow{font:600 .72rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.vhead h2{font-family:var(--f-display);font-size:2.05rem;line-height:1.08;margin:4px 0 6px}
+.lede{color:var(--muted);max-width:70ch;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+
+/* inputs */
+.inputs{margin-top:16px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.fields{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld-l{font-size:.76rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.fld-check{flex-direction:row;align-items:center;gap:8px;padding-bottom:6px}
+.fld-check .fld-l{font-size:.85rem;color:var(--ink);font-weight:500}
+input[type=text],input[type=number],select{font:500 .92rem var(--f-mono);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:16ch}
+input.w-wide{width:24ch}
+input[type=number]{width:9ch}
+input[type=range]{accent-color:var(--accent);width:150px}
+.rangev{font:600 .85rem var(--f-mono);color:var(--accent);min-width:3ch}
+.rangebox{display:flex;align-items:center;gap:8px}
+select{font-family:var(--f-body)}
+.row-acts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.presets .lbl{font-size:.76rem;color:var(--muted);font-weight:600;margin-right:2px}
+.pre{font:500 .8rem var(--f-body);border:1px dashed var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+.pre:hover{border-color:var(--accent);color:var(--accent)}
+.btn{font:600 .86rem var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn svg{width:14px;height:14px;fill:currentColor}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.zone:focus-visible,.pre:focus-visible,.dot:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.err{color:var(--bad);background:var(--bad-soft);border-radius:6px;padding:8px 12px;font-weight:500}
+
+/* bench */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:1150px){.bench{grid-template-columns:minmax(0,1fr)}}
+.stage{padding:18px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.narr{position:sticky;top:12px}
+@media (max-width:1150px){.narr{position:static}}
+.note{padding:16px 16px 12px;min-height:150px}
+.note-k{font:600 .7rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.note-t{font-family:var(--f-display);font-size:1.28rem;line-height:1.15;margin:3px 0 8px;font-weight:700}
+.note p{margin:0}
+.note b{color:var(--accent)}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.ctrls .spacer{flex:1}
+.dots{display:flex;flex-wrap:wrap;gap:4px;padding:0 16px 14px}
+.dot{width:13px;height:13px;border-radius:3px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;padding:0}
+.dot.past{background:var(--accent-soft);border-color:var(--accent-soft)}
+.dot.on{background:var(--accent);border-color:var(--accent)}
+.kbd-hint{font-size:.75rem;color:var(--muted);padding:0 16px 14px}
+
+.scrollx{overflow-x:auto;max-width:100%;padding-bottom:4px}
+.sec-l{font:600 .7rem var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.is-future{opacity:.35}
+
+/* bit tiles */
+.bit{font:600 1rem var(--f-mono);display:grid;place-items:center;min-height:2.2em;min-width:1.9em;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--ink);transition:background-color .35s,color .35s,border-color .35s,transform .35s,opacity .35s,box-shadow .35s}
+.bit.is-cur{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot);transform:translateY(-2px)}
+.bit.is-bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.bit.is-dim{opacity:.45}
+.bit.is-p{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.bit.is-cov{background:var(--hot-soft);border-color:var(--hot)}
+.bit.is-good{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.bit.is-empty{background:transparent;border-style:dashed;color:var(--muted)}
+
+/* hamming grids */
+.hdgrid,.hgrid{display:grid;gap:5px;align-items:center;width:max-content}
+.hl{font:600 .78rem var(--f-body);color:var(--muted);padding-right:6px;white-space:nowrap}
+.mk{text-align:center;font:600 1rem var(--f-mono);color:var(--muted);min-height:1.4em}
+.mk.bad{color:var(--bad)}
+.hc{text-align:center;font:500 .8rem var(--f-mono);color:var(--muted);min-height:1.5em;display:grid;place-items:center;border-radius:4px;transition:background-color .3s,color .3s}
+.hc.x{color:var(--hot);font-weight:600}
+.hrow-on .hc.x{background:var(--hot-soft)}
+.hl.on{color:var(--hot)}
+.hx{font:600 .78rem var(--f-mono);color:var(--muted);padding-left:8px;white-space:nowrap}
+.hx.ok{color:var(--good)}
+.hx.no{color:var(--bad)}
+.tally{display:flex;align-items:baseline;gap:12px}
+.tally-k{font:600 .78rem var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tally-v{font:700 2.2rem/1 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.tally-s{color:var(--muted);font-size:.85rem}
+.result{font:600 1.05rem var(--f-mono);padding:10px 12px;border-radius:8px;background:var(--accent-soft);color:var(--accent);word-break:break-all}
+.result[hidden]{display:none}
+.result .lbl{font:600 .7rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;display:block;color:var(--muted);margin-bottom:2px}
+
+/* tables */
+table.t{border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+table.t td.mono{font-family:var(--f-mono)}
+table.t tr.cur td{background:var(--hot-soft)}
+table.t tr.win td{background:var(--good-soft)}
+.yes{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+
+/* convolutional encoder */
+.conv-top{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-start}
+.regwrap{display:flex;align-items:center;gap:10px}
+.reg-in{font:600 .8rem var(--f-mono);color:var(--muted);text-align:center}
+.reg-in b{display:block;font-size:1.3rem;color:var(--hot)}
+.regs{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.reg{width:3.4em;text-align:center;border-right:1px solid var(--line);padding:4px 0;background:var(--panel-2);transition:background-color .35s}
+.reg:last-child{border-right:0}
+.reg-n{font:500 .72rem var(--f-mono);color:var(--muted)}
+.reg-v{font:700 1.4rem var(--f-mono);transition:color .3s}
+.reg.hot{background:var(--hot-soft)}
+.reg.hot .reg-v{color:var(--hot)}
+.reg.st{background:var(--accent-soft)}
+.state-tag{font:600 .8rem var(--f-mono);color:var(--muted)}
+.state-tag b{color:var(--accent);font-size:1rem}
+.eqs{display:flex;flex-direction:column;gap:4px;font:500 .9rem var(--f-mono)}
+.eq{white-space:nowrap}
+.eq .r{display:inline-block;min-width:1.2em;text-align:center;border-radius:4px;font-weight:700;transition:background-color .3s,color .3s}
+.eq .r.on{background:var(--accent);color:var(--on-accent)}
+.stream{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:2.4em}
+.grp{font:700 1.05rem var(--f-mono);padding:4px 9px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);transition:all .35s;letter-spacing:.05em}
+.grp.new{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.grp.tail{border-style:dashed}
+.grp.ghost-g{opacity:.25}
+.grp.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+
+/* trellis */
+.trellis{display:block;width:100%;min-width:560px;height:auto}
+.trellis .e{stroke:var(--line);stroke-width:1.4;transition:stroke .35s,stroke-width .35s,opacity .35s}
+.trellis .e.cur{stroke:var(--muted);stroke-width:2}
+.trellis .e.surv{stroke:var(--accent);stroke-width:2.2;opacity:.6}
+.trellis .e.lose{stroke:var(--muted);stroke-dasharray:3 5;opacity:.5}
+.trellis .e.dead{opacity:.25}
+.trellis .e.path{stroke:var(--accent);stroke-width:5;opacity:1}
+.trellis .e.asis{stroke:var(--hot);stroke-width:4;stroke-dasharray:8 5;opacity:1}
+.trellis .node circle{fill:var(--panel);stroke:var(--muted);stroke-width:1.5;transition:fill .35s,stroke .35s}
+.trellis .node text{font:600 12px var(--f-mono);fill:var(--ink);text-anchor:middle}
+.trellis .node.on circle{stroke:var(--accent);stroke-width:2.5}
+.trellis .node.here circle{fill:var(--accent);stroke:var(--accent)}
+.trellis .node.here text{fill:var(--on-accent)}
+.trellis .node.jmp circle{stroke:var(--hot);stroke-width:2.5}
+.trellis .pm{font:700 11.5px var(--f-mono);fill:var(--accent);text-anchor:middle}
+.trellis .pm.inf{fill:var(--muted);font-weight:400}
+.trellis .elab{font:500 10.5px var(--f-mono);fill:var(--muted);text-anchor:middle;opacity:0;transition:opacity .3s}
+.trellis .elab.show{opacity:1}
+.trellis .bm{opacity:0;transition:opacity .3s}
+.trellis .bm.show{opacity:1}
+.trellis .bm circle{fill:var(--hot-soft);stroke:var(--hot);stroke-width:1}
+.trellis .bm text{font:700 10px var(--f-mono);fill:var(--hot);text-anchor:middle}
+.trellis .clab{font:600 12.5px var(--f-mono);fill:var(--muted);text-anchor:middle}
+.trellis .clab.cur{fill:var(--hot)}
+.trellis .jump{stroke:var(--hot);stroke-width:2;stroke-dasharray:2 4;fill:none}
+.trellis .ylab{font:500 11px var(--f-body);fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:4px solid var(--accent)}
+.legend i.l2{border-top:2px dashed var(--muted)}
+.legend i.l3{border-top:4px dashed var(--hot)}
+.legend i.l4{width:14px;height:14px;border:1px solid var(--hot);background:var(--hot-soft);border-radius:50%}
+
+/* CDMA chips */
+.cgrid{display:grid;gap:4px;align-items:center;width:max-content}
+.cc{font:600 .8rem var(--f-mono);min-height:2em;min-width:2.3em;display:grid;place-items:center;border-radius:5px;border:1px solid var(--line);background:var(--panel-2);transition:background-color .35s,color .35s,border-color .35s,box-shadow .35s,opacity .35s}
+.cc.pos{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.cc.neg{color:var(--neg);background:var(--neg-soft);border-color:transparent}
+.cc.zero{color:var(--muted)}
+.cc.blank{background:transparent;border-style:dashed;color:transparent}
+.cc.hl{box-shadow:0 0 0 2px var(--hot)}
+.cspan{font:600 .8rem var(--f-mono);text-align:center;padding:5px 6px;border-radius:5px;color:var(--muted);white-space:nowrap}
+.cspan.on{background:var(--good-soft);color:var(--good)}
+.cspan.warn{background:var(--hot-soft);color:var(--hot)}
+.chead{font:600 .72rem var(--f-body);color:var(--muted);text-align:center;letter-spacing:.04em;white-space:nowrap}
+.csec{display:flex;flex-direction:column;gap:6px}
+
+/* LFSR */
+.lf{display:flex;flex-direction:column;gap:14px}
+.lfrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lfrow .tag{font:600 .74rem var(--f-body);color:var(--muted);width:4.5em;text-transform:uppercase;letter-spacing:.06em}
+.lfreg{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.lfc{width:3em;text-align:center;padding:3px 0;border-right:1px solid var(--line);background:var(--panel-2);transition:background-color .35s}
+.lfc:last-child{border-right:0}
+.lfc .n{font:500 .7rem var(--f-mono);color:var(--muted)}
+.lfc .v{font:700 1.3rem var(--f-mono)}
+.lfc.tap{background:var(--hot-soft)}
+.lfc.tap .n{color:var(--hot);font-weight:700}
+.lfc.newc{background:var(--accent-soft)}
+.lfc.outc{background:var(--good-soft)}
+.lfx{font:500 .92rem var(--f-mono)}
+.lfx b{color:var(--hot)}
+.seq{display:flex;flex-wrap:wrap;gap:4px}
+.seq .bit{min-height:1.9em;min-width:1.7em;font-size:.9rem}
+
+/* data rate */
+.sc-strip{display:flex;align-items:flex-end;gap:2px;width:max-content;padding-top:6px}
+.sc{display:flex;flex-direction:column-reverse;gap:1px;width:11px}
+.sc i{display:block;height:9px;border-radius:2px;background:var(--line);transition:background-color .35s,opacity .35s}
+.sc i.coded{background:var(--muted)}
+.sc i.data{background:var(--accent)}
+.sc.pilot i{background:var(--hot)}
+.sc .lab{font:500 8px var(--f-mono);color:var(--muted);text-align:center;height:12px}
+.calc-lines{display:flex;flex-direction:column;gap:6px;font:500 .98rem var(--f-mono)}
+.calc-lines div{transition:opacity .35s}
+.calc-lines .big{font:700 1.6rem var(--f-display);color:var(--accent)}
+
+/* svg generic */
+.chart{display:block;width:100%;height:auto;min-width:520px}
+.chart text{font-family:var(--f-mono);fill:var(--muted);font-size:11px}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.chart .grid{stroke:var(--line);stroke-width:1}
+canvas.wave{width:100%;height:280px;display:block;border-radius:8px;background:var(--panel-2)}
+.wave-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .8rem var(--f-mono);color:var(--muted)}
+.wave-legend span{display:inline-flex;align-items:center;gap:6px}
+.wave-legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+
+/* addressing */
+.devs{position:relative;display:flex;justify-content:space-between;gap:10px;padding:34px 0 8px}
+.dev{display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;min-width:0}
+.dev .ic{width:54px;height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel-2);display:grid;place-items:center;transition:border-color .35s,background-color .35s}
+.dev .ic svg{width:30px;height:30px;fill:none;stroke:var(--ink);stroke-width:1.6}
+.dev .nm{font:600 .85rem var(--f-mono)}
+.dev.tx .ic{border-color:var(--hot);background:var(--hot-soft)}
+.dev.rx .ic{border-color:var(--accent);background:var(--accent-soft)}
+.dev .role{font:600 .68rem var(--f-body);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;min-height:1em}
+.link{position:absolute;top:61px;height:0;border-top:2px dashed var(--line);z-index:0}
+.link.wired{border-top-style:solid}
+.env{position:absolute;top:2px;z-index:2;font:600 .72rem var(--f-mono);background:var(--hot);color:var(--panel);padding:3px 8px;border-radius:5px;white-space:nowrap;transform:translateX(-50%);transition:left .9s cubic-bezier(.5,0,.3,1)}
+.fhdr{display:grid;grid-template-columns:repeat(6,minmax(84px,1fr));gap:6px;min-width:560px}
+.fhdr.eth{grid-template-columns:repeat(2,minmax(120px,1fr));min-width:0;max-width:340px}
+.ff{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel-2);transition:background-color .35s,border-color .35s}
+.ff .k{font:600 .66rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ff .v{font:700 .95rem var(--f-mono);min-height:1.4em}
+.ff .r{font:500 .7rem var(--f-mono);color:var(--accent);min-height:1.2em}
+.ff.on{border-color:var(--accent);background:var(--accent-soft)}
+.ff.na .v{color:var(--muted);font-weight:400}
+
+/* drills */
+.drill{margin-top:16px;display:flex;flex-direction:column;gap:14px}
+.dbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}
+.dbar .spacer{flex:1}
+.score{font:600 .9rem var(--f-mono);padding:5px 10px;border-radius:6px;background:var(--panel-2);color:var(--muted)}
+.score:empty{display:none}
+.score.good{background:var(--good-soft);color:var(--good)}
+.score.mid{background:var(--hot-soft);color:var(--hot)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:14px;min-height:66px;border-radius:10px;border:1.5px dashed var(--line);background:var(--panel-2);transition:border-color .2s,background-color .2s}
+.pool:empty::before{content:"All cards placed. Press Check.";color:var(--muted);font-size:.88rem;align-self:center}
+.chip{font:500 .88rem/1.25 var(--f-body);padding:7px 11px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--shadow);text-align:left;max-width:100%;transition:border-color .2s,background-color .2s,opacity .2s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.chip.ok{border-color:var(--good);background:var(--good-soft)}
+.chip.no{border-color:var(--bad);background:var(--bad-soft)}
+.chip.dragging{opacity:.3}
+.ghost{position:fixed;z-index:60;pointer-events:none;margin:0;transform:rotate(-2deg) scale(1.04);box-shadow:0 12px 28px rgba(0,0,0,.22);cursor:grabbing}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.slots.order{grid-template-columns:minmax(0,1fr)}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.slots.order .slot{flex-direction:row;align-items:center}
+.slot-l{font-size:.88rem;font-weight:500;line-height:1.35}
+.slots.order .slot-l{font:700 1.3rem var(--f-display);color:var(--muted);width:2em;flex:none;text-align:center}
+.zone{min-height:44px;border:1.5px dashed var(--line);border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;transition:border-color .2s,background-color .2s;flex:1;min-width:0;cursor:pointer}
+.zone.over,.pool.over{border-color:var(--accent);background:var(--accent-soft)}
+.slot-grp{grid-column:1/-1;font:700 1rem var(--f-display);margin-top:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.slot-grp span{font:500 .78rem var(--f-mono);color:var(--muted)}
+.dhint{font-size:.8rem;color:var(--muted);margin:0}
+.reveal-note{font-size:.85rem;color:var(--muted)}
+
+
+.tsc-wrap{display:flex;flex-direction:column;gap:10px}
+.tsc-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.tsc-byte{display:flex;gap:2px}
+.tsc-byte .bit{min-width:1.35em;min-height:1.7em;font-size:.82rem}
+/* drill pictures */
+.dg{display:block;width:100%;height:auto;max-width:640px;margin:4px auto 0}
+.dg text{font-family:var(--f-body);font-size:18px;fill:var(--ink)}
+.dg text.sm{font-size:15px;fill:var(--muted)}
+.dg text.b{font-weight:600}
+.dg .k{fill:var(--panel-2);stroke:var(--line);stroke-width:1.5}
+.dg .a{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.dg .h{fill:var(--hot-soft);stroke:var(--hot);stroke-width:1.5}
+.dg .g{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5}
+.dg .r{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+.dg .ln{stroke:var(--muted);stroke-width:2;fill:none}
+.dg .ln.lna,.dg .lna{stroke:var(--accent)}.dg .ln.lnh,.dg .lnh{stroke:var(--hot)}.dg .ln.lng,.dg .lng{stroke:var(--good)}.dg .ln.lnr,.dg .lnr{stroke:var(--bad)}
+.dg path.lna,.dg path.lnh,.dg path.lnr,.dg path.lng{fill:none;stroke-width:2.5}
+.dg .hd{fill:var(--muted)}.dg .hd.lna{fill:var(--accent)}.dg .hd.lnh{fill:var(--hot)}.dg .hd.lng{fill:var(--good)}.dg .hd.lnr{fill:var(--bad)}
+.dg circle.hd{fill:var(--ink)}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg-wrap .dg{min-width:560px}
+.pic-peek{margin:0}
+.pic-peek>summary{cursor:pointer;font:600 .9rem var(--f-body);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:6px}
+.pic-peek[open]>summary{margin-bottom:4px}
+.pic-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.rv-tip .dg-wrap{margin-top:10px;background:var(--panel);border-radius:8px;padding:6px}
+/* concept review */
+.cv-vis{display:flex;flex-direction:column;gap:14px;margin:14px 0 6px}
+.anim-fig{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.anim-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.anim-btn{min-width:44px}
+.anim-cap{flex:1 1 220px;font-size:.92rem;color:var(--ink);min-height:2.6em}
+.cv-go{margin:6px 0 16px;font-size:.95rem;color:var(--muted)}
+.cv-go a{color:var(--accent)}
+.cq-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.cq{padding:14px 16px}
+.cq-q{margin:0 0 10px;font-weight:600;font-size:1.02rem}
+.cq-src{display:inline-block;font:600 .72rem var(--f-mono);color:var(--muted);margin-right:8px;vertical-align:1px}
+.cq-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:600px){.cq-opts{grid-template-columns:minmax(0,1fr)}}
+.cq-opt{min-height:44px;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font:inherit;cursor:pointer}
+.cq-opt:hover:not(:disabled){border-color:var(--accent)}
+.cq-opt:disabled{cursor:default;opacity:.75}
+.cq-opt.ok{opacity:1;background:var(--good-soft);border-color:var(--good)}
+.cq-opt.no{opacity:1;background:var(--bad-soft);border-color:var(--bad)}
+.cq-opt.ok::before{content:'✓ ';color:var(--good);font-weight:700}
+.cq-opt.no::before{content:'✗ ';color:var(--bad);font-weight:700}
+.cq-why{margin-top:10px;font-size:.95rem;line-height:1.5}
+.cq-ok{color:var(--good)}.cq-no{color:var(--bad)}
+
+/* acronyms */
+.ac{border-bottom:1px dotted currentColor;cursor:help;border-radius:2px}
+.ac:hover,.ac:focus-visible{background:color-mix(in srgb,var(--accent) 16%,transparent);outline:none}
+.ac-x{color:var(--muted);font-size:.94em}
+.acr-panel{margin:0 0 16px;padding:10px 14px}
+.acr-panel summary{cursor:pointer;font-size:14px}
+.acr-hint{color:var(--muted);font-weight:400;font-size:13px}
+.acr-list{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0 4px;font-size:14px;line-height:1.45}
+.acr-list dt{font-family:var(--f-mono,monospace);font-weight:600}
+.acr-list dd{margin:0;color:var(--ink)}
+.ac-card{position:absolute;z-index:1000;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px;line-height:1.5}
+.ac-h{display:flex;align-items:center;justify-content:space-between}
+.ac-k{font-family:var(--f-mono,monospace);font-weight:700;font-size:16px;color:var(--accent)}
+.ac-close{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;padding:2px 6px}
+.ac-t{font-weight:600;margin:2px 0 6px}
+.ac-card p{margin:6px 0}
+.ac-lab{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
+.ac-f{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}
+.ac-f a{color:var(--accent)}
+.gl-bar{padding:10px 12px;margin-bottom:14px}
+.gl-search{width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg,transparent);color:var(--ink)}
+.gl-sec h3{margin:22px 0 8px}
+.gl-item{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--panel)}
+.gl-item.gl-hit{outline:2px solid var(--accent)}
+.gl-head{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+.gl-k{font-family:var(--f-mono,monospace);font-weight:700;font-size:16px;color:var(--accent)}
+.gl-t{font-weight:600;margin:2px 0 4px}
+.gl-sense+.gl-sense{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.gl-item p{margin:4px 0;line-height:1.5}
+.nav-gl a{font-weight:600}
+@media (max-width:640px){.acr-list{grid-template-columns:1fr;gap:2px}.acr-list dd{margin-bottom:6px}}
+
+/* sources (annotated copy) */
+.src-box{margin:0 0 14px;padding:10px 14px;font-size:14px;line-height:1.5}
+.src-box summary{cursor:pointer}
+.src-row{display:grid;grid-template-columns:120px 1fr;gap:10px;margin-top:8px}
+.src-k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.src-refs{margin-top:10px}.src-refs ol{margin:4px 0 0;padding-left:20px}.src-refs li{margin:3px 0}.src-refs a{color:var(--accent);word-break:break-all}
+.cq-cite{font-family:var(--f-mono,monospace);font-size:12px;color:var(--muted);margin-bottom:4px}
+@media (max-width:640px){.src-row{grid-template-columns:1fr;gap:2px}}
+/* why does it matter */
+.wm{margin:22px 0 8px;padding:14px 18px;border-left:4px solid var(--accent);border-radius:0 10px 10px 0}
+.wm h3{margin:0 0 6px;font-size:17px}
+.wm p{margin:0;line-height:1.6;max-width:72ch}
+/* drill review */
+.review{padding:16px 16px 10px;display:flex;flex-direction:column;gap:12px}
+.review[hidden]{display:none}
+.rv-title{font:700 1.15rem var(--f-display);margin:0}
+.rv-tip{background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+.rv-tip-k{font:600 .72rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.rv-tip p{margin:2px 0 0;font-size:.95rem}
+.rv-sub{font:600 .9rem var(--f-body);margin:4px 0 6px;color:var(--bad)}
+.rv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rv-item{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:9px 12px;background:var(--panel)}
+.rv-no{border-left-color:var(--bad)}.rv-miss{border-left-color:var(--hot)}.rv-ok{border-left-color:var(--good)}
+.rv-head{display:flex;gap:8px;align-items:baseline;font-weight:600}
+.rv-mark{font-family:var(--f-mono);width:1em;flex:none}
+.rv-no .rv-mark{color:var(--bad)}.rv-miss .rv-mark{color:var(--hot)}.rv-item.rv-ok .rv-mark{color:var(--good)}
+.rv-move{font-size:.88rem;color:var(--muted);margin:3px 0 0 1.5em}
+.rv-move b{color:var(--ink)}
+.rv-why{margin:4px 0 0 1.5em;font-size:.93rem;line-height:1.45}
+details.rv-right{border:0;padding:0}
+details.rv-right>summary{cursor:pointer;font:600 .9rem var(--f-body);color:var(--good);padding:6px 0;min-height:44px;display:flex;align-items:center}
+.why-btn{white-space:nowrap}
+.chip-fix{display:block;font-size:.76rem;font-weight:600;color:var(--bad);margin-top:3px}
+/* handshake diagram */
+.hs .hs-box{fill:var(--panel-2);stroke:var(--line)}
+.hs text{font-size:12px}
+.hs .hs-t{fill:var(--ink);font-weight:600;font-family:var(--f-body)}
+.hs .hs-life{stroke:var(--line);stroke-width:2;stroke-dasharray:4 4}
+.hs .hs-tag{fill:var(--accent-soft);stroke:var(--accent)}
+.hs .hs-msg line{stroke:var(--muted);stroke-width:2}
+.hs .hs-msg path{fill:var(--muted)}
+.hs .hs-msg.cur line{stroke:var(--hot);stroke-width:3}
+.hs .hs-msg.cur path{fill:var(--hot)}
+.hs .hs-msg.cur text{fill:var(--hot);font-weight:600}
+.hs .hs-done{fill:var(--good-soft);stroke:var(--good)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+
+<header class="top">
+  <div class="top-in gut">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="var(--accent)"/><path d="M6 22 C10 10, 14 10, 18 22 S26 34, 30 22 S34 14, 35 18" stroke="var(--on-accent)" stroke-width="2.4" fill="none" stroke-linecap="round"/><g fill="var(--on-accent)" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="600"><text x="7" y="11">1</text><text x="14" y="11">0</text><text x="21" y="11">1</text></g></svg>
+      <div><h1>Parallel Algorithms Study Aid</h1><span class="sub">Graduate parallel algorithms</span></div>
+    </div>
+    <label class="jump" for="jump"><span class="fld-l" style="display:block;margin-bottom:3px">Go to</span><select id="jump"></select></label>
+  </div>
+</header>
+<div class="shell gut">
+  <nav class="side" id="side" aria-label="Topics"></nav>
+  <main id="view"></main>
+</div>
+
+<script>
+try{const t=localStorage.getItem('jn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+</script>
+<script>
+'use strict';
+/* ================= utilities ================= */
+const SVGNS='http://www.w3.org/2000/svg';
+function h(tag,props,...kids){const e=document.createElement(tag);if(props)for(const k in props){const v=props[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on')&&typeof v==='function')e.addEventListener(k.slice(2),v);else if(k==='checked'||k==='selected'||k==='disabled')e[k]=!!v;else e.setAttribute(k,v===true?'':String(v));}for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+function sv(tag,attrs,...kids){const e=document.createElementNS(SVGNS,tag);if(attrs)for(const k in attrs){if(attrs[k]!=null)e.setAttribute(k,attrs[k]);}for(const c of kids.flat(9)){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const MINUS='−';
+const fs=v=>v>0?'+'+v:(v<0?MINUS+Math.abs(v):'0');
+const fnum=(x,d=3)=>{let s=(Math.abs(x)<1e-9?0:+x.toFixed(d)).toString();return s.replace('-',MINUS);};
+const xor=a=>a.reduce((p,q)=>p^q,0);
+const isPow2=p=>p>0&&(p&(p-1))===0;
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function bitsIn(s,name,min,max){const t=String(s??'').replace(/[\s,|_]/g,'');if(!t)throw new Error(`Enter ${name}.`);if(!/^[01]+$/.test(t))throw new Error(`${cap(name)} can only contain 0s and 1s.`);if(t.length<min||t.length>max)throw new Error(`${cap(name)} needs ${min===max?min:`${min} to ${max}`} bits (it has ${t.length}).`);return t;}
+function intIn(s,name,min,max){const n=Number(s);if(!Number.isInteger(n)||n<min||n>max)throw new Error(`${cap(name)} must be a whole number from ${min} to ${max}.`);return n;}
+function numIn(s,name,min,max){const n=Number(String(s).replace(MINUS,'-'));if(!Number.isFinite(n)||n<min||n>max)throw new Error(`${cap(name)} must be a number from ${min} to ${max}.`);return n;}
+function chipsIn(s,name){const toks=String(s??'').replace(/[−–]/g,'-').split(/[\s,<>()]+/).filter(Boolean);if(!toks.length)throw new Error(`Enter ${name}.`);const v=toks.map(x=>{if(/^\+?1$/.test(x))return 1;if(x==='-1')return -1;throw new Error(`${cap(name)} can only use +1 and −1 (found "${x}").`);});if(v.length<2||v.length>16)throw new Error(`${cap(name)} needs 2 to 16 chips.`);return v;}
+const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* convolutional code helpers */
+const STATES=['00','01','10','11'];
+const convOut=(G,s,b)=>{const reg=[b,+s[0],+s[1]];return G.map(g=>xor(g.map((c,j)=>c&reg[j]))).join('');};
+const convNext=(s,b)=>`${b}${s[0]}`;
+const genIn=(s,name)=>bitsIn(s,name,3,3).split('').map(Number);
+const ham=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d;};
+
+function makeTrellis(host,L,G,{metrics=false,colLabels=null}={}){
+  const colW=118,rowH=66,padL=58,padR=40,padT=42,r=17;
+  const W=padL+padR+L*colW,H=padT+3*rowH+46;
+  const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,class:'trellis',role:'img','aria-label':'Trellis diagram with states 00, 01, 10, 11'});
+  const gE=sv('g'),gO=sv('g'),gL=sv('g'),gN=sv('g'),gC=sv('g');
+  const X=t=>padL+t*colW,Y=s=>padT+STATES.indexOf(s)*rowH;
+  const edges={},bms={},outs={},nodes={},mets={},clabs=[];
+  for(let t=0;t<L;t++)for(const s of STATES)for(const b of [0,1]){
+    const ns=convNext(s,b),key=`${t}|${s}|${b}`;
+    const x1=X(t)+r,y1=Y(s),x2=X(t+1)-r,y2=Y(ns);
+    const ln=sv('line',{x1,y1,x2,y2,class:'e'});gE.append(ln);edges[key]=ln;
+    const fx=x1+(x2-x1)*0.68,fy=y1+(y2-y1)*0.68;
+    const o=sv('text',{x:fx,y:fy-6,class:'elab'},convOut(G,s,b));gL.append(o);outs[key]=o;
+    if(metrics){const bx=x1+(x2-x1)*0.3,by=y1+(y2-y1)*0.3;const g=sv('g',{class:'bm'});const tx=sv('text',{x:bx,y:by+3.6},'');g.append(sv('circle',{cx:bx,cy:by,r:8.5}),tx);gL.append(g);bms[key]={g,tx};}
+  }
+  for(let t=0;t<=L;t++)for(const s of STATES){
+    const g=sv('g',{class:'node'});g.append(sv('circle',{cx:X(t),cy:Y(s),r}),sv('text',{x:X(t),y:Y(s)+4},s));gN.append(g);nodes[`${t}|${s}`]=g;
+    if(metrics){const m=sv('text',{x:X(t),y:Y(s)-r-6,class:'pm'},'');gN.append(m);mets[`${t}|${s}`]=m;}
+  }
+  for(let t=0;t<L;t++){const tx=sv('text',{x:(X(t)+X(t+1))/2,y:H-12,class:'clab'},colLabels?colLabels[t]:'');gC.append(tx);clabs.push(tx);}
+  gC.append(sv('text',{x:6,y:padT-24,class:'ylab'},'state'));
+  svg.append(gE,gO,gL,gN,gC);
+  const wrap=h('div',{class:'scrollx'},svg);host.append(wrap);
+  return {svg,edges,bms,outs,nodes,mets,clabs,X,Y,r,gO,L};
+}
+function trellisReset(T){
+  for(const k in T.edges)T.edges[k].setAttribute('class','e');
+  for(const k in T.outs)T.outs[k].classList.remove('show');
+  for(const k in T.bms)T.bms[k].g.classList.remove('show');
+  for(const k in T.nodes)T.nodes[k].setAttribute('class','node');
+  for(const k in T.mets){T.mets[k].textContent='';T.mets[k].setAttribute('class','pm');}
+  T.clabs.forEach(c=>c.classList.remove('cur'));
+  T.gO.replaceChildren();
+}
+
+/* ================= calculators ================= */
+const CALCS=[];const defCalc=o=>CALCS.push(o);
+
+const vecInN=(s,name)=>{const v=String(s??'').replace(/[−–]/g,'-').split(/[\s,]+/).filter(Boolean).map(Number);if(v.some(x=>!Number.isFinite(x)))throw new Error(`${cap(name)} must be numbers.`);return v;};
+const lineStage=lines=>({setup(st){const L=lines.map(t=>h('div',{html:t}));st.append(h('div',{class:'calc-lines'},...L));return {L};},
+  paint(c,s){c.L.forEach((e,i)=>{e.style.opacity=i<=s.i?1:.15;e.classList.toggle('big',i===s.i&&!!s.big);});}});
+const f3=x=>fnum(x,3);
+const arr=(a,hi=[])=>`<span style="display:inline-flex;gap:3px;flex-wrap:wrap;vertical-align:middle">${a.map((x,i)=>`<span style="min-width:2.4em;text-align:center;padding:2px 4px;border:1px solid var(--line);border-radius:4px;${hi.includes(i)?'background:var(--accent-soft);border-color:var(--accent)':''}">${x}</span>`).join('')}</span>`;
+
+defCalc({id:'amdahl',group:'Performance',title:'Amdahl and Gustafson',
+  blurb:'How much faster can p processors make a program if a fraction f of it must run serially? Amdahl fixes the problem size; Gustafson lets the problem grow with p.',
+  inputs:[{id:'f',label:'Serial fraction f (0–1)',type:'number',value:'0.1',step:'any',min:0,max:1},{id:'p',label:'Processors p',type:'number',value:'16',min:1,step:'1'}],
+  presets:[{label:'10% serial, 16 cores',v:{f:'0.1',p:'16'}},{label:'10% serial, 1024 cores',v:{f:'0.1',p:'1024'}},{label:'1% serial, 1024 cores',v:{f:'0.01',p:'1024'}}],
+  build(v){const f=numIn(v.f,'serial fraction',0,1),p=intIn(v.p,'processors',1,1e9);const S=1/(f+(1-f)/p),E=S/p,lim=f>0?1/f:Infinity,G=p-f*(p-1);
+    const lines=[`Time on p processors ∝ f + (1 − f)/p = ${f3(f)} + ${f3(1-f)}/${p} = ${f3(f+(1-f)/p)}`,`Amdahl speedup S = 1 / that = <b>${f3(S)}</b>`,`Efficiency E = S/p = ${f3(E)} (${Math.round(E*100)}%)`,
+      `Upper limit as p → ∞: 1/f = ${f>0?f3(lim):'∞'}`,`Gustafson (scaled) speedup = p − f(p − 1) = <b>${f3(G)}</b>`];
+    const steps=[{t:'Split the work',n:'The serial part takes the same time no matter how many processors there are; only the parallel part is divided by p.'},{t:'Amdahl’s speedup',n:'Speedup compares the one-processor time (normalized to 1) with the p-processor time.'},
+      {t:'Efficiency',n:'Efficiency is how well each processor is used. It falls as p grows because the serial part leaves processors idle.'},{t:'The ceiling',n:'Even with infinitely many processors, the serial part remains, so speedup can never exceed 1/f. A program that is 10% serial can never run more than 10× faster.'},
+      {t:'Gustafson’s view',n:'In practice, bigger machines are used for bigger problems. If the parallel part grows with p while the serial part stays fixed, speedup grows almost linearly. Both laws are right; they answer different questions.'}].map((x,i)=>({...x,snap:{i,big:i===1||i===4}}));
+    return {steps,...lineStage(lines)};}});
+
+defCalc({id:'brent',group:'Performance',title:'Work, span and Brent’s bound',
+  blurb:'Describe a parallel algorithm by its work W (total operations) and span D (longest chain of dependent steps), then bound its running time on p processors.',
+  inputs:[{id:'n',label:'Problem size n (summing n numbers by a tree)',type:'number',value:'1024',min:2,step:'1'},{id:'p',label:'Processors p',type:'number',value:'32',min:1,step:'1'}],
+  presets:[{label:'n = 1024, p = 32',v:{n:'1024',p:'32'}},{label:'n = 1024, p = 1024',v:{n:'1024',p:'1024'}},{label:'n = 10⁶, p = 64',v:{n:'1000000',p:'64'}}],
+  build(v){const n=intIn(v.n,'n',2,1e12),p=intIn(v.p,'p',1,1e12);const W=n-1,D=Math.ceil(Math.log2(n)),lo=Math.max(W/p,D),hi=W/p+D,par=W/D;
+    const lines=[`Work W = n − 1 additions = ${W.toLocaleString()}`,`Span D = ⌈log₂ n⌉ levels = ${D}`,`Parallelism W/D = ${f3(par)}`,`Lower bound: Tₚ ≥ max(W/p, D) = ${f3(lo)}`,`Brent: Tₚ ≤ W/p + D = <b>${f3(hi)}</b>`,`Speedup ≥ W / (W/p + D) = <b>${f3(W/hi)}</b> of a possible ${Math.min(p,par).toFixed(0)}`];
+    const steps=[{t:'Work',n:'Work is what one processor would do. A good parallel algorithm should not do much more work than the best serial one (work-efficient).'},{t:'Span',n:'Span (depth) is the longest chain of steps that must happen one after another. With unlimited processors, this is the running time.'},
+      {t:'Parallelism',n:'W/D is the most processors that can be kept usefully busy. More processors than this mostly sit idle.'},{t:'Lower bound',n:'You can’t beat dividing the work evenly, and you can’t beat the span.'},
+      {t:'Brent’s theorem',n:'A greedy scheduler gets within a sum of the two lower bounds. When p is well below W/D, the W/p term dominates and speedup is nearly linear.'},{t:'Speedup',n:'Comparing with the serial time W shows how close to ideal the algorithm gets.'}].map((x,i)=>({...x,snap:{i,big:i===4}}));
+    return {steps,...lineStage(lines)};}});
+
+defCalc({id:'scan',group:'Scan & sorting',title:'Work-efficient prefix sum (Blelloch)',
+  blurb:'Compute every running total of 8 numbers in parallel: an up-sweep builds partial sums in a tree, a down-sweep pushes them back down. 2(n − 1) additions, 2·log₂ n steps.',
+  inputs:[{id:'a',label:'8 numbers',value:'3 1 7 0 4 1 6 3'}],
+  presets:[{label:'Default',v:{a:'3 1 7 0 4 1 6 3'}},{label:'All ones',v:{a:'1 1 1 1 1 1 1 1'}},{label:'1 to 8',v:{a:'1 2 3 4 5 6 7 8'}}],
+  build(v){const a=vecInN(v.a,'input');if(a.length!==8)throw new Error('Enter exactly 8 numbers.');const x=[...a],n=8,lines=[`Input ${arr(x)}`],steps=[{t:'Input',n:'Goal: an exclusive scan, where position i holds the sum of everything before it.'}];
+    for(let d=1;d<n;d*=2){const hi=[];for(let i=2*d-1;i<n;i+=2*d){x[i]+=x[i-d];hi.push(i);}lines.push(`Up-sweep, stride ${d}: ${arr(x,hi)}`);steps.push({t:`Up-sweep stride ${d}`,n:`In parallel, each highlighted cell adds the cell ${d} to its left. Each level halves the number of active additions.`});}
+    x[n-1]=0;lines.push(`Clear the root: ${arr(x,[n-1])}`);steps.push({t:'Clear the root',n:'The last cell now holds the total; replace it with 0, the identity, to start the down-sweep.'});
+    for(let d=n/2;d>=1;d/=2){const hi=[];for(let i=2*d-1;i<n;i+=2*d){const t=x[i-d];x[i-d]=x[i];x[i]+=t;hi.push(i-d,i);}lines.push(`Down-sweep, stride ${d}: ${arr(x,hi)}`);steps.push({t:`Down-sweep stride ${d}`,n:'Each pair swaps: the left child gets the parent’s value, the right child gets parent + old left child.'});}
+    lines.push(`<b>Exclusive scan</b> ${arr(x)} · inclusive = add the input: ${arr(x.map((y,i)=>y+a[i]))}`);steps.push({t:'Result',n:'2(n − 1) additions in total, the same order as the serial loop, but only 2·log₂ n parallel steps.'});
+    return {steps:steps.map((s,i)=>({...s,snap:{i,big:i===steps.length-1}})),...lineStage(lines)};}});
+
+defCalc({id:'bitonic',group:'Scan & sorting',title:'Bitonic sort of 8 numbers',
+  blurb:'A sorting network: a fixed pattern of compare-exchange operations that runs in log₂ n·(log₂ n + 1)/2 parallel stages, whatever the input.',
+  inputs:[{id:'a',label:'8 numbers',value:'5 2 8 1 7 3 6 4'}],
+  presets:[{label:'Default',v:{a:'5 2 8 1 7 3 6 4'}},{label:'Reversed',v:{a:'8 7 6 5 4 3 2 1'}},{label:'Already sorted',v:{a:'1 2 3 4 5 6 7 8'}}],
+  build(v){const a=vecInN(v.a,'input');if(a.length!==8)throw new Error('Enter exactly 8 numbers.');const x=[...a],n=8,lines=[`Input ${arr(x)}`],steps=[{t:'Input',n:'Each stage below does 4 compare-exchanges at once, one per processor pair.'}];
+    for(let k=2;k<=n;k*=2)for(let j=k/2;j>=1;j/=2){const hi=[];for(let i=0;i<n;i++){const l=i^j;if(l>i){const up=(i&k)===0;if((up&&x[i]>x[l])||(!up&&x[i]<x[l])){[x[i],x[l]]=[x[l],x[i]];hi.push(i,l);}}}
+      lines.push(`k = ${k}, j = ${j}: ${arr(x,hi)}`);steps.push({t:`Merge size ${k}, distance ${j}`,n:k<n?`Build bitonic runs: blocks of ${k} are sorted alternately up and down so that pairs of them form bitonic sequences (up then down). Highlighted cells swapped.`:`Final bitonic merge: compare elements ${j} apart; each pass halves the distance until everything is in order. Highlighted cells swapped.`});}
+    lines.push(`<b>Sorted</b> ${arr(x)}`);steps.push({t:'Sorted',n:'6 stages for 8 numbers. The comparisons never depend on the data, which is why sorting networks suit GPUs and hardware.'});
+    return {steps:steps.map((s,i)=>({...s,snap:{i,big:i===steps.length-1}})),...lineStage(lines)};}});
+
+defCalc({id:'comm',group:'Communication',title:'Cost of collective communication',
+  blurb:'Each message costs a start-up time tₛ plus t_w per word. Compare common collective operations on p processors.',
+  inputs:[{id:'op',label:'Operation',type:'select',value:'bcast-hc',options:[['bcast-hc','One-to-all broadcast (hypercube)'],['bcast-ring','One-to-all broadcast (ring, naive)'],['a2a-ring','All-to-all broadcast (ring)'],['a2a-hc','All-to-all broadcast (hypercube)'],['allred-hc','All-reduce (hypercube)']]},
+    {id:'p',label:'Processors p',type:'number',value:'8',min:2,step:'1'},{id:'m',label:'Message size m (words)',type:'number',value:'100',min:1,step:'1'},{id:'ts',label:'tₛ start-up',type:'number',value:'50',step:'any'},{id:'tw',label:'t_w per word',type:'number',value:'1',step:'any'}],
+  presets:[{label:'Broadcast, hypercube',v:{op:'bcast-hc'}},{label:'Broadcast, naive ring',v:{op:'bcast-ring'}},{label:'All-to-all, ring',v:{op:'a2a-ring'}},{label:'All-to-all, hypercube',v:{op:'a2a-hc'}}],
+  build(v){const p=intIn(v.p,'p',2,1e9),m=intIn(v.m,'m',1,1e12),ts=numIn(v.ts,'tₛ',0,1e12),tw=numIn(v.tw,'t_w',0,1e12),lg=Math.ceil(Math.log2(p));
+    const F={'bcast-hc':[`(tₛ + t_w·m)·log₂ p`,(ts+tw*m)*lg,'Recursive doubling: in each of log₂ p rounds, everyone who has the data sends it across one dimension, doubling the number of holders.'],
+      'bcast-ring':[`(tₛ + t_w·m)·(p − 1)`,(ts+tw*m)*(p-1),'Passing the message along the ring one neighbour at a time takes p − 1 rounds. Recursive doubling (log₂ p rounds) is much faster.'],
+      'a2a-ring':[`(tₛ + t_w·m)·(p − 1)`,(ts+tw*m)*(p-1),'Each round, everyone forwards the newest message to the next node; after p − 1 rounds everyone has all p messages.'],
+      'a2a-hc':[`tₛ·log₂ p + t_w·m·(p − 1)`,ts*lg+tw*m*(p-1),'Only log₂ p rounds, but the messages double in size each round, so the total data moved is still m(p − 1) words per node.'],
+      'allred-hc':[`(tₛ + t_w·m)·log₂ p`,(ts+tw*m)*lg,'Exchange and combine across each dimension; after log₂ p rounds every node holds the full reduction.']}[v.op];
+    const lines=[`Formula: ${F[0]}`,`p = ${p}, log₂ p = ${lg}, m = ${m}, tₛ = ${ts}, t_w = ${tw}`,`Time = <b>${f3(F[1])}</b>`];
+    const steps=[{t:'The cost model',n:'tₛ is paid once per message (latency); t_w per word (bandwidth). Fewer, larger messages save start-ups.'},{t:'Plug in',n:F[2]},{t:'Total',n:'Try the other operations: the number of rounds and the amount of data per round are what separate good and bad algorithms.'}].map((x,i)=>({...x,snap:{i,big:i===2}}));
+    return {steps,...lineStage(lines)};}});
+
+
+/* ================= drills ================= */
+const DRILLS=[];
+const match=(id,title,lec,prompt,pairs,o={})=>DRILLS.push({id,title,lec,prompt,kind:'match',items:pairs.map(p=>p[0]),slots:pairs.map(p=>({label:p[1],answer:[p[0]]})),...o});
+const sortD=(id,title,lec,prompt,buckets,items)=>DRILLS.push({id,title,lec,prompt,kind:'sort',items:items.map(x=>x[0]),slots:buckets.map((b,i)=>({label:b,multi:true,answer:items.filter(x=>x[1]===i).map(x=>x[0])}))});
+const order=(id,title,lec,prompt,items)=>DRILLS.push({id,title,lec,prompt,kind:'order',items:[...items],slots:items.map((x,i)=>({label:String(i+1),answer:[x]}))});
+
+
+match('pram','PRAM variants','','Match each PRAM model with its memory rule.',[['EREW','No two processors may read or write the same cell at the same time'],['CREW','Many may read one cell together; writes must be exclusive'],['CRCW (common)','Simultaneous writes allowed only if all write the same value'],['CRCW (priority)','When several write, the lowest-numbered processor wins']]);
+match('flynn','Flynn’s taxonomy','','Match each class with an example.',[['SISD','A classic single-core processor'],['SIMD','GPU lanes or vector units: one instruction on many data'],['MISD','Rare: several instructions on one data stream (e.g. redundant flight computers)'],['MIMD','Multicore CPUs and clusters running independent programs']]);
+match('decomposition','Decomposition techniques','','Match each technique with an example.',[['Recursive decomposition','Quicksort: split, then sort the halves in parallel'],['Data decomposition','Each processor owns a block of a big matrix'],['Exploratory decomposition','Searching different branches of a puzzle’s state space'],['Speculative decomposition','Start both branches of a switch before knowing which one is needed']]);
+match('metrics','Performance metrics','','Match each metric with its definition.',[['Speedup','Serial time ÷ parallel time'],['Efficiency','Speedup ÷ number of processors'],['Cost','Processors × parallel time'],['Work','Total operations performed by all processors'],['Span (depth)','Longest chain of dependent operations'],['Isoefficiency','How fast the problem must grow with p to keep efficiency constant']]);
+match('collectives','Collective operations','','Match each operation with what it does.',[['One-to-all broadcast','One node sends the same data to everyone'],['All-to-one reduction','Combine everyone’s data (e.g. a sum) at one node'],['All-to-all broadcast','Every node sends its data to every other node'],['Scatter','One node sends a different piece to each node'],['Gather','Each node’s piece is collected at one node'],['All-reduce','Everyone ends up with the combined result']]);
+order('cannon','Cannon’s matrix multiplication','','Put the steps of Cannon’s algorithm on a √p × √p grid in order.',['Split A and B into √p × √p blocks, one pair per processor','Initial alignment: shift row i of A left by i, column j of B up by j','Multiply the local blocks and add to C','Shift A one step left and B one step up (with wrap-around)','Repeat multiply-and-shift √p times in total']);
+match('pitfalls','Shared-memory pitfalls','','Match each problem with its cause.',[['Race condition','Unsynchronized accesses to shared data, at least one a write'],['Deadlock','Threads wait for each other’s locks in a cycle'],['False sharing','Different variables share one cache line, so caches keep invalidating it'],['Load imbalance','Some processors get much more work and the rest wait'],['Lock contention','Many threads queue for the same lock']]);
+sortD('graph-algos','Easy or hard to parallelize?','','Sort each graph algorithm or step by how naturally it parallelizes.',['Parallel-friendly','Inherently sequential part'],[['Relaxing all edges of one BFS frontier',0],['Bellman–Ford edge relaxations within one round',0],['Finding the minimum edge for each vertex (Borůvka)',0],['Matrix-based all-pairs shortest paths (Floyd–Warshall inner loops)',0],['Dijkstra: picking the next closest vertex one at a time',1],['Depth-first search order',1]]);
+
+
+/* ================= explanations for every drill ================= */
+
+const WHY={
+'pram':{tip:'Read the letters: Exclusive or Concurrent Read, Exclusive or Concurrent Write. More concurrency = stronger model = faster algorithms.',why:{
+ 'EREW':'The weakest and most realistic; algorithms must avoid any shared access, e.g. by making copies first.',
+ 'CREW':'Concurrent reads are easy to support in hardware, so this is the most common model for designing algorithms.',
+ 'CRCW (common)':'Lets you compute an OR of n bits in O(1) time: everyone with a 1 writes 1.',
+ 'CRCW (priority)':'The strongest variant; it can find the minimum of n numbers in O(1) time with enough processors.'}},
+'flynn':{tip:'Count instruction streams and data streams: single or multiple of each.',why:{
+ 'SISD':'One instruction stream on one data stream: the von Neumann baseline.',
+ 'SIMD':'Very efficient for regular data such as images and matrices; branches that differ between lanes cost time.',
+ 'MISD':'Almost never built; fault-tolerant systems that compute the same thing several ways are the usual example.',
+ 'MIMD':'The most general and most common for parallel computers today.'}},
+'decomposition':{tip:'Recursive splits the problem, data splits the data, exploratory splits the search, speculative bets on the future.',why:{
+ 'Recursive decomposition':'Divide-and-conquer naturally creates independent subproblems.',
+ 'Data decomposition':'The most common technique: partition the input or output data and give each part an owner.',
+ 'Exploratory decomposition':'Parallel search can finish much earlier (or later) than serial search, so speedup can even be superlinear.',
+ 'Speculative decomposition':'Wastes work if the guess is wrong, but hides waiting time when it is right.'}},
+'metrics':{tip:'Speedup and efficiency compare with serial; cost, work and span describe the algorithm; isoefficiency describes scalability.',why:{
+ 'Speedup':'Ideal is p; Amdahl’s law limits it when part of the work is serial.',
+ 'Efficiency':'1 (100%) means every processor is always doing useful work.',
+ 'Cost':'A cost-optimal algorithm has cost proportional to the best serial time.',
+ 'Work':'Work-efficient algorithms do about the same work as the best serial algorithm.',
+ 'Span (depth)':'The running time with unlimited processors; Brent’s theorem combines it with work.',
+ 'Isoefficiency':'A slow-growing isoefficiency function means the algorithm scales well.'}},
+'collectives':{tip:'Broadcast and scatter go out from one node; reduction and gather come in to one node; the “all” versions leave the result everywhere.',why:{
+ 'One-to-all broadcast':'E.g. sending parameters to every worker; log₂ p rounds on a hypercube.',
+ 'All-to-one reduction':'The dual of broadcast: the same tree run in reverse, combining on the way.',
+ 'All-to-all broadcast':'Everyone needs everyone’s data, e.g. in some matrix-vector algorithms.',
+ 'Scatter':'Like broadcast, but each node gets its own piece.',
+ 'Gather':'The reverse of scatter.',
+ 'All-reduce':'Used every step in data-parallel deep learning to sum gradients across GPUs.'}},
+'cannon':{tip:'Skew once, then multiply-and-shift √p times. The skew lines up blocks that belong together.',why:{
+ 'Split A and B into √p × √p blocks, one pair per processor':'Each processor owns one block of A, B and C.',
+ 'Initial alignment: shift row i of A left by i, column j of B up by j':'After skewing, processor (i, j) holds A(i, k) and B(k, j) for the same k, so it can multiply.',
+ 'Multiply the local blocks and add to C':'Each step contributes one term of C(i, j) = Σ A(i, k)·B(k, j).',
+ 'Shift A one step left and B one step up (with wrap-around)':'Brings the next matching pair of blocks to every processor, using only neighbour communication.',
+ 'Repeat multiply-and-shift √p times in total':'After √p steps every term of the sum has been added. Memory per processor stays constant.'}},
+'pitfalls':{tip:'Correctness bugs (races, deadlock) versus performance bugs (false sharing, imbalance, contention).',why:{
+ 'Race condition':'The result depends on timing; fix with locks, atomics or by not sharing.',
+ 'Deadlock':'Fix by always taking locks in the same order.',
+ 'False sharing':'The variables are independent, but the hardware moves whole cache lines; padding fixes it.',
+ 'Load imbalance':'The slowest processor sets the pace; dynamic scheduling or work stealing helps.',
+ 'Lock contention':'Serializes the program around the lock; use finer-grained locks or local accumulation.'}},
+'graph-algos':{tip:'Steps that treat many vertices or edges independently parallelize well; steps that depend on the previous single choice do not.',why:{
+ 'Relaxing all edges of one BFS frontier':'All frontier vertices can be expanded at once; the number of levels sets the span.',
+ 'Bellman–Ford edge relaxations within one round':'All edges can be relaxed in parallel within a round.',
+ 'Finding the minimum edge for each vertex (Borůvka)':'Each vertex chooses independently, which is why Borůvka is the classic parallel MST algorithm.',
+ 'Matrix-based all-pairs shortest paths (Floyd–Warshall inner loops)':'For a fixed k, all (i, j) updates are independent.',
+ 'Dijkstra: picking the next closest vertex one at a time':'Each choice depends on the last, so parallel versions work on the edges of each chosen vertex or relax several vertices at once (Δ-stepping).',
+ 'Depth-first search order':'DFS order is believed to be inherently sequential (P-complete for lexicographic DFS).'}},
+};
+
+
+/* ================= pictures for every drill ================= */
+const PIC=(()=>{
+const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const T=(x,y,t,c='',a='middle')=>{const ls=String(t).split('\n');const dy=c.includes('sm')?17:21;const y0=y-(ls.length-1)*dy/2;
+  return `<text x="${x}" y="${y0}" class="${c}" text-anchor="${a}" dominant-baseline="middle">${ls.map((l,i)=>`<tspan x="${x}" ${i?`dy="${dy}"`:''}>${E(l)}</tspan>`).join('')}</text>`;};
+const R=(x,y,w,h,c='k',r=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${c}"/>`;
+const B=(x,y,w,h,t,c='k',tc='')=>R(x,y,w,h,c)+T(x+w/2,y+h/2,t,tc);
+const A=(x1,y1,x2,y2,c='',lab='',lx=0,ly=-12)=>{const an=Math.atan2(y2-y1,x2-x1),L=11,hx=x2-L*Math.cos(an),hy=y2-L*Math.sin(an),p=(s)=>[hx+6*Math.cos(an+s*Math.PI/2),hy+6*Math.sin(an+s*Math.PI/2)];
+  const [a1,a2]=[p(1),p(-1)];return `<line x1="${x1}" y1="${y1}" x2="${hx}" y2="${hy}" class="ln ${c}"/><polygon points="${x2},${y2} ${a1} ${a2}" class="hd ${c}"/>`+(lab?T((x1+x2)/2+lx,(y1+y2)/2+ly,lab,'sm'):'');};
+const L=(x1,y1,x2,y2,c='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ln ${c}"/>`;
+const C=(cx,cy,r,c='k')=>`<circle cx="${cx}" cy="${cy}" r="${r}" class="${c}"/>`;
+const P=(d,c='k')=>`<path d="${d}" class="${c}"/>`;
+const S=(h,body,label)=>`<svg class="dg" viewBox="0 0 640 ${h}" role="img" aria-label="${E(label)}">${body}</svg>`;
+const phone=(x,y,c='k')=>R(x-11,y-18,22,36,c,4)+`<line x1="${x-4}" y1="${y+12}" x2="${x+4}" y2="${y+12}" class="ln"/>`;
+const ap=(x,y,lab='AP',c='a')=>R(x-28,y-14,56,28,c,6)+L(x-14,y-14,x-20,y-30)+L(x+14,y-14,x+20,y-30)+T(x,y,lab,'b');
+const lock=(x,y,c='a',open=false)=>R(x-11,y-4,22,17,c,3)+P(open?`M${x-7} ${y-4} v-8 a7 7 0 0 1 14 0 v-2`:`M${x-7} ${y-4} v-6 a7 7 0 0 1 14 0 v6`,'ln');
+const D={};
+
+D['pram']=S(240,[0,1,2,3].map(i=>B(60+i*140,30,90,40,'P'+(i+1),'a','b')).join('')+R(40,150,560,50,'k',8)+T(320,175,'shared memory','b')+
+  A(105,70,200,150,'lng')+A(245,70,215,150,'lng')+A(385,70,420,150,'lnr')+A(525,70,440,150,'lnr')+T(170,226,'two reads of one cell: fine on CREW','sm')+T(470,226,'two writes to one cell: needs CRCW','sm'),'PRAM processors sharing memory');
+D['flynn']=S(250,[['SISD','one instruction,\none data'],['SIMD','one instruction,\nmany data'],['MISD','many instructions,\none data'],['MIMD','many instructions,\nmany data']].map(([t,s],i)=>{const x=20+(i%2)*310,y=20+Math.floor(i/2)*115;return R(x,y,290,100,i===1||i===3?'a':'k',10)+T(x+145,y+32,t,'b')+T(x+145,y+68,s,'sm');}).join(''),'Flynn’s taxonomy');
+D['decomposition']=S(250,B(250,20,140,36,'problem','h','sm')+A(300,56,170,96)+A(340,56,470,96)+B(100,96,140,36,'half','a','sm')+B(400,96,140,36,'half','a','sm')+T(320,150,'recursive: split, solve halves in parallel','sm')+
+  [0,1,2,3].map(i=>R(120+i*100,180,90,40,['a','h','g','k'][i],4)+T(165+i*100,200,'P'+(i+1),'sm')).join('')+T(320,236,'data: each processor owns a block','sm'),'Recursive and data decomposition');
+D['metrics']=S(260,(()=>{const X=p=>60+p*30,Y=s=>230-s*12;return L(60,230,600,230)+L(60,230,60,30)+P(`M${X(1)} ${Y(1)} L${X(16)} ${Y(16)}`,'ln lng')+
+  P((()=>{let d='';for(let p=1;p<=18;p++){const s=1/(0.1+0.9/p);d+=(p>1?'L':'M')+X(p)+' '+Y(s);}return d;})(),'ln lnh')+T(X(16)+10,Y(16)-4,'ideal: S = p','sm','start')+T(X(16),Y(1/(0.1+0.9/16))+20,'Amdahl, f = 0.1','sm')+T(600,248,'processors p','sm','end')+T(40,30,'S','sm');})(),'Speedup against processors');
+D['collectives']=S(260,[0,1,2,3].map(i=>C(80+i*60,60,16,i===0?'h':'h')).join('')+T(170,24,'broadcast','b')+A(96,60,124,60)+A(156,60,184,60)+A(216,60,244,60)+
+  [0,1,2,3].map(i=>C(400+i*60,60,16,i===0?'a':'k')).join('')+T(490,24,'reduction (sum)','b')+A(564,60,536,60)+A(504,60,476,60)+A(444,60,416,60)+T(400,60,'Σ','b')+
+  [0,1,2,3].map(i=>C(80+i*60,180,16,['h','a','g','r'][i])).join('')+T(170,140,'scatter: a piece each','b')+[0,1,2,3].map(i=>C(400+i*60,180,16,'g')).join('')+T(490,140,'all-reduce: everyone gets Σ','b')+T(320,240,'arrows are drawn as a chain; real algorithms use a tree in log₂ p rounds','sm'),'Collective operations');
+D['cannon']=S(270,[0,1,2].map(i=>[0,1,2].map(j=>R(40+j*60,40+i*60,56,56,'a',4)+T(68+j*60,68+i*60,`A${i}${(i+j)%3}`,'sm')).join('')).join('')+T(130,236,'A after skew: row i shifted left by i','sm')+
+  [0,1,2].map(i=>[0,1,2].map(j=>R(360+j*60,40+i*60,56,56,'h',4)+T(388+j*60,68+i*60,`B${(i+j)%3}${j}`,'sm')).join('')).join('')+T(450,236,'B after skew: column j shifted up by j','sm')+T(320,262,'cell (i, j) now holds A(i,k) and B(k,j) with the same k','sm'),'Cannon’s alignment');
+D['pitfalls']=S(250,B(40,40,120,40,'thread 1','a','sm')+B(40,160,120,40,'thread 2','h','sm')+B(260,100,120,40,'count = 5','k','sm')+A(160,60,260,110,'lna','read 5',0,-10)+A(160,180,260,130,'lnh','read 5',0,14)+
+  T(500,80,'both add 1 and write 6','sm')+T(500,110,'one update is lost','sm')+T(500,150,'= race condition','b')+T(320,236,'fix: a lock or an atomic increment','sm'),'A race condition');
+D['graph-algos']=S(240,[[90,120],[190,60],[190,180],[300,60],[300,180],[410,120]].map(([x,y],i)=>C(x,y,18,i===0?'h':i<3?'a':'k')).join('')+L(108,112,172,68)+L(108,128,172,172)+L(208,60,282,60)+L(208,180,282,180)+L(318,66,392,112)+L(318,174,392,128)+
+  T(510,80,'BFS: the whole frontier','sm')+T(510,104,'(teal) expands at once','sm')+T(510,150,'Dijkstra: one vertex','sm')+T(510,174,'at a time','sm'),'Level-by-level BFS');
+
+
+return D;})();
+
+/* ================= drill engine ================= */
+let rngSeed=7;const rnd=()=>{rngSeed=(rngSeed*16807)%2147483647;return rngSeed/2147483647;};
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+function mountDrill(D,host){
+  host.replaceChildren();
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},`${CITED?D.lec+' · ':''}drag & drop`),h('h2',null,D.title),h('p',{class:'lede'},D.prompt)));
+  const items=D.items.map((label,i)=>({id:`${D.id}-${i}`,label}));
+  const score=h('span',{class:'score'},'');
+  const bar=h('div',{class:'panel dbar'},h('button',{class:'btn primary',type:'button',onclick:check},'Check'),h('button',{class:'btn',type:'button',onclick:reveal},'Show answers'),h('button',{class:'btn',type:'button',onclick:()=>reset(true)},'Shuffle & reset'),h('span',{class:'spacer'}),score,h('button',{class:'btn why-btn',type:'button',onclick:()=>{if(rev.hidden)check();rev.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'});}},'Why? ↓'));
+  const pool=h('div',{class:'pool','data-zone':'pool',role:'list','aria-label':'Cards to place'});
+  const slotsEl=h('div',{class:'slots'+(D.kind==='order'?' order':'')});
+  const zones=[];let lastGroup=null;
+  D.slots.forEach((s,i)=>{if(s.group&&s.group!==lastGroup){slotsEl.append(h('div',{class:'slot-grp'},s.group,s.sub?h('span',null,s.sub):null));lastGroup=s.group;}
+    const z=h('div',{class:'zone','data-zone':String(i),tabindex:'0',role:'button','aria-label':`Drop zone: ${s.label}`});zones.push(z);slotsEl.append(h('div',{class:'slot'},h('div',{class:'slot-l'},s.label),z));});
+  const hint=h('p',{class:'dhint'},'Drag a card onto a box, or tap a card and then tap a box. Tap a placed card to send it back.');
+  const rev=h('section',{class:'review panel',hidden:true,'aria-live':'polite'});
+  const peek=PIC[D.id]?h('details',{class:'pic-peek'},h('summary',null,'See the picture (it shows the answers)'),h('div',{class:'pic-box dg-wrap',html:PIC[D.id]})):null;
+  host.append(h('div',{class:'drill'},bar,hint,peek,pool,slotsEl,rev));
+  const chips={};let selected=null,suppress=false;
+  for(const it of items){const c=h('button',{class:'chip',type:'button','aria-pressed':'false','data-id':it.id},it.label);chips[it.id]=c;
+    c.addEventListener('click',()=>{if(suppress)return;if(c.parentElement!==pool&&selected!==it.id){moveTo(it.id,pool);return;}select(selected===it.id?null:it.id);});
+    c.addEventListener('pointerdown',e=>startDrag(e,it.id));}
+  const zoneEl=z=>z==='pool'?pool:zones[+z];
+  function select(id){selected=id;for(const k in chips)chips[k].setAttribute('aria-pressed',String(k===id));}
+  function clearMarks(){for(const k in chips){chips[k].classList.remove('ok','no');chips[k].querySelector('.chip-fix')?.remove();}score.textContent='';score.className='score';rev.hidden=true;rev.replaceChildren();}
+  function moveTo(id,zone){const chip=chips[id],from=chip.parentElement;const slot=zone===pool?null:D.slots[zones.indexOf(zone)];
+    if(slot&&!slot.multi){const occ=[...zone.children].find(x=>x!==chip);if(occ)from.append(occ);}
+    zone.append(chip);select(null);clearMarks();}
+  [pool,...zones].forEach(z=>{z.addEventListener('click',e=>{if(e.target!==z)return;if(selected)moveTo(selected,z);});z.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===z&&selected){e.preventDefault();moveTo(selected,z);}});});
+  let drag=null;
+  function startDrag(e,id){if(e.pointerType==='mouse'&&e.button!==0)return;const chip=chips[id],r=chip.getBoundingClientRect();drag={id,chip,sx:e.clientX,sy:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,ghost:null,pid:e.pointerId,over:null};try{chip.setPointerCapture(e.pointerId);}catch(_){}
+    chip.addEventListener('pointermove',onMove);chip.addEventListener('pointerup',onUp);chip.addEventListener('pointercancel',onCancel);}
+  function zoneAt(x,y){const el=document.elementFromPoint(x,y);return el?el.closest('[data-zone]'):null;}
+  function onMove(e){if(!drag||e.pointerId!==drag.pid)return;if(!drag.ghost){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;const g=drag.chip.cloneNode(true);g.classList.add('ghost');g.classList.remove('ok','no');g.removeAttribute('aria-pressed');g.style.width=drag.w+'px';document.body.append(g);drag.ghost=g;drag.chip.classList.add('dragging');}
+    drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';const z=zoneAt(e.clientX,e.clientY);if(z!==drag.over){if(drag.over)drag.over.classList.remove('over');if(z&&host.contains(z))z.classList.add('over');drag.over=z;}}
+  function finish(){if(!drag)return;const c=drag.chip;c.removeEventListener('pointermove',onMove);c.removeEventListener('pointerup',onUp);c.removeEventListener('pointercancel',onCancel);if(drag.ghost){drag.ghost.remove();c.classList.remove('dragging');suppress=true;setTimeout(()=>suppress=false,0);}if(drag.over)drag.over.classList.remove('over');drag=null;}
+  function onUp(e){if(!drag)return;if(drag.ghost){const z=zoneAt(e.clientX,e.clientY);if(z&&host.contains(z))moveTo(drag.id,z);}finish();}
+  function onCancel(){finish();}
+  function check(){let ok=0;const total=items.length;
+    D.slots.forEach((s,i)=>{const want=[...s.answer];[...zones[i].children].forEach(c=>{const lab=items.find(x=>x.id===c.dataset.id).label;const k=want.indexOf(lab);if(k>=0){want.splice(k,1);c.classList.add('ok');c.classList.remove('no');ok++;}else{c.classList.add('no');c.classList.remove('ok');}});});
+    [...pool.children].forEach(c=>c.classList.remove('ok','no'));
+    score.textContent=`${ok} / ${total} correct${pool.children.length?` · ${pool.children.length} not placed`:''}`;score.className='score '+(ok===total?'good':ok>=total/2?'mid':'');
+    buildReview(ok===total);}
+  function slotName(i){const s=D.slots[i];return D.kind==='order'?`position ${s.label}`:(s.group?`${s.group}: ${s.label}`:s.label);}
+  function buildReview(all){const W=WHY[D.id]||{};const wrong=[],right=[],missing=[];
+    for(const k in chips)chips[k].querySelector('.chip-fix')?.remove();
+    zones.forEach((z,i)=>[...z.children].forEach(c=>{if(!c.classList.contains('no'))return;const lab=items.find(x=>x.id===c.dataset.id).label;
+      const t=D.kind==='fields'?`→ ${D.slots[i].answer[0]} goes here`:`→ ${D.slots.map((s,j)=>s.answer.includes(lab)?(D.kind==='order'?`position ${s.label}`:s.label):null).filter(Boolean).join(' or ')}`;
+      c.append(h('span',{class:'chip-fix'},t));}));
+    if(D.kind==='fields'){D.slots.forEach((s,i)=>{const c=zones[i].firstElementChild;const got=c?items.find(x=>x.id===c.dataset.id).label:null;const e={card:slotName(i),where:s.answer[0],got,why:(W.slots||[])[i]};(got===s.answer[0]?right:got?wrong:missing).push(e);});}
+    else{for(const it of items){const c=chips[it.id],par=c.parentElement;const homes=D.slots.map((s,i)=>s.answer.includes(it.label)?i:-1).filter(i=>i>=0);
+      const e={card:it.label,where:homes.map(slotName).join(' or '),why:(W.why||{})[it.label]};
+      if(par===pool)missing.push(e);else{const zi=zones.indexOf(par);e.got=slotName(zi);(c.classList.contains('ok')?right:wrong).push(e);}}}
+    const row=(e,kind)=>h('li',{class:'rv-item rv-'+kind},h('div',{class:'rv-head'},h('span',{class:'rv-mark','aria-hidden':'true'},kind==='ok'?'✓':kind==='no'?'✗':'○'),h('span',{class:'rv-card'},e.card)),
+      kind==='ok'?null:h('div',{class:'rv-move'},kind==='no'?[h('span',null,D.kind==='fields'?`You put ${e.got}. Correct: `:`You put it in ${e.got}. It goes in `),h('b',null,e.where),'.']:[h('span',null,D.kind==='fields'?'Empty. Correct: ':'Not placed. It goes in '),h('b',null,e.where),'.']),
+      kind==='ok'&&D.kind!=='fields'?h('div',{class:'rv-move'},h('span',null,'In '),h('b',null,e.where)):(kind==='ok'?h('div',{class:'rv-move'},h('b',null,e.where)):null),
+      e.why?h('p',{class:'rv-why'},e.why):null);
+    rev.replaceChildren(...[h('h3',{class:'rv-title',id:`rv-${D.id}`},all?'All correct. Here is why.':'Why each answer goes where it does'),
+      W.tip?h('div',{class:'rv-tip'},h('span',{class:'rv-tip-k'},'Remember'),h('p',null,W.tip),PIC[D.id]?h('div',{class:'dg-wrap',html:PIC[D.id]}):null):null,
+      wrong.length||missing.length?h('div',null,h('h4',{class:'rv-sub'},`To fix (${wrong.length+missing.length})`),h('ul',{class:'rv-list'},...wrong.map(e=>row(e,'no')),...missing.map(e=>row(e,'miss')))):null,
+      right.length?h('details',{class:'rv-right',open:all||null},h('summary',null,`What you got right (${right.length}), and why`),h('ul',{class:'rv-list'},...right.map(e=>row(e,'ok')))):null].filter(Boolean));
+    rev.hidden=false;}
+  function reveal(){for(const id in chips)pool.append(chips[id]);D.slots.forEach((s,i)=>{for(const lab of s.answer){const c=[...pool.children].find(x=>items.find(y=>y.id===x.dataset.id).label===lab);if(c)zones[i].append(c);}});select(null);check();}
+  function reset(sh){clearMarks();select(null);const order_=sh?shuffle(items):items;pool.replaceChildren(...order_.map(x=>chips[x.id]));}
+  reset(true);
+  return {check,reveal,items,zones,pool};
+}
+
+/* ================= calc player ================= */
+let current=null;
+function mountCalc(def,host){
+  host.replaceChildren();
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},`${CITED?def.lec+' · ':''}step-through`),h('h2',null,def.title),h('p',{class:'lede'},def.blurb)));
+  const ctls={};const fields=h('div',{class:'fields'});
+  for(const inp of def.inputs){const id=`in-${def.id}-${inp.id}`;let ctl,extra=null;
+    if(inp.type==='select'){ctl=h('select',{id},inp.options.map(([v,l])=>h('option',{value:v,selected:String(v)===String(inp.value)},l)));}
+    else if(inp.type==='check'){ctl=h('input',{id,type:'checkbox',checked:!!inp.value});}
+    else if(inp.type==='range'){ctl=h('input',{id,type:'range',min:inp.min,max:inp.max,step:inp.step,value:inp.value});extra=h('span',{class:'rangev'},String(inp.value));ctl.addEventListener('input',()=>extra.textContent=ctl.value);}
+    else ctl=h('input',{id,type:inp.type||'text',value:inp.value,class:inp.cls||null,min:inp.min??null,max:inp.max??null,step:inp.step??null,autocomplete:'off',spellcheck:'false'});
+    ctls[inp.id]={ctl,extra,inp};
+    ctl.addEventListener('change',run);
+    if(inp.type==='check')fields.append(h('label',{class:'fld fld-check',for:id},ctl,h('span',{class:'fld-l'},inp.label)));
+    else fields.append(h('label',{class:'fld',for:id},h('span',{class:'fld-l'},inp.label),extra?h('span',{class:'rangebox'},ctl,extra):ctl));}
+  const read=()=>{const v={};for(const k in ctls){const {ctl,inp}=ctls[k];v[k]=inp.type==='check'?ctl.checked:ctl.value;}return v;};
+  const setVals=vals=>{for(const k in vals){const c=ctls[k];if(!c)continue;if(c.inp.type==='check')c.ctl.checked=!!vals[k];else c.ctl.value=vals[k];if(c.extra)c.extra.textContent=c.ctl.value;}};
+  const presets=h('div',{class:'presets'},h('span',{class:'lbl'},'Examples'),(def.presets||[]).map(p=>h('button',{class:'pre',type:'button',onclick:()=>{setVals(p.v);run();}},p.label)));
+  const err=h('div',{class:'err',role:'alert'});err.hidden=true;
+  const form=h('form',{class:'panel inputs',onsubmit:e=>{e.preventDefault();run();}},fields,h('div',{class:'row-acts'},h('button',{class:'btn primary',type:'submit'},'Restart steps'),presets),err);
+  const stage=h('div',{class:'panel stage','aria-live':'off'});
+  const noteK=h('div',{class:'note-k'}),noteT=h('div',{class:'note-t'}),noteP=h('p');
+  const icon=p=>h('span',{html:`<svg viewBox="0 0 16 16"><path d="${p}"/></svg>`,style:'display:inline-flex'});
+  const bFirst=h('button',{class:'btn',type:'button','aria-label':'First step',title:'First step'},icon('M3 2h2v12H3zM14 2v12L6 8z'));
+  const bPrev=h('button',{class:'btn',type:'button','aria-label':'Previous step',title:'Previous (←)'},icon('M11 2v12L3 8z'));
+  const bPlay=h('button',{class:'btn primary',type:'button',title:'Play / pause (space)'},'Play');
+  const bNext=h('button',{class:'btn',type:'button','aria-label':'Next step',title:'Next (→)'},icon('M5 2v12l8-6z'));
+  const speed=h('select',{id:`speed-${def.id}`,'aria-label':'Speed'},h('option',{value:'2600'},'Slow'),h('option',{value:'1700',selected:true},'Normal'),h('option',{value:'900'},'Fast'));
+  const dots=h('div',{class:'dots'});
+  const narr=h('div',{class:'panel narr'},h('div',{class:'note','aria-live':'polite'},noteK,noteT,noteP),h('div',{class:'ctrls'},bFirst,bPrev,bPlay,bNext,h('span',{class:'spacer'}),speed),dots,h('div',{class:'kbd-hint'},'Keys: ← → to step, space to play.'));
+  host.append(form,h('div',{class:'bench'},stage,narr));
+  let steps=[],k=0,ctx=null,paint=null,timer=null;
+  function stop(){clearInterval(timer);timer=null;bPlay.textContent='Play';}
+  function play(){if(timer){stop();return;}if(k>=steps.length-1)go(0);bPlay.textContent='Pause';timer=setInterval(()=>{if(k>=steps.length-1){stop();return;}go(k+1);},+speed.value);}
+  speed.addEventListener('change',()=>{if(timer){stop();play();}});
+  function go(i){if(!steps.length)return;k=Math.max(0,Math.min(steps.length-1,i));try{paint(ctx,steps[k].snap,k);}catch(e){console.error(e);}
+    noteK.textContent=`Step ${k+1} of ${steps.length}`;noteT.textContent=steps[k].t;noteP.innerHTML=steps[k].n;
+    bPrev.disabled=bFirst.disabled=k===0;bNext.disabled=k===steps.length-1;
+    [...dots.children].forEach((d,j)=>{d.className='dot'+(j===k?' on':j<k?' past':'');d.setAttribute('aria-current',j===k?'step':'false');});}
+  function run(){stop();err.hidden=true;let built;try{built=def.build(read());}catch(e){err.textContent=e.message;err.hidden=false;return;}
+    stage.replaceChildren();ctx=built.setup(stage);paint=built.paint;steps=built.steps;
+    dots.replaceChildren(...steps.map((s,j)=>h('button',{class:'dot',type:'button','aria-label':`Step ${j+1}: ${s.t}`,title:s.t,onclick:()=>{stop();go(j);}})));go(0);}
+  bFirst.onclick=()=>{stop();go(0);};bPrev.onclick=()=>{stop();go(k-1);};bNext.onclick=()=>{stop();go(k+1);};bPlay.onclick=play;
+  run();
+  return {next:()=>{stop();go(k+1);},prev:()=>{stop();go(k-1);},play,stop,get count(){return steps.length;},get index(){return k;},go,run,err};
+}
+
+
+/* ================= concept review ================= */
+const CONCEPT_QS=[{"lec": "", "q": "A program is 20% serial. What is the most speedup any number of processors can give?", "a": ["20×", "Unlimited", "80×", "5×"], "c": 3, "why": "Amdahl’s law: the limit is 1/f = 1/0.2 = 5.", "n": 1}, {"lec": "", "q": "What is the span (depth) of an algorithm?", "a": ["The longest chain of operations that must run one after another", "The memory used", "The number of processors", "The total number of operations"], "c": 0, "why": "It is the running time with unlimited processors, and a lower bound for any p.", "n": 2}, {"lec": "", "q": "Brent’s theorem bounds the parallel time on p processors by…", "a": ["D/p", "W·p", "W/p + D", "W − D"], "c": 2, "why": "A greedy schedule never wastes more than one step per level of the span.", "n": 3}, {"lec": "", "q": "Which PRAM variant allows many processors to read the same cell but only one to write it?", "a": ["CRCW", "CREW", "SIMD", "EREW"], "c": 1, "why": "Concurrent Read, Exclusive Write.", "n": 4}, {"lec": "", "q": "An algorithm runs 8× faster on 16 processors. What is its efficiency?", "a": ["8%", "200%", "16%", "50%"], "c": 3, "why": "Efficiency = speedup / p = 8/16.", "n": 5}, {"lec": "", "q": "How does Gustafson’s law differ from Amdahl’s?", "a": ["It only applies to GPUs", "It ignores the serial part", "It assumes the problem grows with the number of processors", "It measures memory, not time"], "c": 2, "why": "With a scaled problem, speedup grows nearly linearly; Amdahl assumes a fixed problem size.", "n": 6}, {"lec": "", "q": "What limits the speedup of a task graph even with unlimited processors?", "a": ["The number of edges", "The amount of memory", "The number of tasks", "The critical path length"], "c": 3, "why": "The critical path is the span: tasks on it must run one after another.", "n": 7}, {"lec": "", "q": "Which decomposition suits quicksort or mergesort?", "a": ["Recursive decomposition", "Speculative decomposition", "Exploratory decomposition", "Pipelining"], "c": 0, "why": "Divide and conquer naturally creates independent subproblems.", "n": 8}, {"lec": "", "q": "What is the risk of making tasks too fine-grained?", "a": ["Wrong answers", "Overhead (scheduling, communication) outweighs the useful work", "Higher memory bandwidth", "Too little parallelism"], "c": 1, "why": "Each task has a fixed cost to create and coordinate.", "n": 9}, {"lec": "", "q": "Why can exploratory decomposition give superlinear speedup?", "a": ["It skips the serial part", "Processors share caches", "It uses more memory", "A parallel search may find the answer early in a branch the serial search would visit late"], "c": 3, "why": "The amount of work itself changes with the search order.", "n": 10}, {"lec": "", "q": "What is the goal of mapping tasks to processors?", "a": ["Balance the load while keeping communication low", "Run tasks in alphabetical order", "Maximize the number of messages", "Use as few processors as possible"], "c": 0, "why": "Idle processors and communication are the two main sources of overhead.", "n": 11}, {"lec": "", "q": "In the cost model tₛ + t_w·m, what does tₛ represent?", "a": ["The total message size", "The time per word", "The number of processors", "The fixed start-up (latency) cost of each message"], "c": 3, "why": "Because tₛ is paid per message, sending fewer, larger messages is usually faster.", "n": 12}, {"lec": "", "q": "How many rounds does a one-to-all broadcast take on a p-node hypercube with recursive doubling?", "a": ["1", "p²", "p − 1", "log₂ p"], "c": 3, "why": "The number of nodes holding the data doubles every round.", "n": 13}, {"lec": "", "q": "Which operation is the dual of one-to-all broadcast?", "a": ["All-to-one reduction", "Gather", "Scatter", "All-to-all broadcast"], "c": 0, "why": "Run the broadcast tree backwards and combine values on the way.", "n": 14}, {"lec": "", "q": "Which collective sums gradients across GPUs in data-parallel deep learning?", "a": ["Scatter", "One-to-all broadcast", "Gather", "All-reduce"], "c": 3, "why": "Every worker needs the summed gradient to take the same step.", "n": 15}, {"lec": "", "q": "Scatter differs from broadcast because…", "a": ["Each node receives a different piece", "It needs no messages", "Data flows to one node", "It only works on rings"], "c": 0, "why": "Broadcast sends the same data to all; scatter partitions it.", "n": 16}, {"lec": "", "q": "Why can a sum be computed in a tree?", "a": ["Addition is commutative only", "The numbers are sorted", "Processors share memory", "Addition is associative, so the order of grouping doesn’t change the result"], "c": 3, "why": "Associativity lets (a + b) + (c + d) replace ((a + b) + c) + d. Floating-point rounding can make results differ slightly.", "n": 17}, {"lec": "", "q": "What are the work and span of a tree reduction of n numbers?", "a": ["Work log n, span n", "Work n log n, span 1", "Work n − 1, span log₂ n", "Work n², span n"], "c": 2, "why": "Same additions as serial, arranged in log₂ n levels.", "n": 18}, {"lec": "", "q": "What does an exclusive prefix sum of [3, 1, 7, 0] give?", "a": ["[3, 1, 7, 0]", "[3, 4, 11, 11]", "[0, 3, 4, 11]", "[11, 11, 11, 11]"], "c": 2, "why": "Position i holds the sum of everything before i; the inclusive version would be [3, 4, 11, 11].", "n": 19}, {"lec": "", "q": "Why is Blelloch’s scan called work-efficient?", "a": ["It uses no memory", "It does O(n) work, like the serial loop", "It has span O(1)", "It needs only one processor"], "c": 1, "why": "A naive parallel scan does O(n log n) work; Blelloch’s does about 2n operations.", "n": 20}, {"lec": "", "q": "Which task is a classic use of scan?", "a": ["Reading a file", "Stream compaction: packing the selected elements of an array together", "Sorting by comparison only", "Computing a square root"], "c": 1, "why": "A scan of 0/1 flags gives each kept element its output position.", "n": 21}, {"lec": "", "q": "How many phases does odd-even transposition sort need for n elements?", "a": ["n²", "2", "n", "log₂ n"], "c": 2, "why": "After n alternating phases, every element has had enough chances to reach its place.", "n": 22}, {"lec": "", "q": "What is special about a sorting network?", "a": ["It sorts in O(1) time", "It only sorts integers", "Its comparisons are fixed in advance and don’t depend on the data", "It uses no comparisons"], "c": 2, "why": "Data-independent control flow suits SIMD hardware and GPUs.", "n": 23}, {"lec": "", "q": "What is a bitonic sequence?", "a": ["A random sequence", "A sorted sequence", "One that first increases and then decreases (or a rotation of that)", "A sequence of 0s and 1s"], "c": 2, "why": "Bitonic merge sorts such a sequence with log₂ n compare-exchange stages.", "n": 24}, {"lec": "", "q": "How many parallel compare-exchange stages does bitonic sort use for n = 8?", "a": ["8", "28", "6", "3"], "c": 2, "why": "log₂ n·(log₂ n + 1)/2 = 3·4/2 = 6.", "n": 25}, {"lec": "", "q": "What makes sample sort fast?", "a": ["Good splitters divide the data into balanced buckets that sort independently", "It never compares elements", "It runs on one processor", "It only needs one pass of comparisons"], "c": 0, "why": "Sampling estimates the distribution so every processor gets a similar amount.", "n": 26}, {"lec": "", "q": "Why is dense matrix multiplication easy to parallelize?", "a": ["It needs no data movement", "It has span n³", "It uses only additions", "Each output entry can be computed independently"], "c": 3, "why": "The hard part is distributing the data so that processors don’t wait on communication.", "n": 27}, {"lec": "", "q": "What is the purpose of the initial skew in Cannon’s algorithm?", "a": ["To give each processor matching blocks A(i, k) and B(k, j) to multiply", "To reduce precision", "To sort the matrices", "To transpose C"], "c": 0, "why": "After skewing, every processor can start multiplying immediately.", "n": 28}, {"lec": "", "q": "How many multiply-and-shift steps does Cannon’s algorithm take on a √p × √p grid?", "a": ["log₂ p", "√p", "1", "p"], "c": 1, "why": "Each step adds one of the √p block products to C(i, j).", "n": 29}, {"lec": "", "q": "Why does BFS parallelize well?", "a": ["It visits one vertex per step", "All vertices in one frontier can be expanded at the same time", "It only works on trees", "It needs no memory"], "c": 1, "why": "The number of levels (the graph’s diameter) sets the span.", "n": 30}, {"lec": "", "q": "Which MST algorithm is the classic choice for parallel computing?", "a": ["Kruskal’s with one sorted list", "Borůvka’s", "Prim’s", "Depth-first search"], "c": 1, "why": "Every component picks its cheapest outgoing edge simultaneously, halving the components each round.", "n": 31}, {"lec": "", "q": "Two threads each do count = count + 1 without a lock. What can happen?", "a": ["The compiler refuses", "The program always crashes", "One update is lost (a race condition)", "count increases by 2 every time"], "c": 2, "why": "Both may read the same old value and write the same new value.", "n": 32}, {"lec": "", "q": "What is false sharing?", "a": ["Independent variables on the same cache line cause needless cache invalidations", "Reading uninitialized memory", "Two threads share a lock correctly", "A variable is shared by mistake"], "c": 0, "why": "The fix is padding or reorganizing data so each thread’s variables have their own line.", "n": 33}, {"lec": "", "q": "How can deadlock between two locks be avoided?", "a": ["Remove all barriers", "Always acquire the locks in the same global order", "Use more threads", "Increase the cache size"], "c": 1, "why": "A consistent order breaks the cycle of waiting.", "n": 34}, {"lec": "", "q": "What does work stealing do?", "a": ["The OS removes slow threads", "Tasks are assigned randomly once", "Processors copy each other’s results", "Idle processors take tasks from busy processors’ queues"], "c": 3, "why": "It balances load dynamically and is provably efficient for fork-join programs.", "n": 35}, {"lec": "", "q": "What is a barrier?", "a": ["A lock on one variable", "A kind of message", "A point where every thread waits until all threads arrive", "A cache line"], "c": 2, "why": "Used between phases, e.g. between the levels of a parallel BFS.", "n": 36}];
+const TOPICS=[{"id": "models", "title": "Models & performance", "lec": "", "r": [1, 6], "idea": "To reason about parallel algorithms without a particular machine, we use models. The PRAM imagines p processors sharing one memory in lockstep, with variants (EREW, CREW, CRCW) for how much simultaneous access is allowed. The work–span model describes any algorithm by its total work W and its span D, the longest chain of dependent steps; Brent’s theorem says a good scheduler runs it in about W/p + D. Speedup, efficiency and cost measure how well processors are used, and Amdahl’s law is the sobering limit: the serial fraction caps the speedup no matter how many processors you add.", "vis": ["pic:pram", "pic:metrics"], "go": ["calc-amdahl", "calc-brent"]}, {"id": "design", "title": "Designing parallel algorithms", "lec": "", "r": [7, 11], "idea": "Designing a parallel algorithm starts by decomposing the problem into tasks and drawing the dependencies between them as a task graph. The critical path of that graph limits the speedup, and its width limits how many processors can help. Common decompositions split recursively (divide and conquer), split the data among owners, split a search space, or speculate on likely outcomes. Then tasks are mapped to processors so that work is balanced and communication is small. Granularity is the key trade-off: tiny tasks expose parallelism but drown in overhead; huge tasks leave processors idle.", "vis": ["pic:decomposition", "pic:flynn"], "go": []}, {"id": "communication", "title": "Communication & collectives", "lec": "", "r": [12, 16], "idea": "On distributed-memory machines, processors cooperate by sending messages, and a message costs a start-up time tₛ plus a per-word time t_w. A handful of collective patterns appear everywhere: one-to-all broadcast and its dual all-to-one reduction, scatter and gather, all-to-all broadcast and all-reduce. Smart algorithms use trees and recursive doubling, so a broadcast on a hypercube takes log₂ p rounds instead of p − 1. Knowing the cost of each collective lets you predict whether an algorithm will scale, and MPI provides all of them as library calls.", "vis": ["pic:collectives"], "go": ["calc-comm"]}, {"id": "scan", "title": "Reduction & prefix sums", "lec": "", "r": [17, 21], "idea": "Reduction (adding up n numbers) and scan, or prefix sum (all running totals), are the workhorses of parallel computing. Because addition is associative, the additions can be regrouped into a balanced tree: n − 1 additions still, but only log₂ n parallel steps. Blelloch’s scan does an up-sweep that builds partial sums and a down-sweep that distributes them, giving every prefix with O(n) work and O(log n) span. Scan turns many sequential-looking loops into parallel ones: stream compaction, radix sort, polynomial evaluation and building data structures all use it.", "vis": ["anim:reduce"], "go": ["calc-scan", "calc-brent"]}, {"id": "sorting", "title": "Parallel sorting", "lec": "", "r": [22, 26], "idea": "Sorting shows how parallel algorithms trade work for speed. Odd-even transposition sort compares neighbours in alternating phases and finishes in n phases with n processors. Sorting networks such as Batcher’s bitonic sort use a fixed pattern of compare-exchange operations that doesn’t depend on the data, taking O(log² n) parallel steps, which suits GPUs and hardware. Parallel quicksort and sample sort split the data by pivots or samples so that processors can sort independent buckets; their speed depends on choosing splitters that balance the buckets.", "vis": ["anim:oddeven"], "go": ["calc-bitonic"]}, {"id": "matrix-graph", "title": "Matrix & graph algorithms", "lec": "", "r": [27, 31], "idea": "Dense matrix algorithms are the most parallel-friendly: every output entry can be computed independently, so the challenge is moving data efficiently. Block decompositions give each processor a tile; Cannon’s algorithm skews the blocks once and then multiplies and shifts them around a 2D grid, so each processor only ever talks to its neighbours and uses constant memory. Graph algorithms are harder because the structure is irregular: BFS parallelizes well level by level, Borůvka’s MST lets every vertex pick its cheapest edge at once, but Dijkstra’s one-vertex-at-a-time choice is inherently sequential, so parallel versions relax many edges per step instead.", "vis": ["pic:cannon", "pic:graph-algos"], "go": []}, {"id": "shared", "title": "Shared-memory programming", "lec": "", "r": [32, 36], "idea": "On multicore machines, threads share memory, which makes communication cheap but correctness hard. A race condition happens when threads touch shared data without coordination and at least one writes; locks, atomic operations and barriers fix it, but each adds waiting. Deadlocks appear when threads hold locks in a cycle. Performance has its own traps: false sharing makes independent variables fight over one cache line, and load imbalance leaves fast threads waiting for slow ones. Frameworks such as OpenMP and work-stealing schedulers handle much of this, but knowing the pitfalls is what makes parallel code both correct and fast.", "vis": ["pic:pitfalls"], "go": []}];
+const ANIM=(()=>{
+const S=(h,b,l)=>`<svg class="dg anim" viewBox="0 0 640 ${h}" role="img" aria-label="${l}">${b}</svg>`;
+const lerp=(a,b,u)=>a+(b-a)*u,cl=u=>Math.max(0,Math.min(1,u));
+const A={};
+
+A.reduce={T:8,
+ svg:S(280,(()=>{let s='';const v=[3,1,7,0,4,1,6,3];for(let i=0;i<8;i++)s+=`<g data-c="0-${i}"><rect x="${30+i*74}" y="210" width="60" height="40" rx="6" class="a"/><text x="${60+i*74}" y="230" text-anchor="middle" dominant-baseline="middle">${v[i]}</text></g>`;
+  let lv=v;for(let L=1;L<=3;L++){const nx=[];for(let i=0;i<lv.length;i+=2)nx.push(lv[i]+lv[i+1]);nx.forEach((x,i)=>{const w=74*2**L,cx=30+i*w+w/2-7;s+=`<g data-c="${L}-${i}" opacity="0"><rect x="${cx-30}" y="${210-L*62}" width="60" height="40" rx="6" class="${L===3?'g':'h'}"/><text x="${cx}" y="${230-L*62}" text-anchor="middle" dominant-baseline="middle">${x}</text></g>`;});lv=nx;}
+  return s;})(),'Tree reduction of 8 numbers'),
+ update(svg,t){t=Math.max(0,t);for(let L=1;L<=3;L++)for(let i=0;i<8/2**L;i++){const g=svg.querySelector(`[data-c="${L}-${i}"]`);if(g)g.setAttribute('opacity',t>L*1.6?1:0.08);}},
+ caption(t){return t<1.6?'8 numbers, 4 processors. Serially this sum takes 7 additions in a row.':t<3.2?'Step 1: four additions happen at the same time.':t<4.8?'Step 2: two additions at once.':t<6.4?'Step 3: one final addition. Work is still 7 additions, but the span is only log₂ 8 = 3 steps.':'The same tree, run backwards, is a broadcast; with an exchange at every level it becomes an all-reduce.';}};
+A.oddeven={T:10,
+ svg:S(240,`<g data-row="1"></g><text x="320" y="200" class="sm" text-anchor="middle" data-ph="1"></text>`,'Odd-even transposition sort'),
+ phases:(()=>{const x=[7,3,6,1,8,2,5,4],out=[[...x]];for(let ph=0;ph<8;ph++){for(let i=ph%2;i+1<8;i+=2)if(x[i]>x[i+1])[x[i],x[i+1]]=[x[i+1],x[i]];out.push([...x]);}return out;})(),
+ update(svg,t){t=Math.max(0,t);const k=Math.min(8,Math.floor(t/1.1)),a=this.phases[k],ph=k-1;
+  svg.querySelector('[data-row]').innerHTML=a.map((v,i)=>{const pair=ph>=0&&((i-ph%2)>=0)&&((i-ph%2)%2===0)&&i+1<8;const pairR=ph>=0&&i>0&&((i-1-ph%2)>=0)&&((i-1-ph%2)%2===0);
+   return `<rect x="${40+i*72}" y="${150-v*14}" width="56" height="${v*14}" rx="4" class="${pair||pairR?'h':'a'}"/><text x="${68+i*72}" y="${166}" class="sm" text-anchor="middle">${v}</text>`;}).join('');
+  svg.querySelector('[data-ph]').textContent=k===0?'start':`phase ${k} (${ph%2===0?'even':'odd'} pairs compared)`;},
+ caption(t){return t<1.1?'Odd-even transposition sort on 8 processors, one number each.':t<9?'Each phase compares neighbours in parallel, alternating even pairs (0-1, 2-3, …) and odd pairs (1-2, 3-4, …), swapping when out of order.':'After n = 8 phases the list is guaranteed sorted: n parallel steps instead of about n² serial comparisons.';}};
+
+return A;})();
+
+function animFigure(id){
+  const A=ANIM[id];const fig=h('figure',{class:'anim-fig'});const wrap=h('div',{class:'dg-wrap',html:A.svg});const svg=wrap.querySelector('svg');
+  const cap=h('figcaption',{class:'anim-cap'});const btn=h('button',{class:'btn anim-btn',type:'button'},'Pause');
+  let t0=performance.now(),paused=false,tp=0,raf=0;
+  const frame=now=>{if(!fig.isConnected){cancelAnimationFrame(raf);return;}const t=paused?tp:((now-t0)/1000)%A.T;try{A.update(svg,t);}catch(e){}cap.textContent=A.caption(t);if(!paused)raf=requestAnimationFrame(frame);};
+  btn.onclick=()=>{paused=!paused;btn.textContent=paused?'Play':'Pause';if(paused){tp=((performance.now()-t0)/1000)%A.T;}else{t0=performance.now()-tp*1000;raf=requestAnimationFrame(frame);}};
+  /* step buttons let you move through the animation by hand */
+  const step=d=>{if(!paused)btn.onclick();tp=((tp+d)%A.T+A.T)%A.T;A.update(svg,tp);cap.textContent=A.caption(tp);};
+  const back=h('button',{class:'btn anim-btn',type:'button','aria-label':'Step back'},'◀'),fwd=h('button',{class:'btn anim-btn',type:'button','aria-label':'Step forward'},'▶');
+  back.onclick=()=>step(-A.T/8);fwd.onclick=()=>step(A.T/8);
+  fig.append(wrap,h('div',{class:'anim-bar'},back,btn,fwd,cap));
+  if(reduceMotion()){paused=true;btn.textContent='Play';tp=A.T*0.55;requestAnimationFrame(()=>{A.update(svg,tp);cap.textContent=A.caption(tp);});}
+  else raf=requestAnimationFrame(frame);
+  return fig;
+}
+
+function mountConcept(Tp,host){
+  host.replaceChildren();
+  const qs=CONCEPT_QS.slice(Tp.r[0]-1,Tp.r[1]);
+  const score=h('span',{class:'score'});let got=0,done=0;
+  const upd=()=>{score.textContent=done?`${got} / ${done} right · ${qs.length-done} to go`:`${qs.length} questions`;score.className='score'+(done===qs.length?(got===qs.length?' good':' mid'):'');};
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},`${CITED?Tp.lec+' · ':''}concept review`),h('h2',null,Tp.title),h('p',{class:'lede'},Tp.idea)));
+  if(SRC){const sb=srcBox('learn-'+Tp.id);if(sb)host.append(sb);}
+  const vis=h('div',{class:'cv-vis'});
+  for(const v of Tp.vis){const [k,id]=v.split(':');if(k==='anim'&&ANIM[id])vis.append(animFigure(id));else if(k==='pic'&&PIC[id]){const f=h('figure',{class:'anim-fig'},h('div',{class:'dg-wrap',html:PIC[id]}));vis.append(f);}}
+  host.append(vis);
+  const links=Tp.go.map(k=>ROUTES.find(r=>r.key===k)).filter(Boolean);
+  if(links.length)host.append(h('p',{class:'cv-go'},'See it step by step: ',...links.flatMap((r,i)=>[i?' · ':'',h('a',{href:`#${r.key}`},r.def.title)])));
+  const bar=h('div',{class:'panel dbar'},h('button',{class:'btn',type:'button',onclick:()=>mountConcept(Tp,host)},'Start over'),h('span',{class:'spacer'}),score);
+  const list=h('ol',{class:'cq-list'});
+  qs.forEach(q=>{const why=h('div',{class:'cq-why',hidden:true});const opts=h('div',{class:'cq-opts'});
+    q.a.forEach((a,i)=>{const b=h('button',{class:'cq-opt',type:'button'},a);b.onclick=()=>{if(opts.dataset.done)return;opts.dataset.done='1';done++;const ok=i===q.c;if(ok)got++;
+      [...opts.children].forEach((x,j)=>{x.disabled=true;if(j===q.c)x.classList.add('ok');else if(j===i)x.classList.add('no');});
+      why.replaceChildren(h('b',{class:ok?'cq-ok':'cq-no'},ok?'✓ Right. ':`✗ It’s “${q.a[q.c]}”. `),document.createTextNode(q.why));why.hidden=false;upd();};opts.append(b);});
+    list.append(h('li',{class:'cq panel'},CITED?h('div',{class:'cq-cite'},SRC.qs[q.n-1]||q.lec):null,h('p',{class:'cq-q'},q.q),opts,why));});
+  host.append(bar,list);upd();
+  const wm=mattersBox('learn-'+Tp.id);if(wm)host.append(wm);
+  return {};
+}
+
+/* ================= sources (only in the annotated copy) ================= */
+const CITED=false,SRC={"refs": {"grama": {"t": "A. Grama, A. Gupta, G. Karypis and V. Kumar, Introduction to Parallel Computing, 2nd ed. Addison-Wesley, 2003.", "u": ""}, "jaja": {"t": "J. JáJá, An Introduction to Parallel Algorithms. Addison-Wesley, 1992.", "u": ""}, "clrs": {"t": "T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, Introduction to Algorithms, 4th ed. MIT Press, 2022 (chapter on parallel algorithms).", "u": ""}, "cmu210": {"t": "Carnegie Mellon University, 15-210: Parallel and Sequential Data Structures and Algorithms.", "u": "https://www.cs.cmu.edu/~15210/"}, "amdahl": {"t": "G. M. Amdahl, “Validity of the single processor approach to achieving large scale computing capabilities,” AFIPS Spring Joint Computer Conference, 1967.", "u": "https://doi.org/10.1145/1465482.1465560"}, "gustafson": {"t": "J. L. Gustafson, “Reevaluating Amdahl’s law,” Communications of the ACM, vol. 31, no. 5, pp. 532–533, 1988.", "u": "https://doi.org/10.1145/42411.42415"}, "brent": {"t": "R. P. Brent, “The parallel evaluation of general arithmetic expressions,” Journal of the ACM, vol. 21, no. 2, pp. 201–206, 1974.", "u": "https://doi.org/10.1145/321812.321815"}, "flynn": {"t": "M. J. Flynn, “Some computer organizations and their effectiveness,” IEEE Transactions on Computers, vol. C-21, no. 9, pp. 948–960, 1972.", "u": "https://doi.org/10.1109/TC.1972.5009071"}, "pram": {"t": "S. Fortune and J. Wyllie, “Parallelism in random access machines,” Proc. ACM STOC, 1978.", "u": "https://doi.org/10.1145/800133.804339"}, "blelloch": {"t": "G. E. Blelloch, “Prefix sums and their applications,” Technical Report CMU-CS-90-190, Carnegie Mellon University, 1990.", "u": ""}, "batcher": {"t": "K. E. Batcher, “Sorting networks and their applications,” AFIPS Spring Joint Computer Conference, 1968.", "u": "https://doi.org/10.1145/1468075.1468121"}, "workstealing": {"t": "R. D. Blumofe and C. E. Leiserson, “Scheduling multithreaded computations by work stealing,” Journal of the ACM, vol. 46, no. 5, pp. 720–748, 1999.", "u": "https://doi.org/10.1145/324133.324234"}, "mpi": {"t": "MPI Forum, MPI standard documents.", "u": "https://www.mpi-forum.org/docs/"}}, "topic": {"learn-models": "models", "learn-design": "design", "learn-communication": "communication", "learn-scan": "scan", "learn-sorting": "sorting", "learn-matrix-graph": "matrix-graph", "learn-shared": "shared", "calc-amdahl": "models", "calc-brent": "models", "calc-scan": "scan", "calc-bitonic": "sorting", "calc-comm": "communication", "drill-pram": "models", "drill-flynn": "design", "drill-metrics": "models", "drill-decomposition": "design", "drill-collectives": "communication", "drill-cannon": "matrix-graph", "drill-pitfalls": "shared", "drill-graph-algos": "matrix-graph"}, "topicRefs": {"models": ["grama", "jaja", "pram", "brent", "amdahl", "gustafson"], "design": ["grama", "flynn", "cmu210"], "communication": ["grama", "mpi"], "scan": ["blelloch", "jaja", "cmu210"], "sorting": ["batcher", "grama", "jaja"], "matrix-graph": ["grama", "clrs"], "shared": ["workstealing", "clrs", "grama"]}, "groupRefs": {"Models": ["jaja", "pram", "flynn"], "Programming": ["mpi", "grama"], "Design": ["grama"], "Algorithms": ["clrs", "cmu210"]}};
+function srcRefs(ids,label){return h('div',{class:'src-refs'},h('div',{class:'src-k'},label),h('ol',null,...ids.map(id=>{const r=SRC.refs[id];return r?h('li',null,r.t,r.u?[' ',h('a',{href:r.u,target:'_blank',rel:'noopener'},r.u.replace(/^https?:\/\//,''))]:null):null;}).filter(Boolean)));}
+function srcBox(key){if(!SRC)return null;const tp=SRC.topic[key];if(!CITED&&!tp)return null;
+  return h('details',{class:'src-box panel',open:CITED},h('summary',null,h('b',null,CITED?'Sources for this page':'Sources and further reading')),
+    CITED?h('div',{class:'src-row'},h('span',{class:'src-k'},'Lecture slides'),h('span',null,SRC.slides[key]||'—')):null,
+    CITED?h('div',{class:'src-row'},h('span',{class:'src-k'},'Homework'),h('span',null,SRC.hw[key]||'Not assessed in HW3–HW5')):null,
+    tp?srcRefs(SRC.topicRefs[tp],CITED?'Beyond the course materials':'Textbooks, standards and papers'):null);}
+/* ================= why does it matter ================= */
+const MATTERS={"learn-models": "Every modern computer is parallel, from phone chips to supercomputers. Work, span and Amdahl’s law tell you before writing code whether adding cores will help, which saves enormous effort and money on real projects.", "learn-design": "Decomposition and mapping are the first decisions in any parallel program, whether it runs on a laptop or a cluster. Getting granularity and load balance right is often the difference between a 2× and a 50× speedup.", "learn-communication": "On clusters and multi-GPU systems, communication is often the bottleneck. Collectives such as all-reduce are what make training large AI models across many GPUs possible, and their costs decide how far a job can scale.", "learn-scan": "Reduction and scan are among the most used parallel primitives, inside GPU libraries, databases and sorting routines. Recognizing that a loop is really a scan is one of the most useful skills for writing fast parallel code.", "learn-sorting": "Sorting is a building block for databases, search engines and data processing at scale. Sorting networks run on GPUs, and sample sort is the idea behind distributed sorting in frameworks such as MapReduce and Spark.", "learn-matrix-graph": "Matrix multiplication is the core of scientific computing and deep learning, and graph algorithms power navigation, social networks and recommendation. Knowing which parts parallelize well guides how these systems are built.", "learn-shared": "Race conditions and deadlocks are some of the hardest bugs to find in real software because they appear only sometimes. Knowing the pitfalls makes multithreaded code correct and fast, a valued skill in systems and data engineering.", "calc-amdahl": "This calculation is how engineers decide whether buying more cores or optimizing the serial part is the better investment.", "calc-brent": "Work and span give a machine-independent way to compare parallel algorithms, and Brent’s bound turns them into a prediction you can check.", "calc-scan": "Tracing the up-sweep and down-sweep makes one of the most important GPU primitives concrete, and shows how a serial-looking loop becomes logarithmic depth.", "calc-bitonic": "Watching a sorting network shows why data-independent algorithms suit GPUs: every processor does the same thing at the same time.", "calc-comm": "Communication cost models predict how a distributed program scales before you run it on an expensive cluster.", "drill-pram": "PRAM variants are the language of parallel algorithm papers; knowing them is necessary to read theory results.", "drill-flynn": "Flynn’s classes help match an algorithm to hardware: regular data suits SIMD units and GPUs, irregular tasks suit MIMD.", "drill-metrics": "These metrics are how parallel performance is reported in papers and benchmarks, so reading them correctly matters.", "drill-decomposition": "Recognizing which decomposition fits a problem is the first step to parallelizing it.", "drill-collectives": "Collectives are the vocabulary of MPI and of distributed deep learning; knowing them makes parallel code much easier to write and read.", "drill-cannon": "Cannon’s algorithm shows how careful data movement makes a parallel algorithm both fast and memory-efficient, a pattern used in large-scale linear algebra.", "drill-pitfalls": "These bugs appear in real multithreaded software; recognizing their symptoms saves hours of debugging.", "drill-graph-algos": "Knowing which graph steps parallelize helps choose algorithms for large graphs, such as road networks and social graphs."};
+function mattersBox(key){const t=MATTERS[key];return t?h('section',{class:'wm panel'},h('h3',null,'Why does it matter?'),h('p',null,t)):null;}
+/* ================= acronyms: inline expansion, tap cards, page list, glossary ================= */
+const GLOSS=[{"k": "PRAM", "t": "Parallel Random Access Machine", "w": "An idealized model of p processors sharing one memory in lockstep.", "y": "Lets you design and compare parallel algorithms without a specific machine.", "g": "Models", "l": ""}, {"k": "EREW", "t": "Exclusive Read, Exclusive Write", "w": "PRAM variant where no memory cell can be accessed by two processors at once.", "y": "The most restrictive and most realistic PRAM.", "g": "Models", "l": ""}, {"k": "CREW", "t": "Concurrent Read, Exclusive Write", "w": "PRAM variant allowing shared reads but not shared writes.", "y": "The common default for parallel algorithm design.", "g": "Models", "l": ""}, {"k": "CRCW", "t": "Concurrent Read, Concurrent Write", "w": "PRAM variant allowing simultaneous writes, with a rule to resolve conflicts.", "y": "The most powerful PRAM; some problems become constant-time.", "g": "Models", "l": ""}, {"k": "SISD", "t": "Single Instruction, Single Data", "w": "One instruction stream on one data stream.", "y": "The classic serial computer.", "g": "Models", "l": ""}, {"k": "SIMD", "t": "Single Instruction, Multiple Data", "w": "One instruction applied to many data items at once.", "y": "Vector units and GPUs; very efficient for regular data.", "g": "Models", "l": ""}, {"k": "MISD", "t": "Multiple Instruction, Single Data", "w": "Several instruction streams on one data stream.", "y": "Rare; mostly fault-tolerant systems.", "g": "Models", "l": ""}, {"k": "MIMD", "t": "Multiple Instruction, Multiple Data", "w": "Independent processors running their own instructions on their own data.", "y": "Multicore CPUs and clusters.", "g": "Models", "l": ""}, {"k": "MPI", "t": "Message Passing Interface", "w": "The standard library for distributed-memory programming.", "y": "Provides point-to-point messages and all the collectives.", "g": "Programming", "l": ""}, {"k": "OpenMP", "t": "Open Multi-Processing", "w": "Compiler directives for shared-memory parallel loops and tasks.", "y": "Parallelizes existing C, C++ and Fortran code with little change.", "g": "Programming", "l": ""}, {"k": "CUDA", "t": "Compute Unified Device Architecture", "w": "NVIDIA’s platform for programming GPUs.", "y": "Gives programmers direct control of thousands of GPU threads.", "g": "Programming", "l": ""}, {"k": "GPU", "t": "Graphics Processing Unit", "w": "A processor with thousands of simple cores.", "y": "Ideal for data-parallel work like matrices and images.", "g": "Programming", "l": ""}, {"k": "NUMA", "t": "Non-Uniform Memory Access", "w": "Memory that is faster for some processors than for others.", "y": "Data placement matters for performance on multi-socket machines.", "g": "Programming", "l": ""}, {"k": "DAG", "t": "Directed Acyclic Graph", "w": "A graph of tasks with arrows for dependencies and no cycles.", "y": "Its longest path is the span of a computation.", "g": "Design", "l": ""}, {"k": "BSP", "t": "Bulk Synchronous Parallel", "w": "A model of computation in supersteps: compute, communicate, barrier.", "y": "A simple, realistic way to reason about distributed algorithms.", "g": "Design", "l": ""}, {"k": "MST", "t": "Minimum Spanning Tree", "w": "The cheapest set of edges connecting all vertices.", "y": "A classic graph problem; Borůvka’s algorithm parallelizes it.", "g": "Algorithms", "l": ""}, {"k": "BFS", "t": "Breadth-First Search", "w": "Visits a graph level by level from a start vertex.", "y": "Parallelizes well across each frontier.", "g": "Algorithms", "l": ""}, {"k": "DFS", "t": "Depth-First Search", "w": "Explores as deep as possible before backtracking.", "y": "Its ordering is hard to parallelize.", "g": "Algorithms", "l": ""}, {"k": "SpMV", "t": "Sparse Matrix–Vector multiplication", "w": "Multiplying a mostly-zero matrix by a vector.", "y": "The core of many graph and scientific algorithms.", "g": "Algorithms", "l": ""}];
+const GL={};GLOSS.forEach(g=>{GL[g.k]=g;});
+const GL_KEYS=GLOSS.filter(g=>!g.noauto).map(g=>g.k).sort((a,b)=>b.length-a.length);
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+const GL_RE=new RegExp(`(?<![A-Za-z0-9])(?:(\\uE000)(\\d+)|(${GL_KEYS.map(reEsc).join('|')})(s?))(?![A-Za-z0-9])`,'g');
+const GL_SKIP='svg,button,select,option,input,textarea,label,a,script,style,.chip,.zone,.anim-cap,.eyebrow,.cq-src,.acr-panel,.ac-card,.ac,.ac-x,.kbd-hint,.lec,.dots,.cq-cite,.src-box';
+const GL_TAPONLY='h1,h2,h3,h4,.note-t,.slot-l,.slot-grp,.stage,.score,.gl-page,.rv-card';
+const GL_BLOCK='p,li,.cq,.rv-item,.note,.vhead,.rv-tip,.panel,section';
+let glSeen=new Set(),glPage='',glObs=null,glPanelTimer=0;
+function glSense(k,ctx){const g=GL[k];if(!g||!g.senses||ctx.includes(g.t))return g;for(const s of g.senses){if(new RegExp(s.re).test(ctx))return Object.assign({},g,s,{k});}return g;}
+function glCtx(node){const el=node.nodeType===1?node:node.parentElement;const b=el&&el.closest(GL_BLOCK);return (b?b.textContent:'')+' '+glPage;}
+function glAnnotateText(tn){
+  const s=tn.nodeValue;GL_RE.lastIndex=0;if(!GL_RE.test(s))return;GL_RE.lastIndex=0;
+  const par=tn.parentElement;const tapOnly=!!par.closest(GL_TAPONLY)||!!par.closest('[data-noexpand]');
+  const ctx=glCtx(tn);const frag=document.createDocumentFragment();let last=0,m;
+  while((m=GL_RE.exec(s))){
+    const key=m[1]?m[1]:m[3];const g=glSense(key,ctx);if(!g)continue;
+    frag.append(s.slice(last,m.index));
+    const sp=document.createElement('span');sp.className='ac';sp.tabIndex=0;sp.setAttribute('role','button');sp.dataset.k=key;if(g.t!==GL[key].t)sp.dataset.t=g.t;sp.textContent=m[0];
+    sp.setAttribute('aria-label',`${m[0]}: ${g.t}. Tap for details`);frag.append(sp);
+    const seenKey=key+'|'+g.t;
+    if(!m[1]&&!tapOnly&&!glSeen.has(seenKey)){glSeen.add(seenKey);
+      if(!ctx.toLowerCase().includes(g.t.toLowerCase())&&g.t!==key){const pre=s.slice(0,m.index),inParen=(pre.split('(').length-pre.split(')').length)>0;const x=document.createElement('span');x.className='ac-x';x.textContent=inParen?` — ${g.t}`:` (${g.t})`;frag.append(x);}}
+    last=m.index+m[0].length;}
+  if(!last)return;frag.append(s.slice(last));tn.replaceWith(frag);}
+function glAnnotate(root){
+  if(!root)return;
+  if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest(GL_SKIP))glAnnotateText(root);return;}
+  if(root.nodeType!==1||root.closest(GL_SKIP))return;
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(GL_SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const list=[];while(tw.nextNode())list.push(tw.currentNode);list.forEach(glAnnotateText);}
+function glWatch(view){
+  if(glObs)glObs.disconnect();
+  glObs=new MutationObserver(recs=>{glObs.disconnect();let changed=false;
+    for(const r of recs){if(r.target.closest&&r.target.closest('svg,.anim-cap,.acr-panel,.ac-card'))continue;changed=true;r.addedNodes.forEach(n=>{if(n.isConnected)glAnnotate(n);});}
+    glObs.observe(view,{childList:true,subtree:true});if(changed)glPanelSoon(view);});
+  glObs.observe(view,{childList:true,subtree:true});}
+function glPageTerms(view){
+  const parts=[];const tw=document.createTreeWalker(view,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.acr-panel,.ac-x')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  while(tw.nextNode())parts.push(tw.currentNode.nodeValue);
+  const txt=parts.join(' \n ');const found=new Map();GL_RE.lastIndex=0;let m;
+  while((m=GL_RE.exec(txt))){const key=m[1]||m[3];const g=glSense(key,txt.slice(Math.max(0,m.index-160),m.index+160)+' '+glPage);if(!g)continue;const id=key+'|'+g.t;if(!found.has(id))found.set(id,{key,g});}
+  return [...found.values()];}
+function glPanelSoon(view){clearTimeout(glPanelTimer);glPanelTimer=setTimeout(()=>glPanel(view),250);}
+function glPanel(view){
+  let p=view.querySelector('.acr-panel');const terms=glPageTerms(view);
+  if(!terms.length){if(p)p.remove();return;}
+  if(!p){p=h('details',{class:'acr-panel panel'});const head=view.querySelector('.vhead');if(head)head.after(p);else view.prepend(p);}
+  const open=p.open;
+  p.replaceChildren(h('summary',null,h('b',null,`Terms on this page (${terms.length})`),h('span',{class:'acr-hint'},' · tap any dotted term anywhere for what it is and why it exists')),
+    h('dl',{class:'acr-list'},...terms.flatMap(({key,g})=>[h('dt',null,h('span',{class:'ac',tabindex:'0',role:'button','data-k':key,'data-t':g.t!==GL[key].t?g.t:null},key)),h('dd',null,h('b',null,g.t),g.w?` — ${g.w}`:'')])));
+  p.open=open;}
+/* tap card */
+let glCard=null;
+function glClose(){if(glCard){glCard.remove();glCard=null;}}
+function glOpen(el){
+  const key=el.dataset.k;let g=GL[key];if(!g)return;
+  if(el.dataset.t&&g.senses){const s=g.senses.find(x=>x.t===el.dataset.t);if(s)g=Object.assign({},g,s);}
+  glClose();
+  const card=h('div',{class:'ac-card',role:'dialog','aria-label':`${key}: ${g.t}`},
+    h('div',{class:'ac-h'},h('span',{class:'ac-k'},key),h('button',{class:'ac-close',type:'button','aria-label':'Close',onclick:glClose},'×')),
+    h('div',{class:'ac-t'},g.t),
+    g.w?h('p',null,h('span',{class:'ac-lab'},'What it is'),g.w):null,
+    g.y?h('p',null,h('span',{class:'ac-lab'},'Why it exists'),g.y):null,
+    h('div',{class:'ac-f'},CITED&&g.l?h('span',null,g.l):h('span'),h('a',{href:'#glossary',onclick:()=>{window.__glFocus=key;glClose();}},'Full glossary →')));
+  document.body.append(card);glCard=card;
+  const r=el.getBoundingClientRect(),w=Math.min(340,window.innerWidth-16);card.style.width=w+'px';
+  let x=r.left+window.scrollX;x=Math.max(8+window.scrollX,Math.min(x,window.scrollX+window.innerWidth-w-8));
+  let y=r.bottom+window.scrollY+6;card.style.left=x+'px';card.style.top=y+'px';
+  const cr=card.getBoundingClientRect();if(cr.bottom>window.innerHeight-8&&r.top>cr.height+12)card.style.top=(r.top+window.scrollY-cr.height-6)+'px';
+  card.querySelector('.ac-close').focus({preventScroll:true});}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.ac');if(a){e.preventDefault();e.stopPropagation();glOpen(a);return;}if(glCard&&!e.target.closest('.ac-card'))glClose();},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')glClose();const a=e.target.closest&&e.target.closest('.ac');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();glOpen(a);}},true);
+window.addEventListener('hashchange',glClose);
+/* glossary page */
+function mountGlossary(host){
+  host.replaceChildren();host.dataset.noexpand='1';
+  host.append(h('div',{class:'vhead'},h('div',{class:'eyebrow'},'Reference'),h('h2',null,'Glossary'),
+    h('p',{class:'lede'},'Every abbreviation and key term in this study aid: its full name, what it is, and the problem it solves. Tap a dotted term inside an explanation to jump between related ideas.')));
+  const q=h('input',{type:'search',class:'gl-search',placeholder:'Search, e.g. PTK or handshake','aria-label':'Search the glossary',autocomplete:'off'});
+  host.append(h('div',{class:'panel gl-bar'},q));
+  const groups=[...new Set(GLOSS.map(g=>g.g))];const items=[];
+  const wrap=h('div',{class:'gl-page'});
+  for(const grp of groups){const sec=h('section',{class:'gl-sec'},h('h3',null,grp),SRC&&SRC.groupRefs[grp]?srcRefs(SRC.groupRefs[grp],CITED?'Sources beyond the course for this group':'Sources for this group'):null);
+    for(const g of GLOSS.filter(x=>x.g===grp)){
+      const senses=g.senses?[{t:g.t,w:g.w,y:g.y},...g.senses]:[{t:g.t,w:g.w,y:g.y}];
+      const it=h('article',{class:'gl-item',id:`gl-${g.k.replace(/[^A-Za-z0-9]/g,'_')}`},
+        h('div',{class:'gl-head'},h('span',{class:'gl-k'},g.k),CITED&&g.l?h('span',{class:'lec'},g.l):null),
+        ...senses.map(s=>h('div',{class:'gl-sense'},h('div',{class:'gl-t'},s.t),s.w?h('p',null,h('span',{class:'ac-lab'},'What it is'),s.w):null,s.y?h('p',null,h('span',{class:'ac-lab'},'Why it exists'),s.y):null)));
+      it._s=(g.k+' '+senses.map(s=>s.t+' '+s.w+' '+s.y).join(' ')).toLowerCase();items.push([it,sec]);sec.append(it);}
+    wrap.append(sec);}
+  host.append(wrap);
+  const none=h('p',{class:'gl-none',hidden:true},'No match.');host.append(none);
+  q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let any=false;
+    items.forEach(([it])=>{const show=!v||it._s.includes(v);it.hidden=!show;if(show)any=true;});
+    wrap.querySelectorAll('.gl-sec').forEach(s=>{s.hidden=![...s.querySelectorAll('.gl-item')].some(i=>!i.hidden);});none.hidden=any;});
+  if(window.__glFocus){const el=document.getElementById(`gl-${window.__glFocus.replace(/[^A-Za-z0-9]/g,'_')}`);window.__glFocus=null;if(el){requestAnimationFrame(()=>{el.scrollIntoView({block:'center'});el.classList.add('gl-hit');});}}
+  return {};
+}
+
+/* ================= navigation ================= */
+const ROUTES=[{key:'glossary',kind:'glossary',def:{title:'Glossary',lec:'A–Z'}},...TOPICS.map(t=>({key:`learn-${t.id}`,kind:'concept',def:t})),...CALCS.map(c=>({key:`calc-${c.id}`,kind:'calc',def:c})),...DRILLS.map(d=>({key:`drill-${d.id}`,kind:'drill',def:d}))];
+const DRILL_GROUPS=[["Models & design", ["pram", "flynn", "metrics", "decomposition"]], ["Communication", ["collectives", "cannon"]], ["Practice", ["pitfalls", "graph-algos"]]];
+function buildNav(){
+  const side=document.getElementById('side'),jump=document.getElementById('jump');
+  const link=r=>h('a',{href:`#${r.key}`,'data-key':r.key},h('span',null,r.def.title),CITED?h('span',{class:'lec'},r.def.lec.split(' · ')[0]):null);
+  side.append(h('div',{class:'nav-g nav-gl'},link(ROUTES[0])),h('div',{class:'nav-sep'}));
+  side.append(h('div',{class:'nav-mode'},'Concept review'),h('div',{class:'nav-g'},ROUTES.filter(r=>r.kind==='concept').map(link)));
+  const og0=h('optgroup',{label:'Concept review'});ROUTES.filter(r=>r.kind==='concept').forEach(r=>og0.append(h('option',{value:r.key},r.def.title)));
+  side.append(h('div',{class:'nav-sep'}));
+  side.append(h('div',{class:'nav-mode'},'Step-through calculations'));
+  const groups=[...new Set(CALCS.map(c=>c.group))];
+  const og1=h('optgroup',{label:'Step-through calculations'});
+  for(const g of groups){side.append(h('div',{class:'nav-g'},h('h3',null,g),ROUTES.filter(r=>r.kind==='calc'&&r.def.group===g).map(link)));}
+  ROUTES.filter(r=>r.kind==='calc').forEach(r=>og1.append(h('option',{value:r.key},r.def.title)));
+  side.append(h('div',{class:'nav-sep'}),h('div',{class:'nav-mode'},'Drag & drop drills'));
+  const og2=h('optgroup',{label:'Drag & drop drills'});
+  for(const [g,ids] of DRILL_GROUPS){side.append(h('div',{class:'nav-g'},h('h3',null,g),ids.map(id=>link(ROUTES.find(r=>r.key===`drill-${id}`)))));ids.forEach(id=>{const r=ROUTES.find(x=>x.key===`drill-${id}`);og2.append(h('option',{value:r.key},r.def.title));});}
+  jump.append(h('option',{value:'glossary'},'Glossary'),og0,og1,og2);jump.addEventListener('change',()=>{location.hash=jump.value;});
+}
+function route(){
+  const key=location.hash.slice(1);const r=ROUTES.find(x=>x.key===key)||ROUTES.find(x=>x.key==='learn-models');
+  if(current&&current.stop)current.stop();
+  const view=document.getElementById('view');
+  if(glObs)glObs.disconnect();delete view.dataset.noexpand;glSeen=new Set();glPage=r.key;
+  current=r.kind==='calc'?mountCalc(r.def,view):r.kind==='concept'?mountConcept(r.def,view):r.kind==='glossary'?mountGlossary(view):mountDrill(r.def,view);
+  if(SRC&&(r.kind==='calc'||r.kind==='drill')){const vh=view.querySelector('.vhead'),sb=srcBox(r.key);if(vh&&sb)vh.after(sb);}
+  if(r.kind==='calc'||r.kind==='drill'){const wm=mattersBox(r.key);if(wm)view.append(wm);}
+  glAnnotate(view);if(r.kind!=='glossary')glPanel(view);glWatch(view);
+  document.querySelectorAll('#side a').forEach(a=>{if(a.dataset.key===r.key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  document.getElementById('jump').value=r.key;
+  if(location.hash&&key===r.key)window.scrollTo({top:0});
+}
+document.addEventListener('keydown',e=>{if(!current||!current.next)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  if(e.key==='ArrowRight'){e.preventDefault();current.next();}else if(e.key==='ArrowLeft'){e.preventDefault();current.prev();}else if(e.key===' '&&!(t&&t.tagName==='BUTTON')){e.preventDefault();current.play();}});
+buildNav();window.addEventListener('hashchange',route);route();
+</script>
+
+</html>

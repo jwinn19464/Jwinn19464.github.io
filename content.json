@@ -70,6 +70,36 @@
             "href": "teaching/mcwns/"
           }
         ]
+      },
+      {
+        "title": "Deep Learning Study Aid",
+        "detail": "An interactive study aid I built with Claude to learn my graduate Deep Learning course faster: animations, step-by-step calculations such as attention and backpropagation, and drills that explain every answer.",
+        "links": [
+          {
+            "text": "Open the study aid",
+            "href": "teaching/dl/"
+          }
+        ]
+      },
+      {
+        "title": "Computer Vision Study Aid",
+        "detail": "An interactive study aid I built with Claude to learn my graduate Computer Vision course faster: animations of filtering and optical flow, step-by-step calculations, and drills that explain every answer.",
+        "links": [
+          {
+            "text": "Open the study aid",
+            "href": "teaching/cv/"
+          }
+        ]
+      },
+      {
+        "title": "Parallel Algorithms Study Aid",
+        "detail": "An interactive study aid I built with Claude to learn my graduate Parallel Algorithms course faster: animated reductions and sorting networks, step-by-step calculations such as prefix sums, and drills that explain every answer.",
+        "links": [
+          {
+            "text": "Open the study aid",
+            "href": "teaching/pa/"
+          }
+        ]
       }
     ],
     "links": [
@@ -646,6 +676,54 @@
       "drillText": " After you check your answers, every card explains why it belongs where it does, right or wrong, with a short memory hook that ties the topic together.",
       "openText": "Open the study aid full screen ↗",
       "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude. The modules were all manually reviewed by me to ensure correctness."
+    },
+    "dl": {
+      "back": "← Home",
+      "title": "Deep Learning Study Aid",
+      "course": "CSC 8851 · Georgia State University · Fall 2026",
+      "intro": "I made this study aid for my graduate Deep Learning course. It covers how networks learn, autoencoders and VAEs, GANs, attention and transformers, diffusion models, graph neural networks, and learning with few labels and uncertainty.",
+      "reviewHead": "Concept review:",
+      "reviewText": "Seven topic pages with animations and pictures, each followed by practice questions that explain every answer.",
+      "calcHead": "Step by step calculations:",
+      "calcText": "Backpropagation through one neuron, scaled dot-product attention, the diffusion noise schedule and a graph convolution layer, each played out one step at a time with your own numbers.",
+      "drillHead": "Drag-and-drop drills:",
+      "drillText": "Eight drills on activations, optimizers, regularization, generative models, transformers and GNNs. Every card explains why it belongs where it does.",
+      "howHead": "How I built this",
+      "howText": "I built this study aid with Claude, an AI assistant, as a way to learn my course material faster. I gave it the topics from my course and had it turn them into short explanations, animations, step-by-step calculations and practice questions that explain every answer, then kept asking for changes until each idea made sense to me. Every page lists the textbooks and papers behind it, so anything can be checked against the original sources.",
+      "openText": "Open the study aid full screen ↗",
+      "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude."
+    },
+    "cv": {
+      "back": "← Home",
+      "title": "Computer Vision Study Aid",
+      "course": "CSC 8830 · Georgia State University · Fall 2026",
+      "intro": "I made this study aid for my graduate Computer Vision course. It covers image formation and cameras, filtering and edges, features and matching, multi-view geometry and stereo, optical flow, and recognition with deep learning.",
+      "reviewHead": "Concept review:",
+      "reviewText": "Six topic pages with animations and pictures, each followed by practice questions that explain every answer.",
+      "calcHead": "Step by step calculations:",
+      "calcText": "Filtering a pixel, pinhole projection, depth from stereo, and IoU with non-max suppression, each played out one step at a time with your own numbers.",
+      "drillHead": "Drag-and-drop drills:",
+      "drillText": "Eight drills on filters, Canny, features, transformations, RANSAC, camera parameters, optical flow and vision tasks. Every card explains why it belongs where it does.",
+      "howHead": "How I built this",
+      "howText": "I built this study aid with Claude, an AI assistant, as a way to learn my course material faster. I gave it the topics from my course and had it turn them into short explanations, animations, step-by-step calculations and practice questions that explain every answer, then kept asking for changes until each idea made sense to me. Every page lists the textbooks and papers behind it, so anything can be checked against the original sources.",
+      "openText": "Open the study aid full screen ↗",
+      "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude."
+    },
+    "pa": {
+      "back": "← Home",
+      "title": "Parallel Algorithms Study Aid",
+      "course": "Georgia State University · Fall 2026",
+      "intro": "I made this study aid for my graduate Parallel Algorithms course. It covers models and performance, designing parallel algorithms, communication and collectives, reduction and prefix sums, parallel sorting, matrix and graph algorithms, and shared-memory programming.",
+      "reviewHead": "Concept review:",
+      "reviewText": "Seven topic pages with animations and pictures, each followed by practice questions that explain every answer.",
+      "calcHead": "Step by step calculations:",
+      "calcText": "Amdahl’s and Gustafson’s laws, work and span with Brent’s bound, a work-efficient prefix sum, bitonic sort and the cost of collective communication, each played out one step at a time with your own numbers.",
+      "drillHead": "Drag-and-drop drills:",
+      "drillText": "Eight drills on PRAM models, Flynn’s taxonomy, performance metrics, decomposition, collectives, Cannon’s algorithm, shared-memory pitfalls and graph algorithms. Every card explains why it belongs where it does.",
+      "howHead": "How I built this",
+      "howText": "I built this study aid with Claude, an AI assistant, as a way to learn my course material faster. I gave it the topics from my course and had it turn them into short explanations, animations, step-by-step calculations and practice questions that explain every answer, then kept asking for changes until each idea made sense to me. Every page lists the textbooks and papers behind it, so anything can be checked against the original sources.",
+      "openText": "Open the study aid full screen ↗",
+      "foot": "Designed by Jenifer Nguyen and built in collaboration with Claude."
     }
   }
 }
