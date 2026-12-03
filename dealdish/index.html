@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0b26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DealDish">
+<title>DealDish · Price tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script src="/visits.js" defer></script>
+<style>
+:root{
+  --bg1:#0f0b26;--bg2:#22164a;--card:#1d1640;--card2:#171135;--line:rgba(176,160,240,.30);
+  --text:#e6e0fa;--text2:#cdc5ec;--muted:#a69bcf;--mint:#86cde8;--pink:#e79ac4;--gold:#e6c27a;
+  --good:#8fe0a8;--warn:#f0b36b;--bad:#f08a9a;--ink:#120c2e;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);color:var(--text);background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;min-height:100vh;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));font-size:16px;line-height:1.45}
+header{padding:18px 16px 6px;max-width:640px;margin:0 auto}
+header h1{font-family:var(--display);font-size:22px;margin:0;letter-spacing:.02em;
+  background:linear-gradient(90deg,var(--mint),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:2px 0 0;color:var(--muted);font-size:14px}
+header a{color:var(--muted)}
+main{max-width:640px;margin:0 auto;padding:8px 12px}
+section{display:none}
+section.on{display:block}
+h2{font-family:var(--display);font-size:16px;margin:14px 4px 8px;color:var(--text)}
+h3{font-size:15px;margin:12px 0 6px;color:var(--text2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.card.sub{background:var(--card2)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);
+  border-radius:10px;padding:10px 11px;min-height:44px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--mint);outline-offset:1px}
+input[type=checkbox]{width:auto;min-height:0}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.row>.narrow{flex:0 0 32%}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px;padding:10px 14px;border:1px solid var(--line);
+  background:var(--card2);color:var(--text)}
+button.main{background:linear-gradient(90deg,var(--mint),var(--pink));color:var(--ink);border:0;font-weight:700;width:100%;margin-top:14px}
+button.small{min-height:34px;padding:5px 10px;font-size:14px}
+button.link{background:none;border:0;color:var(--mint);padding:4px;min-height:0;text-decoration:underline}
+button.danger{border-color:var(--bad);color:var(--bad)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.gold{color:var(--gold)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--text2);margin:2px 4px 2px 0}
+.tag.warn{border-color:var(--warn);color:var(--warn)}
+.tag.good{border-color:var(--good);color:var(--good)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.big{font-size:20px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:34px;padding:4px 10px;font-size:14px}
+pre.ocr{white-space:pre-wrap;font-size:13px;color:var(--text2);max-height:160px;overflow:auto;background:var(--card2);padding:8px;border-radius:8px}
+details.store{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0}
+details.store[open]{border-color:var(--mint)}
+details.store summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.store summary::-webkit-details-marker{display:none}
+details.store.best{border-color:var(--good);box-shadow:0 0 0 1px var(--good) inset}
+details.store .body{padding:0 14px 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:12px;border-top:0}
+td.num,th.num{text-align:right;white-space:nowrap}
+.spark{width:100%;height:60px;display:block;margin:6px 0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(15,11,38,.96);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);z-index:5;backdrop-filter:blur(8px)}
+nav.tabs button{flex:1;border:0;background:none;border-radius:0;color:var(--muted);font-size:12px;padding:8px 2px;min-height:60px;
+  display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button span{font-size:20px;line-height:1}
+nav.tabs button[aria-selected=true]{color:var(--text)}
+nav.tabs button[aria-selected=true] span{filter:drop-shadow(0 0 6px var(--pink))}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--card);
+  border:1px solid var(--mint);color:var(--text);padding:10px 14px;border-radius:12px;max-width:92vw;z-index:9;display:none;font-size:14px}
+.empty{color:var(--muted);text-align:center;padding:18px 8px}
+.verdict{border-left:3px solid var(--gold);padding-left:10px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>DealDish</h1>
+  <p>Real grocery costs: per unit, per hour of work, per bite you actually eat. <a href="/">Nguyen's World</a></p>
+</header>
+
+<main>
+
+<!-- ============ LOG A PRICE ============ -->
+<section id="tab-log" class="on">
+  <h2>Log a price</h2>
+  <div class="card">
+    <label for="photo">From a coupon screenshot or shelf photo (optional)</label>
+    <input type="file" id="photo" accept="image/*">
+    <div id="ocrOut"></div>
+
+    <form id="logForm" autocomplete="off">
+      <div class="row">
+        <div><label for="fItem">Item</label><input id="fItem" list="dlItems" required placeholder="whole milk"></div>
+        <div class="narrow"><label for="fBrand">Brand</label><input id="fBrand" list="dlBrands" placeholder="store brand"></div>
+      </div>
+      <div class="row">
+        <div><label for="fSize">Size</label><input id="fSize" inputmode="decimal" required placeholder="1"></div>
+        <div><label for="fUnit">Unit</label><select id="fUnit"></select></div>
+      </div>
+      <div class="row">
+        <div><label for="fStore">Store</label><input id="fStore" list="dlStores" required placeholder="Kroger"></div>
+        <div><label for="fDate">Date seen</label><input id="fDate" type="date" required></div>
+      </div>
+      <div class="row">
+        <div><label for="fPrice">Price you'd pay ($)</label><input id="fPrice" inputmode="decimal" required placeholder="3.29"></div>
+        <div><label for="fReg">Regular price ($)</label><input id="fReg" inputmode="decimal" placeholder="optional"></div>
+      </div>
+      <div class="row">
+        <div><label for="fDeal">Deal type</label>
+          <select id="fDeal">
+            <option value="">No deal</option><option>Sale</option><option>Coupon</option><option>Digital coupon (clip)</option>
+            <option>Loyalty card price</option><option>BOGO</option><option>Multi-buy (e.g. 2 for $5)</option><option>Clearance</option>
+          </select></div>
+        <div><label for="fCond">Conditions</label><input id="fCond" placeholder="limit 4, must buy 2…"></div>
+      </div>
+      <label for="fNote">Note</label><input id="fNote" placeholder="optional">
+      <button class="main" type="submit">Save price</button>
+    </form>
+  </div>
+
+  <h2>Recent</h2>
+  <div class="card"><ul class="list" id="recent"></ul></div>
+</section>
+
+<!-- ============ ITEMS ============ -->
+<section id="tab-items">
+  <h2>Price history</h2>
+  <input id="itemSearch" placeholder="Search items" aria-label="Search items">
+  <div id="itemList"></div>
+</section>
+
+<!-- ============ BASKET ============ -->
+<section id="tab-basket">
+  <h2>Universal basket</h2>
+  <div class="card">
+    <form id="basketForm" autocomplete="off">
+      <label for="bItem">Item (as you logged it)</label>
+      <input id="bItem" list="dlKeys" required placeholder="whole milk">
+      <div class="row">
+        <div><label for="bAmt">How much you need</label><input id="bAmt" inputmode="decimal" required placeholder="1"></div>
+        <div><label for="bUnit">Unit</label><select id="bUnit"></select></div>
+      </div>
+      <button class="main" type="submit">Add to basket</button>
+    </form>
+    <ul class="list" id="basketLines" style="margin-top:10px"></ul>
+  </div>
+  <div id="basketResults"></div>
+</section>
+
+<!-- ============ BULK ============ -->
+<section id="tab-bulk">
+  <h2>Is the bulk deal worth it?</h2>
+  <p class="muted small" style="margin:0 4px">Effective price = what you pay ÷ what you actually use before it goes bad. Uses the same unit for amount and daily use.</p>
+  <div class="card" id="bulkForm"></div>
+  <div id="bulkOut"></div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section id="tab-settings">
+  <h2>Settings</h2>
+  <div class="card">
+    <label for="sWage">Take-home pay per hour ($, after tax)</label>
+    <input id="sWage" inputmode="decimal" placeholder="e.g. 18">
+    <div class="row" style="align-items:flex-end">
+      <div><label for="sYear">…or yearly take-home ($)</label><input id="sYear" inputmode="decimal" placeholder="e.g. 40000"></div>
+      <div class="narrow"><button type="button" id="yearBtn" class="small" style="width:100%">÷ 2,080 hrs</button></div>
+    </div>
+    <p class="small muted">Used to show prices as time worked. Stays on this phone only.</p>
+
+    <label for="sStores">Stores you shop at (comma-separated)</label>
+    <input id="sStores">
+    <div class="row">
+      <div><label for="sMin">Extra minutes per extra store</label><input id="sMin" inputmode="decimal"></div>
+      <div><label for="sTrip">Gas + costs per extra trip ($)</label><input id="sTrip" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div><label for="sStale">Price counts as old after (days)</label><input id="sStale" inputmode="numeric"></div>
+      <div><label for="sApr">Your interest rate (%/yr)</label><input id="sApr" inputmode="decimal" placeholder="savings or card APR"></div>
+    </div>
+    <p class="small muted">Interest rate: what money is worth to you per year. Use your savings rate, or your credit card rate if you carry a balance.</p>
+    <button class="main" id="saveSettings" type="button">Save settings</button>
+  </div>
+
+  <h2>Backup</h2>
+  <div class="card">
+    <p class="small muted" style="margin-top:0">Your data lives only in this browser. Export a backup now and then, and import it to move to another device.</p>
+    <div class="row">
+      <button type="button" id="exportBtn">Export backup</button>
+      <button type="button" id="importBtn">Import backup</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <button type="button" id="clearBtn" class="danger" style="width:100%;margin-top:10px">Erase all data</button>
+  </div>
+</section>
+
+</main>
+
+<datalist id="dlItems"></datalist><datalist id="dlBrands"></datalist><datalist id="dlStores"></datalist><datalist id="dlKeys"></datalist>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="log" aria-selected="true"><span>＋</span>Log</button>
+  <button role="tab" data-tab="items" aria-selected="false"><span>📈</span>History</button>
+  <button role="tab" data-tab="basket" aria-selected="false"><span>🧺</span>Basket</button>
+  <button role="tab" data-tab="bulk" aria-selected="false"><span>⚖️</span>Bulk</button>
+  <button role="tab" data-tab="settings" aria-selected="false"><span>⚙︎</span>Settings</button>
+</nav>
+
+<script>
+/* DealDish price tracker.
+   Everything is stored in this browser's localStorage under one key.
+   The basic record is a "price observation": one item, one size, one store, one price, one date. */
+(function(){
+"use strict";
+
+/* ---------- storage ---------- */
+const KEY = 'dealdish-v1';
+function defaults(){
+  return { obs: [], basket: [],
+    settings: { wage: 0, stores: ['Kroger','Walmart','Publix'], minutesPerStore: 20, costPerTrip: 3, staleDays: 14, apr: 0 },
+    bulk: null };
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if(d && Array.isArray(d.obs)){
+      const base = defaults();
+      return { obs: d.obs, basket: d.basket || [], settings: Object.assign(base.settings, d.settings || {}), bulk: d.bulk || null };
+    }
+  }catch(e){}
+  return defaults();
+}
+let S = load();
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('Could not save on this device (storage full or blocked).'); }
+}
+
+/* ---------- units ----------
+   Everything converts to one base unit per kind: weight → oz, volume → fl oz, count → ct. */
+const UNITS = {
+  'oz':['w',1], 'lb':['w',16], 'g':['w',0.0352740], 'kg':['w',35.2740],
+  'fl oz':['v',1], 'ml':['v',0.0338140], 'l':['v',33.8140], 'cup':['v',8], 'pt':['v',16], 'qt':['v',32], 'gal':['v',128],
+  'ct':['c',1], 'dozen':['c',12]
+};
+const BASE = { w:'oz', v:'fl oz', c:'ct' };
+function toBase(amt, unit){
+  const u = UNITS[unit]; if(!u || !(amt > 0)) return null;
+  return { amt: amt * u[1], dim: u[0] };
+}
+function unitPrice(o){ const b = toBase(o.size, o.unit); return b ? o.price / b.amt : null; }
+function baseUnitOf(o){ const u = UNITS[o.unit]; return u ? BASE[u[0]] : ''; }
+
+/* ---------- formatting ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = x => (x < 0 ? '−$' : '$') + Math.abs(x).toFixed(2);
+const uMoney = x => x == null ? '—' : (x < 0.10 ? '$' + x.toFixed(3) : '$' + x.toFixed(2));
+const num = v => { const n = parseFloat(String(v).replace(/[$,\s]/g,'')); return isFinite(n) ? n : NaN; };
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const daysAgo = iso => Math.max(0, Math.round((Date.parse(today()) - Date.parse(iso)) / 864e5));
+const ageText = iso => { const d = daysAgo(iso); return d === 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
+function workTime(price){
+  const w = S.settings.wage; if(!(w > 0) || !(price > 0)) return '';
+  const min = price / w * 60;
+  if(min < 1) return '< 1 min of work';
+  if(min < 60) return Math.round(min) + ' min of work';
+  const h = Math.floor(min / 60), m = Math.round(min % 60);
+  return h + ' h' + (m ? ' ' + m + ' min' : '') + ' of work';
+}
+function toast(msg){
+  const t = document.getElementById('toast'); t.innerHTML = msg; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 4200);
+}
+
+/* An item's identity: brand + name. Store brands (blank brand) are treated as the same across stores. */
+const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g,' ');
+const keyOf = o => (o.brand ? norm(o.brand) + ' · ' : '') + norm(o.item);
+const labelOf = o => (o.brand ? o.brand.trim() + ' ' : '') + o.item.trim() + (o.brand ? '' : ' (store brand)');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+function obsFor(key){ return S.obs.filter(o => keyOf(o) === key).sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); }
+function latestAt(key, store){
+  const list = obsFor(key).filter(o => norm(o.store) === norm(store));
+  return list.length ? list[list.length - 1] : null;
+}
+function allStores(){
+  const seen = new Map();
+  S.settings.stores.forEach(s => seen.set(norm(s), s));
+  S.obs.forEach(o => { if(!seen.has(norm(o.store))) seen.set(norm(o.store), o.store.trim()); });
+  return [...seen.values()];
+}
+function allKeys(){
+  const m = new Map();
+  S.obs.forEach(o => { const k = keyOf(o); if(!m.has(k)) m.set(k, labelOf(o)); });
+  return m;
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(name){
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'tab-' + name));
+  if(name === 'items') renderItems();
+  if(name === 'basket') renderBasket();
+  if(name === 'bulk') renderBulk();
+  if(name === 'settings') fillSettings();
+  window.scrollTo(0,0);
+}
+
+/* ---------- datalists + unit selects ---------- */
+function fillUnitSelect(sel, chosen){
+  sel.innerHTML = Object.keys(UNITS).map(u => `<option${u === chosen ? ' selected' : ''}>${u}</option>`).join('');
+}
+fillUnitSelect(document.getElementById('fUnit'), 'oz');
+fillUnitSelect(document.getElementById('bUnit'), 'oz');
+function refreshLists(){
+  const items = [...new Set(S.obs.map(o => o.item.trim()))].sort();
+  const brands = [...new Set(S.obs.map(o => (o.brand || '').trim()).filter(Boolean))].sort();
+  document.getElementById('dlItems').innerHTML = items.map(x => `<option value="${esc(x)}">`).join('');
+  document.getElementById('dlBrands').innerHTML = brands.map(x => `<option value="${esc(x)}">`).join('');
+  document.getElementById('dlStores').innerHTML = allStores().map(x => `<option value="${esc(x)}">`).join('');
+  document.getElementById('dlKeys').innerHTML = [...allKeys().values()].map(x => `<option value="${esc(x)}">`).join('');
+}
+
+/* ---------- LOG ---------- */
+const f = id => document.getElementById(id);
+f('fDate').value = today();
+f('logForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const o = {
+    id: uid(), item: f('fItem').value.trim(), brand: f('fBrand').value.trim(),
+    size: num(f('fSize').value), unit: f('fUnit').value, store: f('fStore').value.trim(),
+    price: num(f('fPrice').value), reg: num(f('fReg').value), deal: f('fDeal').value,
+    cond: f('fCond').value.trim(), date: f('fDate').value || today(), note: f('fNote').value.trim()
+  };
+  if(!o.item || !o.store || !(o.size > 0) || !(o.price >= 0)){ toast('Please fill in item, size, store and price.'); return; }
+  if(!(o.reg > 0)) delete o.reg;
+  const insight = insightFor(o);
+  S.obs.push(o); save(); refreshLists(); renderRecent();
+  const up = unitPrice(o);
+  toast(`Saved. ${uMoney(up)}/${baseUnitOf(o)}${workTime(o.price) ? ' · ' + workTime(o.price) : ''}${insight ? '<br>' + insight : ''}`);
+  ['fItem','fBrand','fSize','fPrice','fReg','fCond','fNote'].forEach(id => f(id).value = '');
+  f('fDeal').value = ''; f('ocrOut').innerHTML = ''; f('photo').value = '';
+});
+/* Compare a new price with the item's history (by unit price, so sizes can differ). */
+function insightFor(o){
+  const hist = obsFor(keyOf(o)); const up = unitPrice(o);
+  if(!hist.length || up == null) return 'First price for this item.';
+  const ups = hist.map(h => ({ up: unitPrice(h), h })).filter(x => x.up != null && baseUnitOf(x.h) === baseUnitOf(o));
+  if(!ups.length) return '';
+  const low = ups.reduce((a,b) => b.up < a.up ? b : a);
+  if(up < low.up - 1e-9){
+    const oldest = ups.reduce((a,b) => b.h.date < a.h.date ? b : a);
+    return `<span class="good">Lowest unit price you've logged (in ${daysAgo(oldest.h.date)} days of data).</span>`;
+  }
+  if(Math.abs(up - low.up) < 1e-9) return '<span class="good">Ties your lowest logged price.</span>';
+  const pct = Math.round((up / low.up - 1) * 100);
+  return `<span class="warn">${pct}% above your lowest (${uMoney(low.up)} at ${esc(low.h.store)}, ${ageText(low.h.date)}).</span>`;
+}
+function renderRecent(){
+  const ul = f('recent');
+  const list = S.obs.slice().sort((a,b) => (b.date + b.id) < (a.date + a.id) ? -1 : 1).slice(0, 15);
+  if(!list.length){ ul.innerHTML = '<li class="empty">Nothing logged yet. Start with something you buy every week.</li>'; return; }
+  ul.innerHTML = list.map(o => `<li>
+    <div><b>${esc(labelOf(o))}</b> <span class="muted small">${esc(o.size)} ${esc(o.unit)}</span><br>
+      <span class="small">${esc(o.store)} · ${ageText(o.date)}</span>
+      ${o.deal ? `<span class="tag good">${esc(o.deal)}</span>` : ''}${o.cond ? `<span class="tag warn">${esc(o.cond)}</span>` : ''}</div>
+    <div style="text-align:right"><b>${money(o.price)}</b><br><span class="small muted">${uMoney(unitPrice(o))}/${baseUnitOf(o)}</span><br>
+      <button class="link small" data-del="${o.id}">delete</button></div></li>`).join('');
+}
+f('recent').addEventListener('click', e => {
+  const id = e.target.dataset && e.target.dataset.del; if(!id) return;
+  if(e.target.dataset.armed !== '1'){ e.target.dataset.armed = '1'; e.target.textContent = 'tap again to delete'; return; }
+  S.obs = S.obs.filter(o => o.id !== id); save(); refreshLists(); renderRecent(); toast('Deleted.');
+});
+
+/* ---------- reading text from a photo (optional, runs on the phone) ---------- */
+f('photo').addEventListener('change', async () => {
+  const file = f('photo').files[0]; if(!file) return;
+  const out = f('ocrOut');
+  out.innerHTML = '<p class="small muted">Reading the photo… the first time takes a bit longer (it downloads the text reader).</p>';
+  try{
+    if(!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    const res = await Tesseract.recognize(file, 'eng');
+    const text = (res && res.data && res.data.text || '').trim();
+    if(!text){ out.innerHTML = '<p class="small warn">No text found. Try a closer, sharper photo of the tag.</p>'; return; }
+    // Prices like $3.29, 3.29, 2/$5 ; sizes like 64 oz, 1 gal, 16.9 fl oz
+    const prices = [...new Set((text.match(/\$?\s?\d{1,3}\.\d{2}/g) || []).map(p => p.replace(/[$\s]/g,'')))].slice(0, 8);
+    const multi = (text.match(/\b\d\s?\/\s?\$\s?\d+(\.\d{2})?/g) || []).slice(0,3);
+    const sizes = [...new Set((text.match(/\d+(\.\d+)?\s?(fl\.?\s?oz|oz|lb|lbs|g|kg|ml|l|gal|qt|pt|ct|count)\b/gi) || []))].slice(0, 6);
+    out.innerHTML = `
+      ${prices.length ? `<div class="small muted" style="margin-top:8px">Tap a price to use it:</div><div class="chips">${prices.map(p => `<button type="button" data-price="${esc(p)}">$${esc(p)}</button>`).join('')}</div>` : ''}
+      ${multi.length ? `<div class="small muted" style="margin-top:8px">Multi-buy deals spotted: ${multi.map(esc).join(', ')}</div>` : ''}
+      ${sizes.length ? `<div class="small muted" style="margin-top:8px">Tap a size to use it:</div><div class="chips">${sizes.map(s => `<button type="button" data-size="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
+      <details style="margin-top:8px"><summary class="small muted">All text read from the photo</summary><pre class="ocr">${esc(text)}</pre></details>`;
+  }catch(err){
+    out.innerHTML = '<p class="small warn">Couldn\'t read the photo here. You can still type the details in.</p>';
+  }
+});
+f('ocrOut').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.price){ f('fPrice').value = b.dataset.price; toast('Price filled in.'); }
+  if(b.dataset.size){
+    const m = b.dataset.size.match(/(\d+(?:\.\d+)?)\s?(.*)/); if(!m) return;
+    f('fSize').value = m[1];
+    let u = m[2].toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim();
+    u = ({lbs:'lb', count:'ct', floz:'fl oz', 'fl oz':'fl oz'})[u] || u;
+    if(UNITS[u]) f('fUnit').value = u;
+    toast('Size filled in.');
+  }
+});
+function loadScript(src){
+  return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+}
+
+/* ---------- ITEMS / HISTORY ---------- */
+f('itemSearch').addEventListener('input', renderItems);
+function sparkline(points){
+  if(points.length < 2) return '';
+  const W = 300, H = 60, pad = 6;
+  const ys = points.map(p => p.y), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
+  const xs = points.map(p => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs), xspan = x1 - x0 || 1;
+  const P = points.map(p => [pad + (p.x - x0) / xspan * (W - 2*pad), H - pad - (p.y - lo) / span * (H - 2*pad)]);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Unit price over time">
+    <polyline fill="none" stroke="var(--mint)" stroke-width="2" vector-effect="non-scaling-stroke" points="${P.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}"/>
+    ${P.map((p,i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="${ys[i] === lo ? 'var(--good)' : 'var(--pink)'}"/>`).join('')}</svg>`;
+}
+function renderItems(){
+  const q = norm(f('itemSearch').value);
+  const keys = [...allKeys().entries()].filter(([k,l]) => !q || k.includes(q) || norm(l).includes(q)).sort((a,b) => a[1].localeCompare(b[1]));
+  const box = f('itemList');
+  if(!keys.length){ box.innerHTML = `<div class="card empty">${S.obs.length ? 'No items match.' : 'Log some prices first.'}</div>`; return; }
+  box.innerHTML = keys.map(([k,label]) => {
+    const hist = obsFor(k);
+    const bu = baseUnitOf(hist[hist.length - 1]);
+    const same = hist.filter(h => baseUnitOf(h) === bu && unitPrice(h) != null);
+    const low = same.reduce((a,b) => !a || unitPrice(b) < unitPrice(a) ? b : a, null);
+    const perStore = allStores().map(s => latestAt(k, s)).filter(Boolean);
+    const stale = S.settings.staleDays;
+    return `<details class="store"><summary><div><b>${esc(label)}</b><br>
+        <span class="small muted">${hist.length} price${hist.length > 1 ? 's' : ''} · lowest ${uMoney(low && unitPrice(low))}/${bu}${low ? ' at ' + esc(low.store) : ''}</span></div>
+        <span class="muted">▾</span></summary><div class="body">
+      <h3>Latest at each store</h3>
+      <table><tr><th>Store</th><th class="num">Price</th><th class="num">Per ${bu}</th><th>Seen</th></tr>
+      ${perStore.sort((a,b) => unitPrice(a) - unitPrice(b)).map(o => `<tr><td>${esc(o.store)}${o.cond ? `<br><span class="tag warn">${esc(o.cond)}</span>` : ''}</td>
+        <td class="num">${money(o.price)}<br><span class="small muted">${esc(o.size)} ${esc(o.unit)}</span></td>
+        <td class="num">${uMoney(unitPrice(o))}</td><td class="${daysAgo(o.date) > stale ? 'warn' : ''}">${ageText(o.date)}</td></tr>`).join('')}
+      </table>
+      ${same.length > 1 ? `<h3>Unit price over time</h3>${sparkline(same.map(h => ({ x: Date.parse(h.date), y: unitPrice(h) })))}` : ''}
+      <h3>All prices</h3>
+      <table><tr><th>Date</th><th>Store</th><th class="num">Price</th><th>Deal</th></tr>
+      ${hist.slice().reverse().map(o => `<tr><td>${esc(o.date)}</td><td>${esc(o.store)}</td>
+        <td class="num">${money(o.price)}${o.reg ? `<br><s class="small muted">${money(o.reg)}</s>` : ''}</td>
+        <td class="small">${esc(o.deal || '—')}</td></tr>`).join('')}
+      </table>
+      <button type="button" class="small" style="margin-top:10px" data-addkey="${esc(k)}">＋ Add to basket</button>
+    </div></details>`;
+  }).join('');
+}
+f('itemList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-addkey]'); if(!b) return;
+  const k = b.dataset.addkey; const hist = obsFor(k); const last = hist[hist.length - 1];
+  S.basket.push({ id: uid(), key: k, amt: last.size, unit: last.unit }); save();
+  toast(`Added ${esc(labelOf(last))} to your basket.`);
+});
+
+/* ---------- BASKET ---------- */
+function keyFromLabel(text){
+  const t = norm(text);
+  for(const [k,l] of allKeys()) if(norm(l) === t || k === t) return k;
+  return null;
+}
+f('bItem').addEventListener('change', () => {
+  const k = keyFromLabel(f('bItem').value); if(!k) return;
+  const hist = obsFor(k), last = hist[hist.length - 1];
+  f('bAmt').value = last.size; f('bUnit').value = last.unit;
+});
+f('basketForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const k = keyFromLabel(f('bItem').value);
+  if(!k){ toast('Log a price for that item first, then add it here.'); return; }
+  const amt = num(f('bAmt').value);
+  if(!(amt > 0)){ toast('How much do you need?'); return; }
+  S.basket.push({ id: uid(), key: k, amt, unit: f('bUnit').value }); save();
+  f('bItem').value = ''; f('bAmt').value = ''; renderBasket();
+});
+f('basketLines').addEventListener('click', e => {
+  const id = e.target.dataset && e.target.dataset.rm; if(!id) return;
+  S.basket = S.basket.filter(l => l.id !== id); save(); renderBasket();
+});
+
+/* Cost of one basket line at one store, using that store's latest price.
+   You buy whole packages, so 1 gal needed from a 64 fl oz carton = 2 cartons. */
+function lineAt(line, store){
+  const o = latestAt(line.key, store); if(!o) return null;
+  const need = toBase(line.amt, line.unit), pack = toBase(o.size, o.unit);
+  if(!need || !pack || need.dim !== pack.dim) return { o, bad: true };
+  const packs = Math.max(1, Math.ceil(need.amt / pack.amt - 1e-9));
+  const cost = packs * o.price;
+  const extra = packs * pack.amt - need.amt;
+  return { o, packs, cost, extra, base: BASE[need.dim], stale: daysAgo(o.date) > S.settings.staleDays, cond: !!o.cond || /card|clip|multi|bogo/i.test(o.deal || '') };
+}
+function lineLabel(line){ const m = allKeys().get(line.key); return m || line.key; }
+
+function renderBasket(){
+  refreshLists();
+  const ul = f('basketLines');
+  ul.innerHTML = S.basket.length ? S.basket.map(l => `<li><div>${esc(lineLabel(l))}<br><span class="small muted">${esc(l.amt)} ${esc(l.unit)}</span></div>
+      <button class="small" data-rm="${l.id}" aria-label="Remove">✕</button></li>`).join('')
+    : '<li class="empty">Empty. Add items you\'ve logged prices for.</li>';
+  const out = f('basketResults');
+  if(!S.basket.length){ out.innerHTML = ''; return; }
+
+  const stores = allStores();
+  const rows = stores.map(s => {
+    const lines = S.basket.map(l => ({ l, r: lineAt(l, s) }));
+    const have = lines.filter(x => x.r && !x.r.bad);
+    const missing = lines.filter(x => !x.r || x.r.bad);
+    return { store: s, lines, total: have.reduce((a,x) => a + x.r.cost, 0), missing,
+      stale: have.filter(x => x.r.stale).length, cond: have.filter(x => x.r.cond).length };
+  }).filter(r => r.missing.length < S.basket.length);
+
+  if(!rows.length){ out.innerHTML = '<div class="card empty">No store has prices for these items yet.</div>'; return; }
+  const complete = rows.filter(r => !r.missing.length).sort((a,b) => a.total - b.total);
+  const partial = rows.filter(r => r.missing.length).sort((a,b) => a.missing.length - b.missing.length || a.total - b.total);
+  const best = complete[0];
+
+  // Best split: each item from whichever store has it cheapest.
+  let split = null;
+  const picks = S.basket.map(l => {
+    let pick = null;
+    stores.forEach(s => { const r = lineAt(l, s); if(r && !r.bad && (!pick || r.cost < pick.r.cost)) pick = { s, r }; });
+    return { l, pick };
+  });
+  if(picks.every(p => p.pick)){
+    const used = [...new Set(picks.map(p => norm(p.pick.s)))];
+    split = { total: picks.reduce((a,p) => a + p.pick.r.cost, 0), stores: used.map(u => stores.find(s => norm(s) === u)), picks };
+  }
+
+  const storeBlock = (r, isBest) => `<details class="store${isBest ? ' best' : ''}"><summary>
+      <div><b>${esc(r.store)}</b>${isBest ? ' <span class="tag good">cheapest</span>' : ''}<br>
+        <span class="small muted">${r.missing.length ? `<span class="warn">missing ${r.missing.length} item${r.missing.length > 1 ? 's' : ''}</span> · ` : ''}${r.stale ? `<span class="warn">${r.stale} old price${r.stale > 1 ? 's' : ''}</span> · ` : ''}${r.cond ? `${r.cond} conditional · ` : ''}tap for details</span></div>
+      <div style="text-align:right"><span class="big">${money(r.total)}</span>${r.missing.length ? '<br><span class="small warn">incomplete</span>' : (workTime(r.total) ? `<br><span class="small muted">${workTime(r.total)}</span>` : '')}</div>
+    </summary><div class="body">${breakdown(r)}</div></details>`;
+
+  let html = '<h2>Totals by store</h2>';
+  html += complete.map((r,i) => storeBlock(r, i === 0)).join('');
+  html += partial.map(r => storeBlock(r, false)).join('');
+
+  if(split && split.stores.length > 1){
+    const extra = split.stores.length - 1;
+    const tripCost = extra * S.settings.costPerTrip, mins = extra * S.settings.minutesPerStore;
+    const timeCost = S.settings.wage > 0 ? mins / 60 * S.settings.wage : null;
+    let verdict = '';
+    if(best){
+      const save$ = best.total - split.total;
+      const net = save$ - tripCost - (timeCost || 0);
+      verdict = `<div class="verdict">Saves ${money(save$)} vs. ${esc(best.store)} alone, minus ${money(tripCost)} for the extra trip${extra > 1 ? 's' : ''}${timeCost != null ? ` and ${mins} min of your time (${money(timeCost)})` : ` and ${mins} extra min`}.<br>
+        <b class="${net > 0 ? 'good' : 'bad'}">${net > 0 ? `Worth it: you come out ${money(net)} ahead.` : `Not worth it: you'd lose ${money(-net)} in value.`}</b>
+        ${timeCost == null ? '<br><span class="small muted">Add your take-home pay in Settings to count your time.</span>' : ''}</div>`;
+    }
+    html += `<h2>Best split</h2><div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
+      <div><b>${split.stores.map(esc).join(' + ')}</b><br><span class="small muted">+${mins} min, ~${money(tripCost)} gas</span></div>
+      <span class="big">${money(split.total)}</span></div>
+      <table style="margin-top:8px">${split.picks.map(p => `<tr><td>${esc(lineLabel(p.l))}</td><td>${esc(p.pick.s)}</td><td class="num">${money(p.pick.r.cost)}</td></tr>`).join('')}</table>
+      ${verdict}</div>`;
+  }
+  html += '<p class="small muted" style="margin:8px 4px">Uses each store\'s most recent logged price. Store brands count as the same item at every store. You buy whole packages, so leftovers are shown.</p>';
+  out.innerHTML = html;
+}
+function breakdown(r){
+  return `<table><tr><th>Item</th><th class="num">Cost</th></tr>${r.lines.map(({l, r: x}) => {
+    if(!x) return `<tr><td>${esc(lineLabel(l))}</td><td class="num warn">no price</td></tr>`;
+    if(x.bad) return `<tr><td>${esc(lineLabel(l))}</td><td class="num warn">unit mismatch</td></tr>`;
+    const o = x.o;
+    const disc = o.reg > o.price ? `<br><span class="small good">${esc(o.deal || 'Sale')}: saves ${money((o.reg - o.price) * x.packs)}</span>` : (o.deal ? `<br><span class="small good">${esc(o.deal)}</span>` : '');
+    return `<tr><td>${esc(lineLabel(l))}<br><span class="small muted">${x.packs} × ${esc(o.size)} ${esc(o.unit)} @ ${money(o.price)} · ${uMoney(unitPrice(o))}/${x.base}</span>${disc}
+      ${o.cond ? `<br><span class="tag warn">${esc(o.cond)}</span>` : ''}
+      ${x.extra > 1e-6 ? `<br><span class="small muted">${+x.extra.toFixed(1)} ${x.base} left over</span>` : ''}
+      <br><span class="small ${x.stale ? 'warn' : 'muted'}">seen ${ageText(o.date)}</span></td>
+      <td class="num">${money(x.cost)}${o.reg > o.price ? `<br><s class="small muted">${money(o.reg * x.packs)}</s>` : ''}</td></tr>`;
+  }).join('')}<tr><td><b>Total</b><br><span class="small muted">before tax</span></td><td class="num"><b>${money(r.total)}</b></td></tr></table>`;
+}
+
+/* ---------- BULK: true cost per unit actually used ---------- */
+function bulkDefaults(){
+  return { unit: 'oz',
+    a: { name: 'Small bag', price: 3, amt: 5, use: 1, life: 5 },
+    b: { name: 'Big bag', price: 5, amt: 16, use: 1, life: 5 } };
+}
+function renderBulk(){
+  if(!S.bulk) S.bulk = bulkDefaults();
+  const B = S.bulk;
+  const side = (k) => `<div class="card sub" style="margin:8px 0">
+    <input data-b="${k}.name" value="${esc(B[k].name)}" aria-label="Option name" style="font-weight:700">
+    <div class="row"><div><label>Price ($)</label><input data-b="${k}.price" inputmode="decimal" value="${B[k].price}"></div>
+      <div><label>Amount</label><input data-b="${k}.amt" inputmode="decimal" value="${B[k].amt}"></div></div>
+    <div class="row"><div><label>You use per day</label><input data-b="${k}.use" inputmode="decimal" value="${B[k].use}"></div>
+      <div><label>Lasts (days)</label><input data-b="${k}.life" inputmode="decimal" value="${B[k].life}"></div></div></div>`;
+  f('bulkForm').innerHTML = `<label>Unit for amount and daily use</label><input data-b="unit" value="${esc(B.unit)}">
+    ${side('a')}${side('b')}<p class="small muted" style="margin-bottom:0">Interest rate (Settings): ${S.settings.apr || 0}%/yr</p>`;
+  calcBulk();
+}
+f('bulkForm').addEventListener('input', e => {
+  const path = e.target.dataset.b; if(!path) return;
+  const [k, field] = path.split('.');
+  if(!field) S.bulk[k] = e.target.value;
+  else S.bulk[k][field] = field === 'name' ? e.target.value : num(e.target.value);
+  save(); calcBulk();
+});
+function bulkCalc(o){
+  if(!(o.price >= 0 && o.amt > 0 && o.use > 0 && o.life > 0)) return null;
+  const daysToFinish = o.amt / o.use;
+  const used = Math.min(o.amt, o.use * o.life);
+  const waste = o.amt - used;
+  const days = Math.min(daysToFinish, o.life);
+  // Time value of money: you pay everything today but use it over `days`,
+  // so on average the money is tied up for half that time.
+  const tvm = o.price * (S.settings.apr || 0) / 100 * (days / 2) / 365;
+  return { used, waste, days, wasteCost: o.price * waste / o.amt, tvm,
+    eff: o.price / used, effAll: (o.price + tvm) / used, sticker: o.price / o.amt };
+}
+function calcBulk(){
+  const B = S.bulk, u = esc(B.unit || 'unit');
+  const A = bulkCalc(B.a), Bc = bulkCalc(B.b), out = f('bulkOut');
+  if(!A || !Bc){ out.innerHTML = '<div class="card empty">Fill in every box with a number above zero.</div>'; return; }
+  const win = A.effAll <= Bc.effAll ? 'a' : 'b';
+  const stickerWin = A.sticker <= Bc.sticker ? 'a' : 'b';
+  const card = (k, r) => `<div class="card${k === win ? '" style="border-color:var(--good)' : ''}">
+    <b>${esc(B[k].name)}</b>${k === win ? ' <span class="tag good">better deal</span>' : ''}
+    <table style="margin-top:6px">
+      <tr><td>Sticker price per ${u}</td><td class="num">${uMoney(r.sticker)}</td></tr>
+      <tr><td>You'll use</td><td class="num">${+r.used.toFixed(2)} ${u} in ${+r.days.toFixed(1)} days</td></tr>
+      <tr><td>Goes to waste</td><td class="num ${r.waste > 1e-6 ? 'bad' : ''}">${+r.waste.toFixed(2)} ${u} (${money(r.wasteCost)})</td></tr>
+      ${S.settings.apr ? `<tr><td>Interest cost of paying upfront</td><td class="num">${money(r.tvm)}</td></tr>` : ''}
+      <tr><td><b>Real price per ${u} used</b></td><td class="num"><b>${uMoney(r.effAll)}</b></td></tr>
+      ${workTime(r.wasteCost) && r.waste > 1e-6 ? `<tr><td colspan="2" class="small muted">The waste costs you ${workTime(r.wasteCost)}.</td></tr>` : ''}
+    </table></div>`;
+  out.innerHTML = card('a', A) + card('b', Bc) +
+    (stickerWin !== win ? `<div class="card verdict"><b class="gold">The "cheaper" ${esc(B[stickerWin].name)} isn't cheaper for you</b> once ${S.settings.apr ? 'waste and interest are' : 'waste is'} counted.</div>` : '');
+}
+
+/* ---------- SETTINGS ---------- */
+function fillSettings(){
+  const s = S.settings;
+  f('sWage').value = s.wage || ''; f('sStores').value = s.stores.join(', ');
+  f('sMin').value = s.minutesPerStore; f('sTrip').value = s.costPerTrip; f('sStale').value = s.staleDays; f('sApr').value = s.apr || '';
+}
+f('yearBtn').addEventListener('click', () => {
+  const y = num(f('sYear').value); if(!(y > 0)){ toast('Enter yearly take-home pay first.'); return; }
+  f('sWage').value = (y / 2080).toFixed(2); toast('Based on 40 hours × 52 weeks. Adjust if you work more or less.');
+});
+f('saveSettings').addEventListener('click', () => {
+  const s = S.settings;
+  const w = num(f('sWage').value); s.wage = w > 0 ? w : 0;
+  const st = f('sStores').value.split(',').map(x => x.trim()).filter(Boolean); if(st.length) s.stores = st;
+  const m = num(f('sMin').value); if(m >= 0) s.minutesPerStore = m;
+  const t = num(f('sTrip').value); if(t >= 0) s.costPerTrip = t;
+  const d = num(f('sStale').value); if(d > 0) s.staleDays = Math.round(d);
+  const a = num(f('sApr').value); s.apr = a > 0 ? a : 0;
+  save(); refreshLists(); toast('Settings saved.');
+});
+f('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dealdish-backup-' + today() + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+f('importBtn').addEventListener('click', () => f('importFile').click());
+f('importFile').addEventListener('change', async () => {
+  const file = f('importFile').files[0]; if(!file) return;
+  try{
+    const d = JSON.parse(await file.text());
+    if(!d || !Array.isArray(d.obs)) throw 0;
+    const known = new Set(S.obs.map(o => o.id)); let added = 0;
+    d.obs.forEach(o => { if(o && o.item && !known.has(o.id)){ S.obs.push(o); added++; } });
+    if(Array.isArray(d.basket) && !S.basket.length) S.basket = d.basket;
+    save(); refreshLists(); renderRecent(); toast(`Imported ${added} price${added === 1 ? '' : 's'}.`);
+  }catch(e){ toast('That file isn\'t a DealDish backup.'); }
+  f('importFile').value = '';
+});
+f('clearBtn').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if(b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Erase all data'; }, 4000); return; }
+  S = defaults(); save(); refreshLists(); renderRecent(); fillSettings(); b.dataset.armed = ''; b.textContent = 'Erase all data'; toast('All data erased.');
+});
+
+/* ---------- start ---------- */
+refreshLists(); renderRecent();
+})();
+</script>
+</body>
+</html>
