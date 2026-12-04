@@ -445,7 +445,12 @@
           "text": "Tracks grocery deals and turns them into recipes, with a tested Python pricing engine.",
           "app": "dealdish",
           "live": "dealdish",
-          "photo": ""
+          "photo": "",
+          "link": {
+            "text": "Open the price tracker →",
+            "href": "dealdish/",
+            "openArea": ""
+          }
         }
       ]
     },
