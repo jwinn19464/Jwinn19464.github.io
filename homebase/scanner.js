@@ -104,7 +104,7 @@ async function lookUp(code) {
     return book ? { name: book.title, brand: book.author_name?.[0] || '', size: '', kind: 'house' } : null;
   }
   let answered = false;                                 // try each place in turn until one knows it
-  for (const ask of [askOpenFacts, askUpcItemDb]) {
+  for (const ask of [askOpenFacts, ...(CONFIG.lookupHelper ? [askUpcItemDb] : [])]) {
     try { const p = await ask(code); answered = true; if (p) return p; } catch (e) { /* that one is down or busy, try the next */ }
   }
   if (!answered) throw new Error('offline');
@@ -120,9 +120,9 @@ async function askOpenFacts(code) {
            hint: (p.categories_tags || []).filter(c => c.startsWith('en:')).join(' ').replace(/en:|-/g, ' '),     // helps guess the kind when the name does not say
            kind: !p.product_type || p.product_type === 'food' ? 'food' : 'house' };
 }
-/* UPCitemdb. Much better for US shampoo, soap and house things. Free for 100 lookups a day. */
+/* UPCitemdb. Much better for US shampoo, soap and house things, but it needs the helper (see settings.js). */
 async function askUpcItemDb(code) {
-  const p = (await getJson(`https://api.upcitemdb.com/prod/trial/lookup?upc=${code}`)).items?.[0];
+  const p = (await getJson(`${CONFIG.lookupHelper}?upc=${code}`)).items?.[0];
   if (!p?.title) return null;
   const size = p.title.match(/(\d+(?:\.\d+)?)[ -]?(fl\.? ?oz|fluid ounces?|ounces?|oz|lbs?|ct|count|ml|g)\b\.?/i);
   const name = (size ? p.title.replace(size[0], '') : p.title).replace(/[\s,–-]+$/, '').replace(/\s+/g, ' ').trim();

@@ -39,12 +39,16 @@ async function shrink(file, longest) {
 }
 const toText = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
 
-/* Reads the words off a label. The biggest letters come first, because that is usually the name. */
+/* Reads the words off a label. Returns { name, size, words }.
+   The trick: on a package the brand and the product name are printed the biggest.
+   So keep the lines at least a third as tall as the tallest one, and read them top to bottom. */
 async function readLabel(file) {
   const { data } = await (await getOcr()).recognize(await shrink(file, 1600));
   const seen = new Set();
-  return data.lines.filter(l => l.confidence > 55)
-    .map(l => ({ size: l.bbox.y1 - l.bbox.y0, text: l.text.replace(/[^\p{L}\p{N}&%'., -]/gu, '').replace(/\s+/g, ' ').trim() }))
-    .filter(l => /\p{L}{3}/u.test(l.text) && !seen.has(l.text.toLowerCase()) && seen.add(l.text.toLowerCase()))
-    .sort((a, b) => b.size - a.size).slice(0, 10).map(l => l.text);
+  const lines = data.lines.map(l => ({ tall: l.bbox.y1 - l.bbox.y0, y: l.bbox.y0, sure: l.confidence, text: l.text.replace(/[^\p{L}\p{N}&%'., -]/gu, '').replace(/\s+/g, ' ').replace(/^[\s.,'-]+|[\s.,'-]+$/g, '') }))
+    .filter(l => l.sure > 55 && /\p{L}{3}/u.test(l.text) && !seen.has(l.text.toLowerCase()) && seen.add(l.text.toLowerCase()));
+  const clear = lines.filter(l => l.sure > 75 && !/^(new|value size|new look|bonus|free|\d+%.*)$/i.test(l.text)), tallest = Math.max(0, ...clear.map(l => l.tall));
+  const name = clear.filter(l => l.tall >= tallest / 3).sort((a, b) => a.y - b.y).slice(0, 4).map(l => l.text).join(' ');
+  const ml = data.text.match(/\((\d{2,4}) ?m[lL]\)/), oz = data.text.match(/net ?wt\.? ?(\d+(?:\.\d+)?) ?oz/i);
+  return { name, size: ml ? ml[1] + ' ml' : oz ? oz[1] + ' oz' : '', words: lines.sort((a, b) => b.tall - a.tall).slice(0, 10).map(l => l.text) };
 }

@@ -376,7 +376,7 @@ function itemForm(it) {
 }
 /* The picture part of the form */
 const picBox = () => `<div class="row">${picTag(form, 'bigpic')}<div class="grow" style="display:grid;gap:8px"><button type="button" data-do="takePic">${picSrc(form.pic) ? 'Change picture' : 'Add a picture'}</button>
-  ${picSrc(form.pic) ? '<button type="button" data-do="dropPic">Remove picture</button>' : '<p class="soft small">It can also read the name off the label.</p>'}</div></div>`;
+  ${picSrc(form.pic) ? '<button type="button" data-do="dropPic">Remove picture</button>' : '<p class="soft small">It also reads the name off the front.</p>'}</div></div>`;
 async function gotPhoto(file) {
   const me = form, here = () => form === me && $('picBox');
   try { me.pic = await savePic(await shrink(file, 640)); } catch (e) { return toast('That picture did not save. Try again.'); }
@@ -384,10 +384,11 @@ async function gotPhoto(file) {
   $('picBox').innerHTML = picBox();
   if ($('fName').value.trim()) return;                    // already named, so no need to read the label
   const box = document.createElement('div'); box.innerHTML = '<p class="soft small" role="status">Reading the label. The first time takes a little longer.</p>'; $('picBox').append(box);
-  let words = [];
-  try { words = await readLabel(file); } catch (e) { /* fine, she can type it */ }
+  let words = [], name = '', size = '';
+  try { ({ words, name, size } = await readLabel(file)); } catch (e) { /* fine, she can type it */ }
   if (!here() || !box.isConnected) return;
-  box.innerHTML = words.length ? `<p class="small">Tap the words that make up the name:</p><div class="chips">${words.map(w => `<button type="button" data-do="labelWord" data-value="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '<p class="soft small">I could not read this label. Type the name instead.</p>';
+  if (!$('fName').value.trim()) { $('fName').value = name; if (!$('fSize').value) $('fSize').value = size; showKind(); } else name = '';
+  box.innerHTML = words.length ? `<div class="row"><p class="small grow">${name ? 'I filled in the name. Not right? Clear it, then tap the correct words:' : 'Tap the words that make up the name:'}</p>${name ? '<button type="button" data-do="clearName">Clear</button>' : ''}</div><div class="chips">${words.map(w => `<button type="button" data-do="labelWord" data-value="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '<p class="soft small">I could not read this label. Type the name instead.</p>';
 }
 
 /* While you name a new thing, say how many of that kind you already own. */
@@ -422,7 +423,8 @@ async function gotCode(code) {
       <button data-do="useOne" data-id="${mine.id}">I used one</button><button data-do="editItem" data-id="${mine.id}">Edit it</button>`);
     return;
   }
-  if (S.known[code]) { itemForm({ code, ...S.known[code] }); return; }   // you taught the app this one before
+  const taught = S.known[code] || CONFIG.products[code];
+  if (taught) { itemForm({ code, ...taught }); return; }   // you taught the app this one before
   itemForm({ code });
   const me = form, msg = $('lookMsg');
   msg.hidden = false; msg.textContent = 'Looking it up. You can start typing if you want.';
@@ -439,11 +441,11 @@ async function gotCode(code) {
       if (p.kind !== form.kind && !form.touched) setKind(p.kind);
       showKind();
       text = 'Found it. Fix the name if it looks odd.';
-    } else { text = `No database knows ${code}. Add a picture and I will try to read the label, or type the name. It only has to be done once.`; msg.dataset.code = code; }
+    } else { text = `The free database has no name for ${code}. Take a picture of the front and the app will read the name for you. You only do this once.`; msg.dataset.code = code; }
   } catch (e) { text = 'Could not reach the internet. Type a name and it will still save.'; }
   if (form !== me || !msg.isConnected) return;
   msg.textContent = text;
-  if (msg.dataset.code) msg.insertAdjacentHTML('beforeend', ` <a href="https://www.google.com/search?q=${code}" target="_blank" rel="noopener">Search the web for it</a>`);
+  if (msg.dataset.code) msg.insertAdjacentHTML('beforeend', ` <a href="https://www.upcitemdb.com/upc/${code}" target="_blank" rel="noopener">Or look it up here</a>`);
 }
 function setKind(kind) {
   form.kind = kind; form.place = '';
@@ -564,6 +566,7 @@ const ACTIONS = {
   /* pictures */
   takePic() { $('photoFile').click(); },
   dropPic() { form.pic = ''; $('picBox').innerHTML = picBox(); },
+  clearName() { $('fName').value = ''; showKind(); },
   labelWord(b) { const n = $('fName'); n.value = (n.value + ' ' + b.dataset.value).trim(); b.disabled = true; showKind(); },
 
   /* items */
