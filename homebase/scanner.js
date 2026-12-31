@@ -96,27 +96,36 @@ async function getJson(url) {
   return res.json();
 }
 
-/* Returns { name, brand, size, kind } or null if nobody knows this barcode.
-   Throws an error if there is no internet, so the app can say so. */
+/* Returns { name, brand, size, kind, hint, pic } or null if nobody knows this barcode.
+   Throws an error only if nothing could be reached at all, so the app can say so. */
 async function lookUp(code) {
   if (/^97[89]\d{10}$/.test(code)) {                    // 978 or 979 at the start means it is a book
     const book = (await getJson(`https://openlibrary.org/search.json?isbn=${code}&fields=title,author_name`)).docs?.[0];
     return book ? { name: book.title, brand: book.author_name?.[0] || '', size: '', kind: 'house' } : null;
   }
-  const path = `/api/v2/product/${code}`, want = 'fields=product_name,brands,quantity,product_type,categories_tags';
-  let p;
-  try {                                                 // ask for every product type at once
-    p = (await getJson(`https://world.openfoodfacts.org${path}?product_type=all&${want}`)).product;
-  } catch (e) {                                         // that failed, so ask each database separately
-    let answered = false;
-    for (const site of ['openfoodfacts', 'openbeautyfacts', 'openproductsfacts', 'openpetfoodfacts']) {
-      try { p = (await getJson(`https://world.${site}.org${path}?${want}`)).product; answered = true; } catch (e2) { continue; }
-      if (p) { p.product_type ||= site === 'openfoodfacts' ? 'food' : 'other'; break; }
-    }
-    if (!answered) throw e;
+  let answered = false;                                 // try each place in turn until one knows it
+  for (const ask of [askOpenFacts, askUpcItemDb]) {
+    try { const p = await ask(code); answered = true; if (p) return p; } catch (e) { /* that one is down or busy, try the next */ }
   }
+  if (!answered) throw new Error('offline');
+  return null;
+}
+const https = url => /^https:\/\//.test(url || '') ? url : '';
+
+/* Open Food Facts and its sister sites. Best for groceries. */
+async function askOpenFacts(code) {
+  const p = (await getJson(`https://world.openfoodfacts.org/api/v2/product/${code}?product_type=all&fields=product_name,brands,quantity,product_type,categories_tags,image_front_small_url`)).product;
   if (!p?.product_name) return null;
-  return { name: p.product_name.trim(), brand: (p.brands || '').split(',')[0].trim(), size: (p.quantity || '').trim(),
+  return { name: p.product_name.trim(), brand: (p.brands || '').split(',')[0].trim(), size: (p.quantity || '').trim(), pic: https(p.image_front_small_url),
            hint: (p.categories_tags || []).filter(c => c.startsWith('en:')).join(' ').replace(/en:|-/g, ' '),     // helps guess the kind when the name does not say
            kind: !p.product_type || p.product_type === 'food' ? 'food' : 'house' };
+}
+/* UPCitemdb. Much better for US shampoo, soap and house things. Free for 100 lookups a day. */
+async function askUpcItemDb(code) {
+  const p = (await getJson(`https://api.upcitemdb.com/prod/trial/lookup?upc=${code}`)).items?.[0];
+  if (!p?.title) return null;
+  const size = p.title.match(/(\d+(?:\.\d+)?)[ -]?(fl\.? ?oz|fluid ounces?|ounces?|oz|lbs?|ct|count|ml|g)\b\.?/i);
+  const name = (size ? p.title.replace(size[0], '') : p.title).replace(/[\s,–-]+$/, '').replace(/\s+/g, ' ').trim();
+  return { name, brand: p.brand || '', size: size ? size[0] : '', pic: https((p.images || []).find(u => /^https:/.test(u))),
+           hint: (p.category || '').split('>').pop().trim(), kind: /^food/i.test(p.category || '') ? 'food' : 'house' };
 }

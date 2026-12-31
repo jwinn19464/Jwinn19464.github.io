@@ -34,7 +34,7 @@
 </nav>
 
 <!-- Pop-up panel, reused for everything (item form, recipe, settings) -->
-<dialog id="sheet"><div id="sheetBody"></div></dialog>
+<dialog id="sheet"><div id="sheetBody" tabindex="-1" autofocus></div></dialog>
 
 <!-- Camera panel -->
 <dialog id="cam">
@@ -51,12 +51,14 @@
 
 <div id="toast" role="status" hidden><span id="toastText"></span><button id="undoBtn" data-do="undo">Undo</button></div>
 <input type="file" id="shotFiles" accept="image/*" multiple hidden>
+<input type="file" id="photoFile" accept="image/*" hidden>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 <script src="settings.js"></script>
 <script src="recipes.js"></script>
 <script src="scanner.js"></script>
 <script src="screenshots.js"></script>
+<script src="pics.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
    own files, this tries the internet FIRST (so your newest edits show up) and
    only uses the saved copy when there is no signal. You rarely need to touch it. */
 const CACHE = 'homebase-files';
-const FILES = ['./', 'index.html', 'style.css', 'settings.js', 'recipes.js', 'scanner.js', 'screenshots.js', 'app.js',
+const FILES = ['./', 'index.html', 'style.css', 'settings.js', 'recipes.js', 'scanner.js', 'screenshots.js', 'pics.js', 'app.js',
   'manifest.webmanifest', 'fonts/400.woff2', 'fonts/700.woff2', 'icons/192.png',
   'lib/barcode-detector.js', 'lib/zxing_reader.wasm'];
 

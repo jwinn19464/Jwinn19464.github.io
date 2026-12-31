@@ -24,6 +24,7 @@ You tap a button. A function changes the data. The data gets saved. The screen g
 | `app.js` | The brain | Yes, once you have done challenge 4 |
 | `scanner.js` | Camera and barcode lookup | Later |
 | `screenshots.js` | Reads prices from store screenshots | Later. If a store redesigns its app, fix `findPrices` |
+| `pics.js` | Photos of your things | Later |
 | `sw.js`, `lib/` | Offline helper, scanner library | Leave alone |
 
 ## Challenges

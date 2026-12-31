@@ -86,6 +86,10 @@ const byDate = (a, b) => (a.useBy || '9999') < (b.useBy || '9999') ? -1 : 1;
 /* Does this text contain this word? Also accepts simple plurals (egg -> eggs, potato -> potatoes). */
 const hasWord = (text, word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(s|es)?\\b`, 'i').test(text);
 
+/* Pictures: an item's pic is either a photo you took (an id) or a web address from a product database. */
+const picSrc = pic => !pic ? '' : /^https:/.test(pic) ? pic : PICS.get(pic) || '';
+const picTag = (it, cls = 'thumb') => picSrc(it?.pic) ? `<img class="${cls}" src="${esc(picSrc(it.pic))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+
 /* ---------- KINDS: counting what you have ----------
    Every item belongs to a kind, like "Conditioner". The kind you typed wins.
    Otherwise the app guesses from the name, using the lists in settings.js and recipes.js. */
@@ -192,9 +196,9 @@ const chips = (name, options, chosen) => `<div class="chips" data-group="${name}
 const energyChips = () => chips('energy', Object.entries(CONFIG.energy), S.set.energy);
 
 const itemRow = it => `<li class="row">
-  <button class="plain grow" data-do="editItem" data-id="${it.id}"><b>${esc(it.name)}</b>${it.qty > 1 ? ` ×${it.qty}` : ''}<br>
+  <button class="plain grow withpic" data-do="editItem" data-id="${it.id}">${picTag(it)}<span><b>${esc(it.name)}</b>${it.qty > 1 ? ` ×${it.qty}` : ''}<br>
     <span class="soft small">${esc([it.place, it.brand].filter(Boolean).join(' · ') || 'No place set')}</span>
-    ${it.useBy ? `<span class="tag ${isSoon(it) ? 'soon' : ''}">${leftText(it.useBy)}</span>` : ''}</button>
+    ${it.useBy ? `<span class="tag ${isSoon(it) ? 'soon' : ''}">${leftText(it.useBy)}</span>` : ''}</span></button>
   <button data-do="useOne" data-id="${it.id}" aria-label="Used one ${esc(it.name)}">Used</button></li>`;
 
 const recipeRow = r => `<li><button class="plain" data-do="openRecipe" data-id="${r.id}"><b>${esc(r.name)}</b> <span class="soft small">${r.time} min</span><br>
@@ -281,8 +285,8 @@ const moneyBar = p => `<div class="bar" role="img" aria-label="${money(p.spent)}
 
 const kindList = () => `<datalist id="kindList">${[...new Set([...stock().map(k => k.name), ...CONFIG.kinds.map(k => k.name)])].map(k => `<option value="${esc(k)}">`).join('')}</datalist>`;
 /* One exact product, with everything known about it and its own − and + */
-const exactRow = it => `<li class="row"><button class="plain grow" data-do="editItem" data-id="${it.id}"><b>${esc(it.plain ? 'No brand noted' : it.name)}</b><br>
-  <span class="soft small">${esc([it.brand, it.size, it.place, it.note].filter(Boolean).join(' · ') || 'Tap to add details')}</span>${it.useBy ? ` <span class="tag ${isSoon(it) ? 'soon' : ''}">${leftText(it.useBy)}</span>` : ''}</button>
+const exactRow = it => `<li class="row"><button class="plain grow withpic" data-do="editItem" data-id="${it.id}">${picTag(it)}<span><b>${esc(it.plain ? 'No brand noted' : it.name)}</b><br>
+  <span class="soft small">${esc([it.brand, it.size, it.place, it.note].filter(Boolean).join(' · ') || 'Tap to add details')}</span>${it.useBy ? ` <span class="tag ${isSoon(it) ? 'soon' : ''}">${leftText(it.useBy)}</span>` : ''}</span></button>
   <span class="stepper"><button data-do="itemLess" data-id="${it.id}" aria-label="One less ${esc(it.name)}">−</button><b>${it.qty}</b><button data-do="itemMore" data-id="${it.id}" aria-label="One more ${esc(it.name)}">+</button></span></li>`;
 /* "41 fl oz" altogether, but only when every product has a size in the same unit */
 function totalSize(list) {
@@ -296,7 +300,7 @@ const howMany = (id, value, label) => `<div class="row"><label for="${id}">${lab
 function countResults() {
   const all = stock(), loose = S.items.filter(i => !kindOf(i)).length;
   if (!all.length && !loose) return '<p class="soft">Nothing counted yet. You do not have to scan: type a kind above, then tap + for each one on the shelf.</p>';
-  const row = k => `<li class="row"><button class="plain grow" data-do="openKind" data-value="${esc(k.name)}"><b>${esc(k.name)}</b></button>
+  const row = k => `<li class="row"><button class="plain grow withpic" data-do="openKind" data-value="${esc(k.name)}">${picTag(ofKind(k.name).find(i => picSrc(i.pic)))}<b>${esc(k.name)}</b></button>
     <span class="stepper"><button data-do="kindLess" data-value="${esc(k.name)}" aria-label="One less ${esc(k.name)}" ${k.n ? '' : 'disabled'}>−</button><b>${k.n}</b><button data-do="kindMore" data-value="${esc(k.name)}" aria-label="One more ${esc(k.name)}">+</button></span></li>`;
   return [['low', 'Running low'], ['plenty', 'Plenty, skip buying'], ['fine', 'Enough']].map(([level, title]) => { const some = all.filter(k => k.level === level); return some.length ? `<h3>${title}</h3><ul class="list">${some.map(row).join('')}</ul>` : ''; }).join('')
     + (loose ? `<p class="soft small">${loose} ${loose === 1 ? 'item has' : 'items have'} no kind yet. Open ${loose === 1 ? 'it' : 'them'} in Food or House to set one.</p>` : '');
@@ -345,11 +349,12 @@ const sheetTop = title => `<div class="row"><h2>${title}</h2><button type="butto
 /* The add/edit form. Only the name is required. Everything else can wait. */
 let form = null;       // the item being edited right now
 function itemForm(it) {
-  form = { qty: 1, kind: 'food', type: '', name: '', brand: '', size: '', place: '', useBy: '', note: '', code: '', ...it };
+  form = { qty: 1, kind: S.set.lastKind || 'food', type: '', pic: '', name: '', brand: '', size: '', place: '', useBy: '', note: '', code: '', ...it };
   const f = form, best = f.name ? bestPrice(f.name) : '';
   openSheet(`<form data-submit="saveItem">${sheetTop(f.id ? 'Edit' : 'Add')}
     <p id="lookMsg" class="soft" role="status" hidden></p>
     <label>Name<input id="fName" value="${esc(f.name)}" autocomplete="off" required></label>
+    <div id="picBox">${picBox()}</div>
     <p id="kindMsg" class="small" role="status" hidden></p>
     ${chips('kind', [['food', 'Food'], ['house', 'House thing']], f.kind)}
     ${howMany('fQty', f.qty, 'How many of this exact one?')}
@@ -369,6 +374,22 @@ function itemForm(it) {
       : `<button class="main" value="next">Save and scan next</button><button value="done">Save and stop</button>`}</form>`);
   showKind();
 }
+/* The picture part of the form */
+const picBox = () => `<div class="row">${picTag(form, 'bigpic')}<div class="grow" style="display:grid;gap:8px"><button type="button" data-do="takePic">${picSrc(form.pic) ? 'Change picture' : 'Add a picture'}</button>
+  ${picSrc(form.pic) ? '<button type="button" data-do="dropPic">Remove picture</button>' : '<p class="soft small">It can also read the name off the label.</p>'}</div></div>`;
+async function gotPhoto(file) {
+  const me = form, here = () => form === me && $('picBox');
+  try { me.pic = await savePic(await shrink(file, 640)); } catch (e) { return toast('That picture did not save. Try again.'); }
+  if (!here()) return;
+  $('picBox').innerHTML = picBox();
+  if ($('fName').value.trim()) return;                    // already named, so no need to read the label
+  const box = document.createElement('div'); box.innerHTML = '<p class="soft small" role="status">Reading the label. The first time takes a little longer.</p>'; $('picBox').append(box);
+  let words = [];
+  try { words = await readLabel(file); } catch (e) { /* fine, she can type it */ }
+  if (!here() || !box.isConnected) return;
+  box.innerHTML = words.length ? `<p class="small">Tap the words that make up the name:</p><div class="chips">${words.map(w => `<button type="button" data-do="labelWord" data-value="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '<p class="soft small">I could not read this label. Type the name instead.</p>';
+}
+
 /* While you name a new thing, say how many of that kind you already own. */
 function showKind() {
   if (!form || !$('kindMsg')) return;
@@ -394,7 +415,7 @@ async function gotCode(code) {
   $('cam').close();
   const mine = S.items.find(i => i.code === code);
   if (mine) {                                             // you already own this
-    openSheet(`${sheetTop('You already have this')}<p><b>${esc(mine.name)}</b><br>${mine.qty} in ${esc(mine.place || 'no set place')}${mine.useBy ? `, use by ${nice(mine.useBy)}` : ''}</p>
+    openSheet(`${sheetTop('You already have this')}${picTag(mine, 'bigpic')}<p><b>${esc(mine.name)}</b><br>${mine.qty} in ${esc(mine.place || 'no set place')}${mine.useBy ? `, use by ${nice(mine.useBy)}` : ''}</p>
       ${howMany('moreN', 1, 'How many more did you get?')}
       <button class="main" data-do="addOne" data-id="${mine.id}">Add to what I have</button>
       <button data-do="newBatch" data-id="${mine.id}">Add with a different date</button>
@@ -414,12 +435,15 @@ async function gotCode(code) {
       if (!$('fBrand').value) $('fBrand').value = p.brand;
       if (!$('fSize').value) $('fSize').value = p.size;
       form.hint = p.hint;
+      if (p.pic && !form.pic) { form.pic = p.pic; $('picBox').innerHTML = picBox(); }
       if (p.kind !== form.kind && !form.touched) setKind(p.kind);
       showKind();
       text = 'Found it. Fix the name if it looks odd.';
-    } else text = 'No database knows this one. Name it once and the app will remember this barcode.';
+    } else { text = `No database knows ${code}. Add a picture and I will try to read the label, or type the name. It only has to be done once.`; msg.dataset.code = code; }
   } catch (e) { text = 'Could not reach the internet. Type a name and it will still save.'; }
-  if (form === me && msg.isConnected) msg.textContent = text;
+  if (form !== me || !msg.isConnected) return;
+  msg.textContent = text;
+  if (msg.dataset.code) msg.insertAdjacentHTML('beforeend', ` <a href="https://www.google.com/search?q=${code}" target="_blank" rel="noopener">Search the web for it</a>`);
 }
 function setKind(kind) {
   form.kind = kind; form.place = '';
@@ -537,6 +561,11 @@ const ACTIONS = {
   noCode() { $('cam').close(); itemForm({}); },
   typedCode() { const c = tidyCode($('codeText').value); if (c.length < 8) return toast('That looks too short. Barcodes have 8 to 13 digits.'); gotCode(c); },
 
+  /* pictures */
+  takePic() { $('photoFile').click(); },
+  dropPic() { form.pic = ''; $('picBox').innerHTML = picBox(); },
+  labelWord(b) { const n = $('fName'); n.value = (n.value + ' ' + b.dataset.value).trim(); b.disabled = true; showKind(); },
+
   /* items */
   editItem(b) { itemForm({ ...item(b) }); },
   saveItem(f, button) {
@@ -544,13 +573,14 @@ const ACTIONS = {
     if (!form.name) return;
     const price = toNumber($('fPrice').value), store = $('fStore').value.trim(), next = button?.value === 'next';
     const { touched, hint, ...it } = form;
+    if (!it.id) S.set.lastKind = it.kind;                 // the next unknown thing is probably the same sort
     if (it.plain && (it.name !== it.type || it.brand || it.size)) delete it.plain;      // it has details now, so it is a real product
     let priced = false;
     closeSheet();
     const k = kindOf(it), total = k && !it.id ? countOf(k) + it.qty : 0;
     change(total > 1 ? `Saved. ${k} at home: ${total}` : `Saved ${it.name}`, () => {
       if (it.id) S.items = S.items.map(i => i.id === it.id ? it : i); else S.items.push({ ...it, id: newId(), added: today() });
-      if (it.code) S.known[it.code] = { name: it.name, brand: it.brand, size: it.size, kind: it.kind, type: it.type, place: it.place };
+      if (it.code) S.known[it.code] = { name: it.name, brand: it.brand, size: it.size, kind: it.kind, type: it.type, place: it.place, pic: it.pic };
       if (!it.id) S.shop.forEach(x => { if (low(x.name).split(/\s+/).every(w => hasWord(it.name, w.replace(/s$/, '')))) x.done = true; });   // tick it off the list
       priced = savePrice(it, price, store);
     });
@@ -708,7 +738,9 @@ const ACTIONS = {
     closeSheet(); change('Settings saved', () => Object.assign(S.set, next));
   },
   async backup() {
-    const file = new File([JSON.stringify({ app: 'homebase', homebase: S, dealdish: deals() }, null, 1)], `homebase-backup-${today()}.json`, { type: 'application/json' });
+    const pics = {};
+    for (const id of usedPics()) if (PICS.has(id)) pics[id] = await toText(await (await fetch(PICS.get(id))).blob());
+    const file = new File([JSON.stringify({ app: 'homebase', homebase: S, dealdish: deals(), pics }, null, 1)], `homebase-backup-${today()}.json`, { type: 'application/json' });
     try {
       if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
@@ -750,12 +782,15 @@ document.addEventListener('visibilitychange', () => {
 const homeToast = () => (document.querySelector('dialog[open]') || document.body).append($('toast'));
 $('sheet').addEventListener('close', () => { if (!$('sheet').open) shotTurn++; homeToast(); cooking = null; clearInterval(clock); wake?.release?.(); wake = null; });
 $('cam').addEventListener('close', homeToast);
+$('photoFile').addEventListener('change', e => { const file = e.target.files[0]; e.target.value = ''; if (file) gotPhoto(file); });
+document.addEventListener('error', e => { if (e.target.matches?.('img.thumb, img.bigpic')) e.target.remove(); }, true);   // a web picture that is gone just disappears
 $('shotFiles').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) readShots(files); });
 $('importFile').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
   try {
     const d = JSON.parse(await file.text());
     if (d.app !== 'homebase' || !Array.isArray(d.homebase?.items)) throw 0;
+    for (const [id, data] of Object.entries(d.pics || {})) if (/^data:image\//.test(data)) await savePic(await (await fetch(data)).blob(), id);
     if ($('sheet').open) closeSheet();
     change('Backup restored', () => {
       const base = EMPTY(); S = { ...base, ...d.homebase, set: { ...base.set, ...d.homebase.set } };
@@ -766,3 +801,6 @@ $('importFile').addEventListener('change', async e => {
 navigator.storage?.persist?.();                            // ask the phone not to throw our data away
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 draw();
+/* Photos load a moment later, then the screen repaints with them. */
+function usedPics() { return new Set([...S.items, ...Object.values(S.known)].map(x => x.pic).filter(p => p && !/^https:/.test(p))); }
+loadPics(S.items.length ? usedPics() : null).then(() => { if (PICS.size && !$('sheet').open) draw(); }).catch(() => {});
