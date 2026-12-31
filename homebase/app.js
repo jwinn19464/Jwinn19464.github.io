@@ -29,6 +29,7 @@ const DEAL_KEY = 'dealdish-v1';      // DealDish's box (same website, so we can 
 const EMPTY = () => ({
   items: [],       // everything you own: { id, code, name, brand, size, kind, place, qty, useBy, note }
   known: {},       // barcodes the app has learned: { '0123...': { name, brand, size, kind, place } }
+  keep: {},        // the least you want of each kind: { 'Shampoo': 2 }
   shop: [],        // shopping list: { id, name, done }
   spend: [],       // money spent: { id, date, amount, cat, note }
   set: { budget: 0, period: 'week', never: '', theme: '', text: '', timerSound: true, energy: 1, lastBackup: '' },
@@ -84,6 +85,30 @@ const byDate = (a, b) => (a.useBy || '9999') < (b.useBy || '9999') ? -1 : 1;
 
 /* Does this text contain this word? Also accepts simple plurals (egg -> eggs, potato -> potatoes). */
 const hasWord = (text, word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(s|es)?\\b`, 'i').test(text);
+
+/* ---------- KINDS: counting what you have ----------
+   Every item belongs to a kind, like "Conditioner". The kind you typed wins.
+   Otherwise the app guesses from the name, using the lists in settings.js and recipes.js. */
+const guessKind = (name, what) => {
+  const hit = CONFIG.kinds.find(k => k.words.some(w => hasWord(name, w)) && !(k.not || []).some(w => hasWord(name, w)));
+  if (hit) return hit.name;
+  const ing = what === 'house' ? null : Object.keys(INGREDIENTS).find(n => isIngredient({ name }, n));
+  return ing ? ing[0].toUpperCase() + ing.slice(1) : '';
+};
+const kindOf = it => it.type || guessKind(it.name, it.kind);
+const ofKind = k => S.items.filter(i => low(kindOf(i)) === low(k));
+const countOf = k => ofKind(k).reduce((sum, i) => sum + i.qty, 0);
+const isFoodKind = k => { const mine = ofKind(k); return mine.length ? mine.every(i => i.kind === 'food') : !!INGREDIENTS[low(k)]; };
+/* House things: keep 2. Food: 0, meaning never nag, unless you set a number yourself. */
+const keepOf = k => S.keep[k] ?? (isFoodKind(k) ? 0 : CONFIG.keepAtLeast);
+function stock() {          // every kind, with its count and whether that is low, fine or plenty
+  const names = new Map();
+  [...S.items.map(kindOf), ...Object.keys(S.keep)].filter(Boolean).forEach(k => { if (!names.has(low(k))) names.set(low(k), k); });
+  return [...names.values()].map(name => {
+    const n = countOf(name), keep = keepOf(name);
+    return { name, n, keep, level: n < keep ? 'low' : n >= Math.max(CONFIG.plentyAt, keep + 2) ? 'plenty' : 'fine' };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}
 
 /* ---------- 3. DEALDISH ----------
    DealDish keeps a list of "price observations". We read that list to answer
@@ -160,7 +185,7 @@ function rankRecipes(energy) {
 /* ---------- 5. SCREENS ----------
    Each function returns HTML text. data-do="something" on a button means
    "when tapped, run ACTIONS.something". */
-let tab = 'today', filter = 'food', query = '', online = null;
+let tab = 'today', filter = 'count', query = '', online = null;
 
 const chips = (name, options, chosen) => `<div class="chips" data-group="${name}">` +
   options.map(([v, l]) => `<button type="button" data-do="pick" data-value="${esc(v)}" aria-pressed="${String(v) === String(chosen)}">${esc(l)}</button>`).join('') + '</div>';
@@ -185,6 +210,13 @@ function periodInfo() {
   return { mine, spent, left: S.set.budget - spent, days: daysLeft(asText(end)) + 1, word: S.set.period === 'month' ? 'this month' : 'this week' };
 }
 
+/* The short "running low" card on Today. Things already on the shopping list are left out. */
+function runningLow() {
+  const lows = stock().filter(k => k.level === 'low' && !onList(k.name));
+  return lows.length ? `<div class="card"><h2>Running low</h2><ul class="list">${lows.slice(0, 4).map(k => `<li class="row"><button class="plain grow" data-do="openKind" data-value="${esc(k.name)}"><b>${esc(k.name)}</b> <span class="soft small">${k.n || 'none'} left</span></button><button data-do="listKind" data-value="${esc(k.name)}">Add to list</button></li>`).join('')}</ul></div>` : '';
+}
+const onList = name => S.shop.some(x => !x.done && (low(x.name) === low(name) || low(guessKind(x.name)) === low(name)));
+
 const SCREENS = {
   today() {
     if (!S.items.length && !S.spend.length && !S.shop.length) return `
@@ -204,15 +236,17 @@ const SCREENS = {
         ${S.set.budget ? `<div class="row"><h2>Left to spend ${p.word}</h2></div><p class="huge">${money(p.left)}</p>${moneyBar(p)}`
           : `<h2>Money</h2><button data-do="openSettings">Set a spending limit</button>`}
         <button data-do="addSpend">I spent something</button></div>
+      ${runningLow()}
       <div class="card"><div class="row"><h2>Shopping list</h2><span class="tag">${toBuy} to buy</span></div>
         <button data-do="goList">Open the list</button></div>`;
   },
 
   stuff() {
     return `<div class="card">
-      <div class="chips" data-group="filter">${[['food', 'Food'], ['house', 'House'], ['shop', 'Shopping list']].map(([v, l]) =>
+      <div class="chips four" data-group="filter">${[['count', 'Counts'], ['food', 'Food'], ['house', 'House'], ['shop', 'To buy']].map(([v, l]) =>
         `<button data-do="setFilter" data-value="${v}" aria-pressed="${filter === v}">${l}</button>`).join('')}</div>
       ${filter === 'shop' ? `<form data-submit="addShop" class="row"><input id="shopName" aria-label="Add to list" placeholder="Add something" autocomplete="off" required><button>Add</button></form>`
+        : filter === 'count' ? `<form data-submit="addKind" class="row"><input id="kindName" list="kindList" aria-label="Kind of thing" placeholder="Count shampoo, soap…" autocomplete="off" required><button>Add</button></form>${kindList()}`
         : `<input id="search" type="search" placeholder="Where is my…" aria-label="Search your stuff" value="${esc(query)}">`}
       </div><div id="results" class="card">${stuffResults()}</div>`;
   },
@@ -245,10 +279,35 @@ const SCREENS = {
 };
 const moneyBar = p => `<div class="bar" role="img" aria-label="${money(p.spent)} spent of ${money(S.set.budget)}"><i style="width:${Math.min(100, p.spent / S.set.budget * 100)}%"></i></div><p class="soft small">${money(p.spent)} of ${money(S.set.budget)} spent</p>`;
 
+const kindList = () => `<datalist id="kindList">${[...new Set([...stock().map(k => k.name), ...CONFIG.kinds.map(k => k.name)])].map(k => `<option value="${esc(k)}">`).join('')}</datalist>`;
+/* One exact product, with everything known about it and its own − and + */
+const exactRow = it => `<li class="row"><button class="plain grow" data-do="editItem" data-id="${it.id}"><b>${esc(it.plain ? 'No brand noted' : it.name)}</b><br>
+  <span class="soft small">${esc([it.brand, it.size, it.place, it.note].filter(Boolean).join(' · ') || 'Tap to add details')}</span>${it.useBy ? ` <span class="tag ${isSoon(it) ? 'soon' : ''}">${leftText(it.useBy)}</span>` : ''}</button>
+  <span class="stepper"><button data-do="itemLess" data-id="${it.id}" aria-label="One less ${esc(it.name)}">−</button><b>${it.qty}</b><button data-do="itemMore" data-id="${it.id}" aria-label="One more ${esc(it.name)}">+</button></span></li>`;
+/* "41 fl oz" altogether, but only when every product has a size in the same unit */
+function totalSize(list) {
+  const sizes = list.map(i => ({ ...readSize(i.size), qty: i.qty }));
+  if (!sizes.length || sizes.some(s => !s.size || s.unit !== sizes[0].unit)) return '';
+  return `${+sizes.reduce((sum, s) => sum + s.size * s.qty, 0).toFixed(1)} ${sizes[0].unit}`;
+}
+const howMany = (id, value, label) => `<div class="row"><label for="${id}">${label}</label><span class="stepper"><button type="button" data-do="numLess" data-value="${id}" aria-label="One less">−</button><input id="${id}" inputmode="numeric" value="${value}"><button type="button" data-do="numMore" data-value="${id}" aria-label="One more">+</button></span></div>`;
+
+/* The Counts list: running low first, because that is the part you act on. */
+function countResults() {
+  const all = stock(), loose = S.items.filter(i => !kindOf(i)).length;
+  if (!all.length && !loose) return '<p class="soft">Nothing counted yet. You do not have to scan: type a kind above, then tap + for each one on the shelf.</p>';
+  const row = k => `<li class="row"><button class="plain grow" data-do="openKind" data-value="${esc(k.name)}"><b>${esc(k.name)}</b></button>
+    <span class="stepper"><button data-do="kindLess" data-value="${esc(k.name)}" aria-label="One less ${esc(k.name)}" ${k.n ? '' : 'disabled'}>−</button><b>${k.n}</b><button data-do="kindMore" data-value="${esc(k.name)}" aria-label="One more ${esc(k.name)}">+</button></span></li>`;
+  return [['low', 'Running low'], ['plenty', 'Plenty, skip buying'], ['fine', 'Enough']].map(([level, title]) => { const some = all.filter(k => k.level === level); return some.length ? `<h3>${title}</h3><ul class="list">${some.map(row).join('')}</ul>` : ''; }).join('')
+    + (loose ? `<p class="soft small">${loose} ${loose === 1 ? 'item has' : 'items have'} no kind yet. Open ${loose === 1 ? 'it' : 'them'} in Food or House to set one.</p>` : '');
+}
+
 function stuffResults() {
+  if (filter === 'count') return countResults();
   if (filter === 'shop') {
     if (!S.shop.length) return '<button data-do="pickShots">Read store screenshots</button>' + '<p class="soft">The list is empty. When you use up the last of something, you can send it here.</p>';
     return `<ul class="list">${S.shop.map(x => `<li><label class="check ${x.done ? 'done' : ''}"><input type="checkbox" data-do="tick" data-id="${x.id}" ${x.done ? 'checked' : ''}><span>${esc(x.name)}</span></label>
+      ${!x.done && haveNote(x.name)}
       ${!x.done && bestPrice(x.name) ? `<p class="soft small">${esc(bestPrice(x.name))}</p>` : ''}</li>`).join('')}</ul>
       ${S.shop.some(x => x.done) ? '<button data-do="clearDone">Clear the ticked ones</button>' : ''}<button data-do="pickShots">Read store screenshots</button>`;
   }
@@ -257,6 +316,11 @@ function stuffResults() {
   if (!found.length) return `<p class="soft">${q ? 'No match. It may not be scanned yet.' : 'Nothing here yet. Tap Scan to add the first one.'}</p>`;
   const places = [...new Set(found.map(i => i.place || 'No place set'))];
   return places.map(p => `<h3>${esc(p)}</h3><ul class="list">${found.filter(i => (i.place || 'No place set') === p).map(itemRow).join('')}</ul>`).join('');
+}
+/* "You already have 5" on the shopping list, so you do not buy a sixth. */
+function haveNote(name) {
+  const k = stock().find(k => low(k.name) === low(name))?.name || guessKind(name), n = k ? countOf(k) : 0;
+  return n ? `<p class="small"><span class="tag ${n >= CONFIG.plentyAt ? 'soon' : ''}">${esc(k)} at home: ${n}</span></p>` : '';
 }
 function onlineResults() {
   if (!online) return '';
@@ -281,17 +345,20 @@ const sheetTop = title => `<div class="row"><h2>${title}</h2><button type="butto
 /* The add/edit form. Only the name is required. Everything else can wait. */
 let form = null;       // the item being edited right now
 function itemForm(it) {
-  form = { qty: 1, kind: 'food', name: '', brand: '', size: '', place: '', useBy: '', note: '', code: '', ...it };
+  form = { qty: 1, kind: 'food', type: '', name: '', brand: '', size: '', place: '', useBy: '', note: '', code: '', ...it };
   const f = form, best = f.name ? bestPrice(f.name) : '';
   openSheet(`<form data-submit="saveItem">${sheetTop(f.id ? 'Edit' : 'Add')}
     <p id="lookMsg" class="soft" role="status" hidden></p>
     <label>Name<input id="fName" value="${esc(f.name)}" autocomplete="off" required></label>
+    <p id="kindMsg" class="small" role="status" hidden></p>
     ${chips('kind', [['food', 'Food'], ['house', 'House thing']], f.kind)}
+    ${howMany('fQty', f.qty, 'How many of this exact one?')}
     <div class="label">Where does it live?<div id="places">${placeChips()}</div></div>
     <div class="label" id="useByBox" ${f.kind === 'food' ? '' : 'hidden'}>Use by${chips('useByDays', CONFIG.useBy.map(u => [u.days ?? '', u.label]), f.id || f.useBy ? 'x' : '')}
       <input id="fUseBy" type="date" aria-label="Exact use by date" value="${esc(f.useBy)}"></div>
-    <details ${f.id && (f.note || f.qty > 1) ? 'open' : ''}><summary>More (all optional)</summary><div>
-      <div class="two"><label>How many<input id="fQty" inputmode="numeric" value="${f.qty}"></label><label>Size<input id="fSize" value="${esc(f.size)}" placeholder="16 oz"></label></div>
+    <details ${f.id && (f.note || f.plain) ? 'open' : ''}><summary>More (all optional)</summary><div>
+      <label>Size<input id="fSize" value="${esc(f.size)}" placeholder="16 oz"></label>
+      <label>What kind of thing is it? (for Counts)<input id="fType" list="kindList" value="${esc(f.type)}" placeholder="${esc(guessKind(f.name, f.kind) || 'conditioner, body wash…')}" autocomplete="off"></label>${kindList()}
       <label>Brand<input id="fBrand" value="${esc(f.brand)}"></label>
       <div class="two"><label>Price<input id="fPrice" inputmode="decimal" placeholder="3.29"></label><label>Store<input id="fStore" list="stores" placeholder="Kroger"></label></div>
       <p class="soft small">With a size, price and store, this goes into DealDish's price history. It does not count as spending. Log the receipt total in Money.</p>
@@ -300,11 +367,25 @@ function itemForm(it) {
     <datalist id="stores">${[...new Set([...(deals().settings?.stores || ['Kroger', 'Walmart', 'Publix']), ...deals().obs.map(o => o.store)])].map(s => `<option value="${esc(s)}">`).join('')}</datalist>
     ${f.id ? `<button class="main">Save</button><div class="two"><button type="button" data-do="usedUp" data-id="${f.id}">Used it all up</button><button type="button" data-do="removeItem" data-id="${f.id}">Remove it</button></div>`
       : `<button class="main" value="next">Save and scan next</button><button value="done">Save and stop</button>`}</form>`);
+  showKind();
+}
+/* While you name a new thing, say how many of that kind you already own. */
+function showKind() {
+  if (!form || !$('kindMsg')) return;
+  const k = $('fType').value.trim() || guessKind($('fName').value + ' ' + (form.hint || ''), form.kind), n = k ? countOf(k) : 0;
+  /* It is clearly shampoo or batteries, so switch from Food to House for her. */
+  if (k && form.kind === 'food' && !form.id && !form.touched && !form.place && CONFIG.kinds.some(x => x.name === k)) return setKind('house');
+  $('fType').placeholder = k || 'conditioner, body wash…';
+  $('kindMsg').hidden = !k || !!form.id;
+  $('kindMsg').innerHTML = `<span class="tag ${n >= CONFIG.plentyAt ? 'soon' : ''}">${esc(k)} at home: ${n || 'none yet'}</span>`;
 }
 const placeChips = () => chips('place', CONFIG.places[form.kind].map(p => [p, p]), form.place);
 
+/* Typing "conditioner" should join the existing "Conditioner", not start a second pile. */
+const matchKind = t => t && ([...stock().map(k => k.name), ...CONFIG.kinds.map(k => k.name)].find(k => low(k) === low(t) || low(k) === low(t) + 's' || low(k) + 's' === low(t)) || t[0].toUpperCase() + t.slice(1));
+
 function readForm() {       // copy what is typed on screen into `form`
-  Object.assign(form, { name: $('fName').value.trim(), qty: Math.max(1, Math.round(toNumber($('fQty').value)) || 1), size: $('fSize').value.trim(),
+  Object.assign(form, { type: matchKind($('fType').value.trim()) || (guessKind($('fName').value, form.kind) ? '' : guessKind(form.hint || '', form.kind)), name: $('fName').value.trim(), qty: Math.max(1, Math.round(toNumber($('fQty').value)) || 1), size: $('fSize').value.trim(),
     brand: $('fBrand').value.trim(), note: $('fNote').value.trim(), useBy: form.kind === 'food' ? $('fUseBy').value : '' });
 }
 
@@ -314,7 +395,8 @@ async function gotCode(code) {
   const mine = S.items.find(i => i.code === code);
   if (mine) {                                             // you already own this
     openSheet(`${sheetTop('You already have this')}<p><b>${esc(mine.name)}</b><br>${mine.qty} in ${esc(mine.place || 'no set place')}${mine.useBy ? `, use by ${nice(mine.useBy)}` : ''}</p>
-      <button class="main" data-do="addOne" data-id="${mine.id}">Add one more</button>
+      ${howMany('moreN', 1, 'How many more did you get?')}
+      <button class="main" data-do="addOne" data-id="${mine.id}">Add to what I have</button>
       <button data-do="newBatch" data-id="${mine.id}">Add with a different date</button>
       <button data-do="useOne" data-id="${mine.id}">I used one</button><button data-do="editItem" data-id="${mine.id}">Edit it</button>`);
     return;
@@ -331,7 +413,9 @@ async function gotCode(code) {
       if (!$('fName').value) $('fName').value = p.name;   // never overwrite what was already typed
       if (!$('fBrand').value) $('fBrand').value = p.brand;
       if (!$('fSize').value) $('fSize').value = p.size;
+      form.hint = p.hint;
       if (p.kind !== form.kind && !form.touched) setKind(p.kind);
+      showKind();
       text = 'Found it. Fix the name if it looks odd.';
     } else text = 'No database knows this one. Name it once and the app will remember this barcode.';
   } catch (e) { text = 'Could not reach the internet. Type a name and it will still save.'; }
@@ -340,13 +424,17 @@ async function gotCode(code) {
 function setKind(kind) {
   form.kind = kind; form.place = '';
   document.querySelectorAll('[data-group=kind] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.value === kind));
-  $('places').innerHTML = placeChips(); $('useByBox').hidden = kind !== 'food';
+  $('places').innerHTML = placeChips(); $('useByBox').hidden = kind !== 'food'; showKind();
 }
 
-function takeOne(it) { if (it.qty > 1) it.qty--; else S.items = S.items.filter(i => i !== it); }
+function takeOne(it) {
+  const k = kindOf(it); if (k && it.kind === 'house') S.keep[k] ??= CONFIG.keepAtLeast;     // remember the kind, so it can say "none left"
+  if (it.qty > 1) it.qty--; else S.items = S.items.filter(i => i !== it);
+}
 function toShop(name) { if (!S.shop.some(x => !x.done && low(x.name) === low(name))) S.shop.push({ id: newId(), name, done: false }); }
 /* Used the last one? Then ask about the shopping list. */
-function afterLast(name) {
+function afterLast(name, kind) {
+  if (kind && countOf(kind)) return;                      // other brands of the same thing are still here
   openSheet(`${sheetTop('That was the last one')}<p>Put <b>${esc(name)}</b> on the shopping list?</p><button class="main" data-do="shopYes" data-value="${esc(name)}">Yes, buy it again</button><button data-do="closeSheet">No</button>`);
 }
 
@@ -455,23 +543,59 @@ const ACTIONS = {
     readForm();
     if (!form.name) return;
     const price = toNumber($('fPrice').value), store = $('fStore').value.trim(), next = button?.value === 'next';
-    const { touched, ...it } = form;
+    const { touched, hint, ...it } = form;
+    if (it.plain && (it.name !== it.type || it.brand || it.size)) delete it.plain;      // it has details now, so it is a real product
     let priced = false;
     closeSheet();
-    change(`Saved ${it.name}`, () => {
+    const k = kindOf(it), total = k && !it.id ? countOf(k) + it.qty : 0;
+    change(total > 1 ? `Saved. ${k} at home: ${total}` : `Saved ${it.name}`, () => {
       if (it.id) S.items = S.items.map(i => i.id === it.id ? it : i); else S.items.push({ ...it, id: newId(), added: today() });
-      if (it.code) S.known[it.code] = { name: it.name, brand: it.brand, size: it.size, kind: it.kind, place: it.place };
+      if (it.code) S.known[it.code] = { name: it.name, brand: it.brand, size: it.size, kind: it.kind, type: it.type, place: it.place };
       if (!it.id) S.shop.forEach(x => { if (low(x.name).split(/\s+/).every(w => hasWord(it.name, w.replace(/s$/, '')))) x.done = true; });   // tick it off the list
       priced = savePrice(it, price, store);
     });
     if (price && !priced) toast('Saved, but the price needs a size and a store too.', true);
     if (next) ACTIONS.openScan();
   },
-  addOne(b) { const it = item(b); closeSheet(); change(`${it.name}: now ${it.qty + 1}`, () => it.qty++); ACTIONS.openScan(); },
+  addOne(b) { const it = item(b), n = Math.max(1, Math.round(toNumber($('moreN').value))); closeSheet(); change(`${it.name}: now ${it.qty + n}`, () => it.qty += n); ACTIONS.openScan(); },
   newBatch(b) { const { id, qty, useBy, ...rest } = item(b); itemForm(rest); },
-  useOne(b) { const it = item(b), last = it.qty <= 1; if ($('sheet').open) closeSheet(); change(last ? `Used the last ${it.name}` : `${it.name}: ${it.qty - 1} left`, () => takeOne(it)); if (last && it.kind === 'food') { afterLast(it.name); toast(`Used the last ${it.name}`, true); } },
-  usedUp(b) { const it = item(b); closeSheet(); change(`Used up ${it.name}`, () => S.items = S.items.filter(i => i !== it)); afterLast(it.name); toast(`Used up ${it.name}`, true); },
+  useOne(b) { const it = item(b), last = it.qty <= 1, k = kindOf(it); if ($('sheet').open) closeSheet(); change(last ? `Used the last ${it.name}` : `${it.name}: ${it.qty - 1} left`, () => takeOne(it)); if (last) { afterLast(it.name, k); toast(`Used the last ${it.name}${k && countOf(k) ? `. ${k} left: ${countOf(k)}` : ''}`, true); } },
+  usedUp(b) { const it = item(b); closeSheet(); change(`Used up ${it.name}`, () => { it.qty = 1; takeOne(it); }); afterLast(it.name, kindOf(it)); toast(`Used up ${it.name}`, true); },
   removeItem(b) { const it = item(b); closeSheet(); change(`Removed ${it.name}`, () => S.items = S.items.filter(i => i !== it)); },
+
+  /* counts */
+  addKind() { const k = matchKind($('kindName').value.trim()); if (k) ACTIONS.kindMore({ dataset: { value: k } }); },
+  /* + adds to a plain pile with no brand, so you can count a shelf without scanning anything */
+  kindMore(b) {
+    const k = b.dataset.value;
+    change(`${k}: ${countOf(k) + 1}`, () => {
+      const pile = ofKind(k).find(i => i.plain); if (pile) { pile.qty++; return; }
+      const food = isFoodKind(k);
+      S.items.push({ id: newId(), plain: true, type: k, name: k, kind: food ? 'food' : 'house', place: '', qty: 1, brand: '', size: '', useBy: '', note: '', code: '', added: today() });
+    });
+  },
+  /* − takes from the plain pile first, then from whatever expires soonest */
+  kindLess(b) { const k = b.dataset.value, it = ofKind(k).find(i => i.plain) || ofKind(k).sort(byDate)[0]; if (it) change(`${k}: ${countOf(k) - 1}`, () => { takeOne(it); S.keep[k] ??= keepOf(k); }); },
+  openKind(b) {
+    const k = b.dataset.value, mine = ofKind(k).sort(byDate), total = totalSize(mine);
+    openSheet(`${sheetTop(esc(k))}<p class="huge">${countOf(k)}</p>
+      ${total ? `<p class="soft">${total} altogether</p>` : ''}
+      ${mine.length ? `<ul class="list">${mine.map(exactRow).join('')}</ul>` : '<p class="soft">None at home.</p>'}
+      <button data-do="addToKind" data-value="${esc(k)}">Add a different one</button>
+      <form data-submit="saveKeep"><label>Tell me it is low when I have fewer than<input id="keepN" inputmode="numeric" value="${keepOf(k)}"></label><p class="soft small">0 means never tell me.</p><input type="hidden" id="keepK" value="${esc(k)}"><button class="main">Save</button></form>
+      <div class="two"><button data-do="listKind" data-value="${esc(k)}">Add to list</button>${mine.length ? '' : `<button data-do="dropKind" data-value="${esc(k)}">Stop counting it</button>`}</div>`);
+  },
+  /* + and − on one exact product. The panel stays open, so you can fix several in a row. */
+  itemMore(b) { const it = item(b), k = kindOf(it); change(`${it.name}: ${it.qty + 1}`, () => it.qty++); ACTIONS.reopenKind(k); },
+  itemLess(b) { const it = item(b), k = kindOf(it); change(it.qty > 1 ? `${it.name}: ${it.qty - 1}` : `Used the last ${it.name}`, () => { takeOne(it); S.keep[k] ??= keepOf(k); }); ACTIONS.reopenKind(k); },
+  reopenKind(k) { const at = $('sheet').scrollTop; ACTIONS.openKind({ dataset: { value: k } }); $('sheet').scrollTop = at; },
+  addToKind(b) { const k = b.dataset.value; itemForm({ type: k, kind: isFoodKind(k) ? 'food' : 'house' }); },
+  /* the − and + around a "how many" box */
+  numMore(b) { const box = $(b.dataset.value); box.value = Math.round(toNumber(box.value)) + 1; },
+  numLess(b) { const box = $(b.dataset.value); box.value = Math.max(1, Math.round(toNumber(box.value)) - 1); },
+  saveKeep() { const k = $('keepK').value, n = Math.round(toNumber($('keepN').value)); closeSheet(); change(n ? `${k}: low when under ${n}` : `${k}: no low warnings`, () => S.keep[k] = n); },
+  dropKind(b) { closeSheet(); change(`Stopped counting ${b.dataset.value}`, () => delete S.keep[b.dataset.value]); },
+  listKind(b) { if ($('sheet').open) closeSheet(); change(`Added ${b.dataset.value} to the list`, () => toShop(b.dataset.value)); },
 
   /* shopping list */
   addShop() { const name = $('shopName').value.trim(); if (name) { change(`Added ${name}`, () => toShop(name)); $('shopName').focus(); } },
@@ -599,14 +723,15 @@ const ACTIONS = {
     S = EMPTY(); S.sample = true; S.set.budget = 120;
     add('Baby Spinach', 'Fridge', 2); add('Large Eggs', 'Fridge', 9, 'food', { size: '12 ct' }); add('Sharp Cheddar Cheese', 'Fridge', 4); add('Flour Tortillas', 'Counter', 6);
     add('Black Beans', 'Pantry', 400, 'food', { qty: 2 }); add('Spaghetti', 'Pantry', 300); add('Marinara Sauce', 'Pantry', 200); add('Creamy Peanut Butter', 'Pantry', 120);
-    add('AA batteries', 'Desk', null, 'house', { note: 'top drawer' }); add('Laundry detergent', 'Laundry', null, 'house');
+    add('AA batteries', 'Desk', null, 'house', { note: 'top drawer' }); add('Coconut Shampoo', 'Bathroom', null, 'house'); add('Repair Conditioner', 'Bathroom', null, 'house', { qty: 3 }); add('Curl Conditioner', 'Bathroom', null, 'house', { qty: 2 }); add('Lavender Body Wash', 'Bathroom', null, 'house', { qty: 4 }); add('Laundry detergent', 'Laundry', null, 'house');
     ['Bananas', 'Garlic'].forEach(toShop); S.shop.forEach(x => x.sample = true);
     S.spend.push({ id: newId(), date: today(), amount: 38.42, cat: 'Groceries', note: 'Kroger', sample: true }, { id: newId(), date: today(), amount: 11.75, cat: 'Eating out', note: 'Lunch', sample: true });
     save(); draw(); scrollTo(0, 0);
   },
   /* only the pretend things go. Anything you added yourself stays. */
   clearSample() {
-    change('Pretend data cleared', () => { for (const k of ['items', 'shop', 'spend']) S[k] = S[k].filter(x => !x.sample); if (S.set.budget === 120) S.set.budget = 0; S.sample = false; });
+    change('Pretend data cleared', () => { for (const k of ['items', 'shop', 'spend']) S[k] = S[k].filter(x => !x.sample); if (S.set.budget === 120) S.set.budget = 0; S.sample = false;
+      for (const k in S.keep) if (!countOf(k)) delete S.keep[k]; });
   },
 };
 
@@ -614,7 +739,9 @@ const ACTIONS = {
    One listener for the whole page. It finds the data-do name and runs it. */
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) ACTIONS[b.dataset.do](b); });
 document.addEventListener('submit', e => { const f = e.target; if (!f.dataset.submit) return; e.preventDefault(); ACTIONS[f.dataset.submit](f, e.submitter); });
-document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('results').innerHTML = stuffResults(); } });
+document.addEventListener('input', e => {
+  if (e.target.id === 'fName' || e.target.id === 'fType') showKind();
+  if (e.target.id === 'search') { query = e.target.value; $('results').innerHTML = stuffResults(); } });
 $('cam').addEventListener('close', stopCamera);            // the camera is only ever on while you can see it
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if ($('cam').open) $('cam').close(); }

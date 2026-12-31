@@ -15,6 +15,41 @@ const CONFIG = {
     house: ['Kitchen', 'Bathroom', 'Bedroom', 'Desk', 'Closet', 'Laundry'],
   },
 
+  // KINDS of things, so the app can say "Conditioner: 5, Shampoo: 1".
+  // words: if the name contains one of these, it is that kind. The first match from the top wins.
+  // You can also type any kind you like on an item. This list only saves you the typing.
+  kinds: [
+    { name: 'Shampoo',           words: ['shampoo', 'shampooing'], not: ['carpet', 'dog', 'cat', 'pet'] },
+    { name: 'Conditioner',       words: ['conditioner'], not: ['air', 'fabric'] },
+    { name: 'Body wash',         words: ['body wash', 'bodywash', 'shower gel'] },
+    { name: 'Dish soap',         words: ['dish soap', 'dishwashing liquid', 'dish liquid'] },
+    { name: 'Dishwasher pods',   words: ['dishwasher'] },
+    { name: 'Hand soap',         words: ['hand soap', 'hand wash'] },
+    { name: 'Bar soap',          words: ['bar soap', 'soap bar', 'beauty bar'] },
+    { name: 'Face wash',         words: ['face wash', 'facial cleanser', 'face cleanser'] },
+    { name: 'Lotion',            words: ['lotion', 'moisturizer', 'body cream'] },
+    { name: 'Sunscreen',         words: ['sunscreen'] },
+    { name: 'Deodorant',         words: ['deodorant', 'antiperspirant'] },
+    { name: 'Toothpaste',        words: ['toothpaste'] },
+    { name: 'Toothbrushes',      words: ['toothbrush'] },
+    { name: 'Floss',             words: ['floss'] },
+    { name: 'Mouthwash',         words: ['mouthwash'] },
+    { name: 'Razors',            words: ['razor'] },
+    { name: 'Pads and tampons',  words: ['tampon', 'maxi pad', 'panty liner'] },
+    { name: 'Toilet paper',      words: ['toilet paper', 'bath tissue'] },
+    { name: 'Paper towels',      words: ['paper towel'] },
+    { name: 'Tissues',           words: ['tissue', 'kleenex'] },
+    { name: 'Laundry detergent', words: ['detergent'] },
+    { name: 'Trash bags',        words: ['trash bag', 'garbage bag'] },
+    { name: 'Sponges',           words: ['sponge'] },
+    { name: 'Cleaner',           words: ['cleaner', 'disinfecting'] },
+    { name: 'Batteries',         words: ['battery', 'batteries'] },
+    { name: 'Light bulbs',       words: ['light bulb'] },
+    { name: 'Bandages',          words: ['bandage', 'band-aid'] },
+  ],
+  keepAtLeast: 2,   // house things: fewer than this is "running low". You can change it per kind in the app.
+  plentyAt: 4,      // this many or more is "plenty, skip buying"
+
   // The "use by" shortcut buttons. days: null means "no date".
   useBy: [
     { label: '3 days',   days: 3 },

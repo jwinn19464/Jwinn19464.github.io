@@ -59,6 +59,8 @@ button.on, .chips button[aria-pressed=true] { background: var(--main); color: va
 :focus-visible { outline: 3px solid var(--butter); outline-offset: 2px; }
 svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.four { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
+.four button { padding: 8px 4px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 label, .label { display: grid; gap: 5px; font-weight: 700; font-size: .9375rem; }
@@ -92,6 +94,12 @@ dialog::backdrop { background: rgb(20 8 35 / .6); }
 .camBtns { position: absolute; left: 12px; right: 12px; bottom: calc(20px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 label.check b { font-weight: 700; }
+
+.stepper { display: flex; align-items: center; gap: 6px; flex: none; }
+.stepper b { min-width: 1.8em; text-align: center; font-size: 1.25rem; }
+.stepper button { width: 46px; padding: 0; font-size: 1.375rem; }
+.stepper input { width: 58px; text-align: center; padding: 0; font-weight: 700; }
+button:disabled { opacity: .4; }
 
 #toast { position: fixed; z-index: 9; left: 12px; right: 12px; bottom: calc(104px + env(safe-area-inset-bottom)); max-width: 616px; margin: 0 auto;
   background: var(--plum); color: #fff; border-radius: 14px; padding: 10px 10px 10px 16px; display: flex; gap: 12px; justify-content: space-between; align-items: center; min-height: 56px; }

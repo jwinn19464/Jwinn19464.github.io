@@ -103,7 +103,7 @@ async function lookUp(code) {
     const book = (await getJson(`https://openlibrary.org/search.json?isbn=${code}&fields=title,author_name`)).docs?.[0];
     return book ? { name: book.title, brand: book.author_name?.[0] || '', size: '', kind: 'house' } : null;
   }
-  const path = `/api/v2/product/${code}`, want = 'fields=product_name,brands,quantity,product_type';
+  const path = `/api/v2/product/${code}`, want = 'fields=product_name,brands,quantity,product_type,categories_tags';
   let p;
   try {                                                 // ask for every product type at once
     p = (await getJson(`https://world.openfoodfacts.org${path}?product_type=all&${want}`)).product;
@@ -117,5 +117,6 @@ async function lookUp(code) {
   }
   if (!p?.product_name) return null;
   return { name: p.product_name.trim(), brand: (p.brands || '').split(',')[0].trim(), size: (p.quantity || '').trim(),
+           hint: (p.categories_tags || []).filter(c => c.startsWith('en:')).join(' ').replace(/en:|-/g, ' '),     // helps guess the kind when the name does not say
            kind: !p.product_type || p.product_type === 'food' ? 'food' : 'house' };
 }
