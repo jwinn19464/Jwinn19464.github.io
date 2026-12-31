@@ -9,7 +9,8 @@
 const CONFIG = {
   appName: 'Homebase',
 
-  // The places you can tap when you save something. Rename them to match your real home.
+  // Starter places. THIS FILE IS PUBLIC on GitHub, so keep these plain.
+  // Add your real ones inside the app (+ New place). Those stay on your phone.
   places: {
     food:  ['Fridge', 'Freezer', 'Pantry', 'Counter'],
     house: ['Kitchen', 'Bathroom', 'Bedroom', 'Desk', 'Closet', 'Laundry'],

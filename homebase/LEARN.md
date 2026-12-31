@@ -24,6 +24,7 @@ You tap a button. A function changes the data. The data gets saved. The screen g
 | `app.js` | The brain | Yes, once you have done challenge 4 |
 | `scanner.js` | Camera and barcode lookup | Later |
 | `screenshots.js` | Reads prices from store screenshots | Later. If a store redesigns its app, fix `findPrices` |
+| `lock.js` | The passphrase lock for locations | Read it, but leave it alone |
 | `pics.js` | Photos of your things | Later |
 | `sw.js`, `lib/` | Offline helper, scanner library | Leave alone |
 
@@ -31,7 +32,8 @@ You tap a button. A function changes the data. The data gets saved. The screen g
 
 Do one, then stop if you want. Each is one small edit with a result you can see. On GitHub, open the file, press the pencil, edit, and commit. Wait a minute or two, then reopen the app.
 
-1. **Rename a place.** In `settings.js`, change `'Counter'` to somewhere in your kitchen. *Win: the new name shows up when you add food.*
+1. **Rename a spending category.** In `settings.js`, change `'Fun'` to something of yours. *Win: the new name shows up in Money.*
+   Everything on GitHub is public, so never type where things are in your house into these files. Use **+ New place** inside the app, which stays on your phone.
 2. **Repaint it.** In `style.css`, change the `--butter` color. *Win: the Scan button changes.*
 3. **Add your own recipe.** In `recipes.js`, copy one `{ ... }` block, paste it below, and change the words. Give it a new `id`. *Win: it shows up in Cook.*
 4. **Teach it a food.** Add `avocado: { words: ['avocado'] },` to `INGREDIENTS`, then use it in a recipe's `nice` list. *Win: a scanned avocado gets matched.*

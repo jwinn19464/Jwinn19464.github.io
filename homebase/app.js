@@ -33,6 +33,8 @@ const EMPTY = () => ({
   shop: [],        // shopping list: { id, name, done }, plus itemId, type, brand, size, pic when it is one exact product
   spend: [],       // money spent: { id, date, amount, cat, note }
   set: { budget: 0, period: 'week', never: '', theme: '', text: '', timerSound: true, energy: 1, lastBackup: '', brKey: '' },
+  places: { food: [], house: [] },   // your own place names, added in the app
+  vault: null,     // the scrambled locations, when the lock is on (see lock.js)
   sample: false,   // true while you are looking at pretend data
 });
 
@@ -40,12 +42,12 @@ let S = load();
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && Array.isArray(saved.items)) { const e = EMPTY(); return { ...e, ...saved, set: { ...e.set, ...saved.set } }; }
+    if (saved && Array.isArray(saved.items)) { const e = EMPTY(); return { ...e, ...saved, places: saved.places || e.places, set: { ...e.set, ...saved.set } }; }
   } catch (e) { /* nothing saved yet, or storage is blocked */ }
   return EMPTY();
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  try { localStorage.setItem(KEY, JSON.stringify(forStorage())); if (lockKey) seal(); return true; }
   catch (e) { toast('This phone would not let me save. Storage may be full.'); return false; }
 }
 
@@ -85,6 +87,9 @@ const byDate = (a, b) => (a.useBy || '9999') < (b.useBy || '9999') ? -1 : 1;
 
 /* Does this text contain this word? Also accepts simple plurals (egg -> eggs, potato -> potatoes). */
 const hasWord = (text, word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(s|es)?\\b`, 'i').test(text);
+
+/* "Closet, top shelf". When the lock is closed, say so instead. */
+const locText = it => locked() ? 'Location hidden' : [it.place, it.spot].filter(Boolean).join(', ');
 
 /* Pictures: an item's pic is either a photo you took (an id) or a web address from a product database. */
 const picSrc = pic => !pic ? '' : /^https:/.test(pic) ? pic : PICS.get(pic) || '';
@@ -206,7 +211,7 @@ const energyChips = () => chips('energy', Object.entries(CONFIG.energy), S.set.e
 
 const itemRow = it => `<li class="row">
   <button class="plain grow withpic" data-do="editItem" data-id="${it.id}">${picTag(it)}<span><b>${esc(it.name)}</b>${it.qty > 1 ? ` ×${it.qty}` : ''}<br>
-    <span class="soft small">${esc([it.place, it.brand].filter(Boolean).join(' · ') || 'No place set')}</span>
+    <span class="soft small">${esc([locText(it), it.brand].filter(Boolean).join(' · ') || 'No place set')}</span>
     ${it.useBy ? `<span class="tag ${isSoon(it) ? 'soon' : ''}">${leftText(it.useBy)}</span>` : ''}</span></button>
   <button data-do="useOne" data-id="${it.id}" aria-label="Used one ${esc(it.name)}">Used</button></li>`;
 
@@ -298,7 +303,7 @@ const moneyBar = p => `<div class="bar" role="img" aria-label="${money(p.spent)}
 const kindList = () => `<datalist id="kindList">${[...new Set([...stock().map(k => k.name), ...CONFIG.kinds.map(k => k.name), ...CONFIG.foodKinds.map(k => k.name)])].map(k => `<option value="${esc(k)}">`).join('')}</datalist>`;
 /* One exact product, with everything known about it and its own − and + */
 const exactRow = it => `<li class="row"><button class="plain grow withpic" data-do="editItem" data-id="${it.id}">${picTag(it)}<span><b>${esc(it.plain ? 'No brand noted' : it.name)}</b><br>
-  <span class="soft small">${esc([it.brand, it.size, it.place, it.note].filter(Boolean).join(' · ') || 'Tap to add details')}</span>${it.useBy ? ` <span class="tag ${isSoon(it) ? 'soon' : ''}">${leftText(it.useBy)}</span>` : ''}</span></button>
+  <span class="soft small">${esc([it.brand, it.size, locText(it), it.note].filter(Boolean).join(' · ') || 'Tap to add details')}</span>${it.useBy ? ` <span class="tag ${isSoon(it) ? 'soon' : ''}">${leftText(it.useBy)}</span>` : ''}</span></button>
   <span class="stepper"><button data-do="itemLess" data-id="${it.id}" aria-label="One less ${esc(it.name)}">−</button><b>${it.qty}</b><button data-do="itemMore" data-id="${it.id}" aria-label="One more ${esc(it.name)}">+</button></span></li>
   <li class="buyline"><label class="check"><input type="checkbox" data-do="buySoon" data-id="${it.id}" ${lineFor(it) ? 'checked' : ''}><span>Buy soon</span></label></li>`;
 /* "41 fl oz" altogether, but only when every product has a size in the same unit */
@@ -331,8 +336,9 @@ function stuffResults() {
       ${S.shop.some(x => x.done) ? '<button data-do="clearDone">Clear the ticked ones</button>' : ''}<button data-do="pickShots">Read store screenshots</button>`;
   }
   /* While searching, look through food AND house, because lost things are in the wrong place. */
-  const q = low(query), found = S.items.filter(i => q ? low([i.name, i.brand, i.place, i.note].join(' ')).includes(q) : i.kind === filter).sort(byDate);
+  const q = low(query), found = S.items.filter(i => q ? low([i.name, i.brand, i.place, i.spot, i.note].join(' ')).includes(q) : i.kind === filter).sort(byDate);
   if (!found.length) return `<p class="soft">${q ? 'No match. It may not be scanned yet.' : 'Nothing here yet. Tap Scan to add the first one.'}</p>`;
+  if (locked()) return `<button data-do="askPass">Show locations</button><ul class="list">${found.map(itemRow).join('')}</ul>`;
   const places = [...new Set(found.map(i => i.place || 'No place set'))];
   return places.map(p => `<h3>${esc(p)}</h3><ul class="list">${found.filter(i => (i.place || 'No place set') === p).map(itemRow).join('')}</ul>`).join('');
 }
@@ -366,7 +372,7 @@ const sheetTop = title => `<div class="row"><h2>${title}</h2><button type="butto
 /* The add/edit form. Only the name is required. Everything else can wait. */
 let form = null;       // the item being edited right now
 function itemForm(it) {
-  form = { qty: 1, kind: S.set.lastKind || 'food', type: '', pic: '', name: '', brand: '', size: '', place: '', useBy: '', note: '', code: '', ...it };
+  form = { qty: 1, kind: S.set.lastKind || 'food', type: '', pic: '', name: '', brand: '', size: '', place: '', useBy: '', spot: '', note: '', code: '', ...it };
   const f = form, best = f.name ? bestPrice(f.name) : '';
   openSheet(`<form data-submit="saveItem">${sheetTop(f.id ? 'Edit' : 'Add')}
     <p id="lookMsg" class="soft" role="status" hidden></p>
@@ -376,7 +382,9 @@ function itemForm(it) {
     ${chips('kind', [['food', 'Food'], ['house', 'House thing']], f.kind)}
     <label>What kind of thing is it?<input id="fType" list="kindList" value="${esc(f.type || (f.id ? kindOf(f) : ''))}" placeholder="${esc(guessKind(f.name, f.kind) || 'conditioner, nuts…')}" autocomplete="off"></label>${kindList()}
     ${howMany('fQty', f.qty, 'How many of this exact one?')}
-    <div class="label">Where does it live?<div id="places">${placeChips()}</div></div>
+    ${locked() ? '<div class="label">Where does it live?<button type="button" data-do="askPass">Locations are hidden. Unlock them</button></div>' : `<div class="label">Where does it live?<div id="places">${placeChips()}</div></div>
+    <label>Exact spot<input id="fSpot" value="${esc(f.spot)}" placeholder="top shelf, blue bin" autocomplete="off"></label>
+    <p class="soft small">Locations stay on this phone. They are never on GitHub.</p>`}
     <div class="label" id="useByBox" ${f.kind === 'food' ? '' : 'hidden'}>Use by${chips('useByDays', CONFIG.useBy.map(u => [u.days ?? '', u.label]), f.id || f.useBy ? 'x' : '')}
       <input id="fUseBy" type="date" aria-label="Exact use by date" value="${esc(f.useBy)}"></div>
     <details ${f.id && (f.note || f.plain) ? 'open' : ''}><summary>More (all optional)</summary><div>
@@ -385,7 +393,7 @@ function itemForm(it) {
       <div class="two"><label>Price<input id="fPrice" inputmode="decimal" placeholder="3.29"></label><label>Store<input id="fStore" list="stores" placeholder="Kroger"></label></div>
       <p class="soft small">With a size, price and store, this goes into DealDish's price history. It does not count as spending. Log the receipt total in Money.</p>
       ${best ? `<p class="small">${esc(best)}</p>` : ''}
-      <label>Note<input id="fNote" value="${esc(f.note)}" placeholder="behind the towels"></label></div></details>
+      ${locked() ? '' : `<label>Note<input id="fNote" value="${esc(f.note)}" placeholder="anything else"></label>`}</div></details>
     <datalist id="stores">${[...new Set([...(deals().settings?.stores || ['Kroger', 'Walmart', 'Publix']), ...deals().obs.map(o => o.store)])].map(s => `<option value="${esc(s)}">`).join('')}</datalist>
     ${f.id ? `<button class="main">Save</button><div class="two"><button type="button" data-do="usedUp" data-id="${f.id}">Used it all up</button><button type="button" data-do="removeItem" data-id="${f.id}">Remove it</button></div>`
       : `<button class="main" value="next">Save and scan next</button><button value="done">Save and stop</button>`}</form>`);
@@ -418,14 +426,15 @@ function showKind() {
   $('kindMsg').hidden = !k || !!form.id;
   $('kindMsg').innerHTML = `<span class="tag ${n >= CONFIG.plentyAt ? 'soon' : ''}">${esc(k)} at home: ${n || 'none yet'}</span>`;
 }
-const placeChips = () => chips('place', CONFIG.places[form.kind].map(p => [p, p]), form.place);
+const placeChips = () => chips('place', [...new Set([...CONFIG.places[form.kind], ...S.places[form.kind], ...(form.place ? [form.place] : [])])].map(p => [p, p]), form.place)
+  .replace(/<\/div>$/, '<button type="button" data-do="newPlace">+ New place</button></div>');
 
 /* Typing "conditioner" should join the existing "Conditioner", not start a second pile. */
 const matchKind = t => t && ([...stock().map(k => k.name), ...CONFIG.kinds.map(k => k.name), ...CONFIG.foodKinds.map(k => k.name)].find(k => low(k) === low(t) || low(k) === low(t) + 's' || low(k) + 's' === low(t)) || t[0].toUpperCase() + t.slice(1));
 
 function readForm() {       // copy what is typed on screen into `form`
   Object.assign(form, { type: matchKind($('fType').value.trim()) || (guessKind($('fName').value, form.kind) ? '' : guessHint(form.hint, form.kind)), name: $('fName').value.trim(), qty: Math.max(1, Math.round(toNumber($('fQty').value)) || 1), size: $('fSize').value.trim(),
-    brand: $('fBrand').value.trim(), note: $('fNote').value.trim(), useBy: form.kind === 'food' ? $('fUseBy').value : '' });
+    brand: $('fBrand').value.trim(), ...(locked() || !$('fSpot') ? {} : { spot: $('fSpot').value.trim(), note: $('fNote').value.trim() }), useBy: form.kind === 'food' ? $('fUseBy').value : '' });
 }
 
 /* What happens after a barcode is read. */
@@ -433,7 +442,7 @@ async function gotCode(code) {
   $('cam').close();
   const mine = S.items.find(i => i.code === code);
   if (mine) {                                             // you already own this
-    openSheet(`${sheetTop('You already have this')}${picTag(mine, 'bigpic')}<p><b>${esc(mine.name)}</b><br>${mine.qty} in ${esc(mine.place || 'no set place')}${mine.useBy ? `, use by ${nice(mine.useBy)}` : ''}</p>
+    openSheet(`${sheetTop('You already have this')}${picTag(mine, 'bigpic')}<p><b>${esc(mine.name)}</b><br>${mine.qty} at home${locText(mine) ? ` (${esc(locText(mine))})` : ''}${mine.useBy ? `, use by ${nice(mine.useBy)}` : ''}</p>
       ${howMany('moreN', 1, 'How many more did you get?')}
       <button class="main" data-do="addOne" data-id="${mine.id}">Add to what I have</button>
       <button data-do="newBatch" data-id="${mine.id}">Add with a different date</button>
@@ -467,7 +476,8 @@ async function gotCode(code) {
 function setKind(kind) {
   form.kind = kind; form.place = '';
   document.querySelectorAll('[data-group=kind] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.value === kind));
-  $('places').innerHTML = placeChips(); $('useByBox').hidden = kind !== 'food'; showKind();
+  if ($('places')) $('places').innerHTML = placeChips();
+  $('useByBox').hidden = kind !== 'food'; showKind();
 }
 
 function takeOne(it) {
@@ -583,6 +593,42 @@ const ACTIONS = {
   noCode() { $('cam').close(); itemForm({}); },
   typedCode() { const c = tidyCode($('codeText').value); if (c.length < 8) return toast('That looks too short. Barcodes have 8 to 13 digits.'); gotCode(c); },
 
+  /* places and the lock */
+  newPlace(b) { b.outerHTML = '<span class="row" style="flex:1 1 100%"><input id="newPlace" class="grow" aria-label="New place" placeholder="Hall closet" autocomplete="off"><button type="button" data-do="addPlace">Add</button></span>'; $('newPlace').focus(); },
+  addPlace() {
+    const p = $('newPlace').value.trim(); if (!p) return;
+    const list = S.places[form.kind], same = [...CONFIG.places[form.kind], ...list].find(x => low(x) === low(p));
+    if (!same) { list.push(p); save(); }
+    form.place = same || p; $('places').innerHTML = placeChips();
+  },
+  dropPlace(b) { const [kind, p] = [b.dataset.kind, b.dataset.value]; closeSheet(); change(`Removed ${p} from your places`, () => S.places[kind] = S.places[kind].filter(x => x !== p)); },
+  askPass() {
+    openSheet(`<form data-submit="tryPass">${sheetTop('Show locations')}<label>Passphrase<input id="pass" type="password" autocomplete="current-password" required></label>
+      <label class="check"><input type="checkbox" id="keepKey" checked><span>Remember on this device</span></label><p id="passMsg" role="status"></p><button class="main">Show them</button></form>
+      <details><summary>I forgot it</summary><div><p>Nobody can recover it, including Claude. You can erase the hidden locations and start over. Your items, counts and pictures stay.</p><button data-do="eraseLoc">Erase hidden locations</button></div></details>`);
+    $('pass').focus();
+  },
+  async tryPass(f, button) {
+    button.disabled = true; $('passMsg').textContent = 'Opening…';
+    try { await openWithPass($('pass').value, $('keepKey').checked); closeSheet(); draw(); toast('Locations are showing.'); }
+    catch (e) { if ($('passMsg')) { $('passMsg').textContent = 'That is not it.'; button.disabled = false; } }
+  },
+  eraseLoc(b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to erase for good'; return; } S.vault = null; before = null; remember(false); save(); closeSheet(); draw(); toast('Hidden locations erased.'); },
+  setLock() {
+    openSheet(`<form data-submit="saveLock">${sheetTop(S.vault ? 'Change passphrase' : 'Lock my locations')}<p>Scrambles places, spots and notes, the same way as the personal posts on your blog. Someone who picks up your phone or finds a backup file cannot read them.</p>
+      <label>Passphrase (8 or more characters)<input id="pass" type="password" autocomplete="new-password" minlength="8" required></label><label>Type it again<input id="pass2" type="password" autocomplete="new-password" required></label>
+      <label class="check"><input type="checkbox" id="keepKey" checked><span>Remember on this device, so I do not have to type it</span></label>
+      <p class="soft small">Save it in your password manager. If you forget it, nobody can get the locations back.</p><p id="passMsg" role="status"></p><button class="main">Lock</button></form>`);
+  },
+  async saveLock(f, button) {
+    if ($('pass').value !== $('pass2').value) return $('passMsg').textContent = 'Those two do not match.';
+    button.disabled = true; $('passMsg').textContent = 'Locking…';
+    try { await setPassphrase($('pass').value, $('keepKey').checked); closeSheet(); draw(); toast('Locations are locked with your passphrase.'); }
+    catch (e) { button.disabled = false; if ($('passMsg')) $('passMsg').textContent = 'That did not work. Nothing was changed.'; }
+  },
+  async hideLoc() { closeSheet(); await hideNow(); draw(); toast('Locations are hidden.'); },
+  dropLock() { S.vault = null; lockKey = null; before = null; remember(false); save(); closeSheet(); draw(); toast('The lock is off. Locations are still only on this phone.'); },
+
   /* pictures */
   takePic() { $('photoFile').click(); },
   dropPic() { form.pic = ''; $('picBox').innerHTML = picBox(); },
@@ -603,7 +649,7 @@ const ACTIONS = {
     const k = kindOf(it), total = k && !it.id ? countOf(k) + it.qty : 0;
     change(total > 1 ? `Saved. ${k} at home: ${total}` : `Saved ${it.name}`, () => {
       if (it.id) S.items = S.items.map(i => i.id === it.id ? it : i); else S.items.push({ ...it, id: newId(), added: today() });
-      if (it.code) S.known[it.code] = { name: it.name, brand: it.brand, size: it.size, kind: it.kind, type: it.type, place: it.place, pic: it.pic };
+      if (it.code) S.known[it.code] = { name: it.name, brand: it.brand, size: it.size, kind: it.kind, type: it.type, place: it.place, spot: it.spot, pic: it.pic };
       if (!it.id) S.shop.forEach(x => { if (low(x.name).split(/\s+/).every(w => hasWord(it.name, w.replace(/s$/, '')))) x.done = true; });   // tick it off the list
       priced = savePrice(it, price, store);
     });
@@ -763,7 +809,10 @@ const ACTIONS = {
       <p class="soft small">Lets the scanner recognize many more bath and house things. <a href="https://barcodereport.com/register" target="_blank" rel="noopener">Get a free key</a>. It stays on this phone and is left out of backups.</p>
       <label class="check"><input type="checkbox" id="oSound" ${s.timerSound ? 'checked' : ''}><span>Soft chime when a cooking timer ends</span></label>
       <button class="main">Save settings</button></form>
-      <div class="card" style="padding:0"><h3>Backup</h3><p class="soft small">Everything lives only on this phone. ${s.lastBackup ? `Last backup: ${nice(s.lastBackup)}.` : 'No backup yet.'} A backup file also moves your data to another phone, DealDish prices included.</p>
+      <div class="card" style="padding:0"><h3>Locations</h3><p class="soft small">Where things are is only on this phone, never on GitHub. Other people who open the app see it empty.</p>
+      ${locked() ? '<button data-do="askPass">Show locations</button>' : S.vault ? '<button data-do="hideLoc">Hide locations now</button><div class="two"><button data-do="setLock">Change passphrase</button><button data-do="dropLock">Turn the lock off</button></div>' : '<button data-do="setLock">Lock them with a passphrase</button>'}
+      ${locked() ? '' : ['food', 'house'].flatMap(k => S.places[k].map(p => `<div class="row"><span>${esc(p)}</span><button data-do="dropPlace" data-kind="${k}" data-value="${esc(p)}">Remove</button></div>`)).join('')}</div>
+      <div class="card" style="padding:0"><h3>Backup</h3><p class="soft small">Everything lives only on this phone. ${s.lastBackup ? `Last backup: ${nice(s.lastBackup)}.` : 'No backup yet.'} A backup file also moves your data to another phone, DealDish prices included. ${S.vault ? 'Locations inside it stay scrambled.' : 'It includes your locations in plain text, so keep it private or turn the lock on first.'}</p>
       <div class="two"><button data-do="backup">Save a backup</button><button data-do="restore">Restore one</button></div></div>
       <p class="soft small">Product names: Open Food Facts contributors (ODbL), <a href="https://myproduct.guru" target="_blank" rel="noopener">Data: ProductGuru</a>, openFDA, Open Library, Barcode Report. Recipes: TheMealDB.</p>`);
   },
@@ -772,9 +821,10 @@ const ACTIONS = {
     closeSheet(); change('Settings saved', () => Object.assign(S.set, next));
   },
   async backup() {
+    await sealing;
     const pics = {};
     for (const id of usedPics()) if (PICS.has(id)) pics[id] = await toText(await (await fetch(PICS.get(id))).blob());
-    const file = new File([JSON.stringify({ app: 'homebase', homebase: { ...S, set: { ...S.set, brKey: '' } }, dealdish: deals(), pics }, null, 1)], `homebase-backup-${today()}.json`, { type: 'application/json' });
+    const file = new File([JSON.stringify({ app: 'homebase', homebase: { ...forStorage(), set: { ...S.set, brKey: '' } }, dealdish: deals(), pics }, null, 1)], `homebase-backup-${today()}.json`, { type: 'application/json' });
     try {
       if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
@@ -786,7 +836,7 @@ const ACTIONS = {
   /* pretend data */
   loadSample() {
     const add = (name, place, days, kind = 'food', extra = {}) => S.items.push({ id: newId(), name, place, kind, qty: 1, brand: '', size: '', note: '', code: '', sample: true, useBy: days === null ? '' : inDays(days), ...extra });
-    S = EMPTY(); S.sample = true; S.set.budget = 120;
+    S = { ...EMPTY(), vault: S.vault, places: S.places }; S.sample = true; S.set.budget = 120;
     add('Baby Spinach', 'Fridge', 2); add('Large Eggs', 'Fridge', 9, 'food', { size: '12 ct' }); add('Sharp Cheddar Cheese', 'Fridge', 4); add('Flour Tortillas', 'Counter', 6);
     add('Black Beans', 'Pantry', 400, 'food', { qty: 2 }); add('Spaghetti', 'Pantry', 300); add('Marinara Sauce', 'Pantry', 200); add('Creamy Peanut Butter', 'Pantry', 120);
     add('AA batteries', 'Desk', null, 'house', { note: 'top drawer' }); add('Coconut Shampoo', 'Bathroom', null, 'house'); add('Repair Conditioner', 'Bathroom', null, 'house', { qty: 3 }); add('Curl Conditioner', 'Bathroom', null, 'house', { qty: 2 }); add('Lavender Body Wash', 'Bathroom', null, 'house', { qty: 4 }); add('Laundry detergent', 'Laundry', null, 'house');
@@ -838,10 +888,13 @@ $('importFile').addEventListener('change', async e => {
     if (d.app !== 'homebase' || !Array.isArray(d.homebase?.items)) throw 0;
     for (const [id, data] of Object.entries(d.pics || {})) if (/^data:image\//.test(data)) await savePic(await (await fetch(data)).blob(), id);
     if ($('sheet').open) closeSheet();
+    const hadLock = !!S.vault;
     change('Backup restored', () => {
-      const base = EMPTY(), key = S.set.brKey; S = { ...base, ...d.homebase, set: { ...base.set, ...d.homebase.set, brKey: key } };
+      const base = EMPTY(), key = S.set.brKey; S = { ...base, ...d.homebase, places: d.homebase.places || base.places, set: { ...base.set, ...d.homebase.set, brKey: key } };
+      lockKey = null; remember(false);
       if (d.dealdish?.obs?.length) localStorage.setItem(DEAL_KEY, JSON.stringify(d.dealdish));
     });
+    if (hadLock && !S.vault) toast('Restored. This backup had no lock, so turn it back on in Settings.', true);
   } catch (err) { toast('That file is not a Homebase backup. Nothing was changed.'); }
 });
 navigator.storage?.persist?.();                            // ask the phone not to throw our data away
@@ -850,3 +903,5 @@ draw();
 /* Photos load a moment later, then the screen repaints with them. */
 function usedPics() { return new Set([...S.items, ...S.shop, ...Object.values(S.known)].map(x => x.pic).filter(p => p && !/^https:/.test(p))); }
 loadPics(S.items.length ? usedPics() : null).then(() => { if (PICS.size && !$('sheet').open) draw(); }).catch(() => {});
+/* If this phone remembers the key, open the locations without asking. */
+openRemembered().then(() => { if (S.vault && !$('sheet').open) draw(); });
