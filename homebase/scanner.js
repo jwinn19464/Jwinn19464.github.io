@@ -104,7 +104,7 @@ async function lookUp(code) {
     return book ? { name: book.title, brand: book.author_name?.[0] || '', size: '', kind: 'house' } : null;
   }
   let answered = false;                                 // try each place in turn until one knows it
-  for (const ask of [askOpenFacts, ...(CONFIG.lookupHelper ? [askUpcItemDb] : [])]) {
+  for (const ask of [askOpenFacts, askFda, askBarcodeReport, askProductGuru]) {
     try { const p = await ask(code); answered = true; if (p) return p; } catch (e) { /* that one is down or busy, try the next */ }
   }
   if (!answered) throw new Error('offline');
@@ -120,12 +120,45 @@ async function askOpenFacts(code) {
            hint: (p.categories_tags || []).filter(c => c.startsWith('en:')).join(' ').replace(/en:|-/g, ' '),     // helps guess the kind when the name does not say
            kind: !p.product_type || p.product_type === 'food' ? 'food' : 'house' };
 }
-/* UPCitemdb. Much better for US shampoo, soap and house things, but it needs the helper (see settings.js). */
-async function askUpcItemDb(code) {
-  const p = (await getJson(`${CONFIG.lookupHelper}?upc=${code}`)).items?.[0];
+const thirteen = code => code.padStart(13, '0');        // some places want every barcode written with 13 digits
+/* Store titles are long. "Aveeno Body Wash with Oat, Gentle, 33 Fl Oz" -> name "Aveeno Body Wash with Oat", size "33 Fl Oz" */
+function tidyTitle(title) {
+  const size = title.match(/(\d+(?:\.\d+)?)[ -]?(fl\.? ?oz|fluid ounces?|ounces?|oz|lbs?|ct|count|ml|g)\b\.?/i);
+  let name = title.replace(/[®™©]/g, '').replace(/\s+/g, ' ').trim();
+  if (name.length > 45) name = name.split(/,\s/)[0];
+  if (size) name = name.replace(size[0], '');
+  return { name: name.replace(/[\s,–(-]+$/, '').trim(), size: size ? size[0] : '' };
+}
+
+/* The US Food and Drug Administration. Lotions, sunscreen, deodorant, toothpaste, dandruff shampoo, medicine-cabinet things. */
+async function askFda(code) {
+  const p = (await getJson(`https://api.fda.gov/drug/label.json?search=openfda.upc:%22${thirteen(code)}%22&limit=1`)).results?.[0], name = p?.openfda?.brand_name?.[0];
+  if (!name) return null;
+  const label = (p.package_label_principal_display_panel || []).join(' ');
+  const nice = name.toLowerCase().replace(/(^|[\s-])\p{L}/gu, c => c.toUpperCase());
+  return { name: nice, brand: nice.split(' ')[0], size: tidyTitle(label).size, kind: 'house', hint: name + ' ' + label.slice(0, 400) };
+}
+
+/* Barcode Report. The best one for shampoo, soap and house things, but it needs a free key, which you paste in Settings. */
+async function askBarcodeReport(code) {
+  const key = S.set.brKey; if (!key) return null;
+  const res = await fetch(`https://barcodereport.com/api/v2/products/${code}`, { headers: { 'X-API-Key': key }, signal: AbortSignal.timeout(9000) });
+  if (res.status === 404) return null;
+  if (res.status === 401) toast('Barcode Report did not accept your key. Check it in Settings.');
+  if (res.status === 402) toast('Your free Barcode Report lookups are used up for this month.');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const p = (await res.json()).product;
   if (!p?.title) return null;
-  const size = p.title.match(/(\d+(?:\.\d+)?)[ -]?(fl\.? ?oz|fluid ounces?|ounces?|oz|lbs?|ct|count|ml|g)\b\.?/i);
-  const name = (size ? p.title.replace(size[0], '') : p.title).replace(/[\s,–-]+$/, '').replace(/\s+/g, ' ').trim();
-  return { name, brand: p.brand || '', size: size ? size[0] : '', pic: https((p.images || []).find(u => /^https:/.test(u))),
-           hint: (p.category || '').split('>').pop().trim(), kind: /^food/i.test(p.category || '') ? 'food' : 'house' };
+  const t = tidyTitle(p.title), brand = p.brand && low(p.title).includes(low(p.brand)) ? p.brand : t.name.split(' ')[0];
+  const food = /food|grocer|beverage|drink|snack|dairy|cheese|meat|produce|frozen|candy|bakery|pantry|cereal/i.test(p.category || '');
+  return { ...t, brand, pic: https(p.image_url), hint: p.category || '', kind: food && !/pet|personal|household/i.test(p.category) ? 'food' : 'house' };
+}
+
+/* ProductGuru. No key needed. Knows a lot, but the names can be vague. */
+async function askProductGuru(code) {
+  const p = await getJson(`https://myproduct.guru/lookup/${code}.json`);
+  if (!p.found || !p.name) return null;
+  const t = tidyTitle(p.name), brand = p.brand || '', hint = /^[\x20-\x7e]*$/.test(p.category_name || '') ? p.category_name || '' : '';
+  if (brand && !low(t.name).includes(low(brand))) t.name = brand + ' ' + t.name;
+  return { ...t, brand, hint, kind: guessKind(t.name + ' ' + hint, 'house') || !guessKind(t.name, 'food') ? 'house' : 'food' };
 }

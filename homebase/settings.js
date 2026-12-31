@@ -20,10 +20,6 @@ const CONFIG = {
     '381371178537': { name: 'Aveeno Skin Relief Body Wash Fragrance-Free', brand: 'Aveeno', size: '33 fl oz', kind: 'house' },
   },
 
-  // Web address of a small lookup helper, if you ever set one up. Empty means it is not used.
-  // (UPCitemdb knows far more US products, but it refuses requests that come straight from a web page.)
-  lookupHelper: '',
-
   // KINDS of things, so the app can say "Conditioner: 5, Shampoo: 1".
   // words: if the name contains one of these, it is that kind. The first match from the top wins.
   // You can also type any kind you like on an item. This list only saves you the typing.
@@ -36,8 +32,8 @@ const CONFIG = {
     { name: 'Hand soap',         words: ['hand soap', 'hand wash'] },
     { name: 'Bar soap',          words: ['bar soap', 'soap bar', 'beauty bar'] },
     { name: 'Face wash',         words: ['face wash', 'facial cleanser', 'face cleanser'] },
-    { name: 'Lotion',            words: ['lotion', 'moisturizer', 'body cream'] },
     { name: 'Sunscreen',         words: ['sunscreen'] },
+    { name: 'Lotion',            words: ['lotion', 'moisturizer', 'body cream'] },
     { name: 'Deodorant',         words: ['deodorant', 'antiperspirant'] },
     { name: 'Toothpaste',        words: ['toothpaste'] },
     { name: 'Toothbrushes',      words: ['toothbrush'] },

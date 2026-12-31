@@ -32,7 +32,7 @@ const EMPTY = () => ({
   keep: {},        // the least you want of each kind: { 'Shampoo': 2 }
   shop: [],        // shopping list: { id, name, done }
   spend: [],       // money spent: { id, date, amount, cat, note }
-  set: { budget: 0, period: 'week', never: '', theme: '', text: '', timerSound: true, energy: 1, lastBackup: '' },
+  set: { budget: 0, period: 'week', never: '', theme: '', text: '', timerSound: true, energy: 1, lastBackup: '', brKey: '' },
   sample: false,   // true while you are looking at pretend data
 });
 
@@ -441,7 +441,7 @@ async function gotCode(code) {
       if (p.kind !== form.kind && !form.touched) setKind(p.kind);
       showKind();
       text = 'Found it. Fix the name if it looks odd.';
-    } else { text = `The free database has no name for ${code}. Take a picture of the front and the app will read the name for you. You only do this once.`; msg.dataset.code = code; }
+    } else { text = `None of the free databases have a name for ${code}. Take a picture of the front and the app will read the name for you. You only do this once.`; msg.dataset.code = code; }
   } catch (e) { text = 'Could not reach the internet. Type a name and it will still save.'; }
   if (form !== me || !msg.isConnected) return;
   msg.textContent = text;
@@ -731,19 +731,22 @@ const ACTIONS = {
       <label>Never suggest these foods<input id="oNever" value="${esc(s.never)}" placeholder="shellfish, mushrooms"></label>
       <p class="soft small">Allergies, textures, anything. Separate with commas. This filters recipes but cannot read labels for you.</p>
       <div class="two"><label>Colors<select id="oTheme">${opt('', 'Same as phone', s.theme)}${opt('light', 'Light', s.theme)}${opt('dark', 'Dark', s.theme)}</select></label><label>Text<select id="oText">${opt('', 'Regular', s.text)}${opt('big', 'Bigger', s.text)}</select></label></div>
+      <label>Barcode Report key (optional)<input id="oKey" value="${esc(s.brKey)}" placeholder="Paste your free key" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <p class="soft small">Lets the scanner recognize many more bath and house things. <a href="https://barcodereport.com/register" target="_blank" rel="noopener">Get a free key</a>. It stays on this phone and is left out of backups.</p>
       <label class="check"><input type="checkbox" id="oSound" ${s.timerSound ? 'checked' : ''}><span>Soft chime when a cooking timer ends</span></label>
       <button class="main">Save settings</button></form>
       <div class="card" style="padding:0"><h3>Backup</h3><p class="soft small">Everything lives only on this phone. ${s.lastBackup ? `Last backup: ${nice(s.lastBackup)}.` : 'No backup yet.'} A backup file also moves your data to another phone, DealDish prices included.</p>
-      <div class="two"><button data-do="backup">Save a backup</button><button data-do="restore">Restore one</button></div></div>`);
+      <div class="two"><button data-do="backup">Save a backup</button><button data-do="restore">Restore one</button></div></div>
+      <p class="soft small">Product names: Open Food Facts contributors (ODbL), <a href="https://myproduct.guru" target="_blank" rel="noopener">Data: ProductGuru</a>, openFDA, Open Library, Barcode Report. Recipes: TheMealDB.</p>`);
   },
   saveSettings() {
-    const next = { budget: toNumber($('oBudget').value), period: $('oPeriod').value, never: $('oNever').value.trim(), theme: $('oTheme').value, text: $('oText').value, timerSound: $('oSound').checked };
+    const next = { budget: toNumber($('oBudget').value), period: $('oPeriod').value, never: $('oNever').value.trim(), theme: $('oTheme').value, text: $('oText').value, timerSound: $('oSound').checked, brKey: $('oKey').value.trim() };
     closeSheet(); change('Settings saved', () => Object.assign(S.set, next));
   },
   async backup() {
     const pics = {};
     for (const id of usedPics()) if (PICS.has(id)) pics[id] = await toText(await (await fetch(PICS.get(id))).blob());
-    const file = new File([JSON.stringify({ app: 'homebase', homebase: S, dealdish: deals(), pics }, null, 1)], `homebase-backup-${today()}.json`, { type: 'application/json' });
+    const file = new File([JSON.stringify({ app: 'homebase', homebase: { ...S, set: { ...S.set, brKey: '' } }, dealdish: deals(), pics }, null, 1)], `homebase-backup-${today()}.json`, { type: 'application/json' });
     try {
       if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
@@ -796,7 +799,7 @@ $('importFile').addEventListener('change', async e => {
     for (const [id, data] of Object.entries(d.pics || {})) if (/^data:image\//.test(data)) await savePic(await (await fetch(data)).blob(), id);
     if ($('sheet').open) closeSheet();
     change('Backup restored', () => {
-      const base = EMPTY(); S = { ...base, ...d.homebase, set: { ...base.set, ...d.homebase.set } };
+      const base = EMPTY(), key = S.set.brKey; S = { ...base, ...d.homebase, set: { ...base.set, ...d.homebase.set, brKey: key } };
       if (d.dealdish?.obs?.length) localStorage.setItem(DEAL_KEY, JSON.stringify(d.dealdish));
     });
   } catch (err) { toast('That file is not a Homebase backup. Nothing was changed.'); }
