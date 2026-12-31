@@ -1,0 +1,641 @@
+/* ============================================================
+   app.js  —  THE BRAIN
+   ------------------------------------------------------------
+   The whole app is this one loop:
+
+       you tap something
+         -> a function in ACTIONS changes the data (called S)
+         -> save() writes S to the phone
+         -> draw() repaints the screen from S
+
+   So if the screen looks wrong, the data is wrong or the drawing is wrong.
+   There is no third place to look.
+
+   WHERE THINGS ARE
+     1. Data         what gets remembered, and saving it
+     2. Helpers      dates, money, searching
+     3. DealDish     sharing prices with your other app
+     4. Recipes      deciding what you can cook
+     5. Screens      Today, Stuff, Cook, Money
+     6. Sheets       the pop-up panels
+     7. Actions      what every button does
+     8. Start        the lines that switch it all on
+   ============================================================ */
+
+/* ---------- 1. DATA ---------- */
+const KEY = 'homebase-v1';           // the name of our box in the phone's storage
+const DEAL_KEY = 'dealdish-v1';      // DealDish's box (same website, so we can share it)
+
+const EMPTY = () => ({
+  items: [],       // everything you own: { id, code, name, brand, size, kind, place, qty, useBy, note }
+  known: {},       // barcodes the app has learned: { '0123...': { name, brand, size, kind, place } }
+  shop: [],        // shopping list: { id, name, done }
+  spend: [],       // money spent: { id, date, amount, cat, note }
+  set: { budget: 0, period: 'week', never: '', theme: '', text: '', timerSound: true, energy: 1, lastBackup: '' },
+  sample: false,   // true while you are looking at pretend data
+});
+
+let S = load();
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && Array.isArray(saved.items)) { const e = EMPTY(); return { ...e, ...saved, set: { ...e.set, ...saved.set } }; }
+  } catch (e) { /* nothing saved yet, or storage is blocked */ }
+  return EMPTY();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch (e) { toast('This phone would not let me save. Storage may be full.'); return false; }
+}
+
+/* Every change goes through here, which is why every change can be undone.
+   It takes a photo of the data BEFORE, runs your change, then offers Undo. */
+let before = null;
+function change(message, doIt) {
+  before = { mine: JSON.stringify(S), deals: readRaw(DEAL_KEY) };
+  doIt();
+  const ok = save(); draw();
+  if (ok) toast(message, true);
+}
+function readRaw(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+
+/* ---------- 2. HELPERS ---------- */
+const $ = id => document.getElementById(id);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const low = s => String(s ?? '').trim().toLowerCase();
+/* esc() makes text safe to put on the page. Product names come from strangers on the internet. */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => (n < 0 ? '−$' : '$') + Math.abs(n).toFixed(2);
+const toNumber = v => { const n = parseFloat(String(v ?? '').replace(/[$,\s]/g, '')); return n > 0 ? n : 0; };
+
+/* Dates are kept as plain text like 2027-01-05, always in your own time zone. */
+const asText = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => asText(new Date());
+const inDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return asText(d); };
+const daysLeft = date => date ? Math.round((new Date(date + 'T12:00') - new Date(today() + 'T12:00')) / 864e5) : null;
+const nice = date => new Date(date + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+function leftText(date) {
+  const n = daysLeft(date);
+  return n === null ? '' : n < 0 ? 'date passed' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : n <= 21 ? `${n} days` : `by ${nice(date)}`;
+}
+const isSoon = it => it.useBy && daysLeft(it.useBy) <= CONFIG.eatFirstDays;
+const isPast = it => it.useBy && daysLeft(it.useBy) < 0;
+const byDate = (a, b) => (a.useBy || '9999') < (b.useBy || '9999') ? -1 : 1;
+
+/* Does this text contain this word? Also accepts simple plurals (egg -> eggs, potato -> potatoes). */
+const hasWord = (text, word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(s|es)?\\b`, 'i').test(text);
+
+/* ---------- 3. DEALDISH ----------
+   DealDish keeps a list of "price observations". We read that list to answer
+   "what is the cheapest I have seen?" and add to it when you type a price here. */
+const UNITS = { 'fl oz': ['v', 1], oz: ['w', 1], lb: ['w', 16], kg: ['w', 35.274], g: ['w', .035274], ml: ['v', .033814],
+  l: ['v', 33.814], gal: ['v', 128], qt: ['v', 32], pt: ['v', 16], ct: ['c', 1], dozen: ['c', 12] };
+function deals() {
+  try { const d = JSON.parse(readRaw(DEAL_KEY)); if (d && Array.isArray(d.obs)) return d; } catch (e) {}
+  return { obs: [], basket: [], settings: {}, bulk: null };
+}
+/* "16oz" -> { size: 16, unit: 'oz' }.  Returns null if it cannot tell. */
+function readSize(text) {
+  const m = low(text).replace(/fluid ounces?|fl\.? ?oz\.?/g, 'fl oz').replace(/ounces?/g, 'oz').replace(/pounds?|lbs/g, 'lb')
+    .replace(/grams?/g, 'g').replace(/count|pack|pieces?/g, 'ct').replace(/gallons?/g, 'gal').replace(/lit(er|re)s?/g, 'l')
+    .match(/(\d+(?:\.\d+)?)\s*(fl oz|oz|lb|kg|g|ml|l|gal|qt|pt|ct|dozen)\b/);
+  return m && +m[1] > 0 ? { size: +m[1], unit: m[2] } : null;
+}
+/* Adds one price to DealDish's list. Everything that saves a price ends up here. */
+function addDeal(o) {
+  const d = deals();
+  d.obs.push({ id: newId(), brand: '', deal: '', cond: '', date: today(), note: 'from Homebase', ...o });
+  try { localStorage.setItem(DEAL_KEY, JSON.stringify(d)); return true; } catch (e) { return false; }
+}
+function savePrice(it, price, store) {
+  const s = readSize(it.size);
+  if (!price || !store || !s) return false;
+  return addDeal({ item: it.name, brand: CONFIG.storeBrands.includes(low(it.brand)) ? '' : it.brand, size: s.size, unit: s.unit, store, price });
+}
+/* The cheapest price per ounce (or per count) you have logged for something. */
+function bestPrice(name) {
+  const words = low(name).split(/[^a-z0-9]+/).filter(w => w.length > 2);
+  if (!words.length) return '';
+  const seen = deals().obs.filter(o => UNITS[o.unit] && o.price > 0 && o.size > 0 && words.every(w => hasWord(`${o.brand} ${o.item}`, w.replace(/s$/, ''))));
+  if (!seen.length) return '';
+  const kind = UNITS[seen.at(-1).unit][0];             // only compare weight with weight, count with count
+  const each = o => o.price / (o.size * UNITS[o.unit][1]);
+  const best = seen.filter(o => UNITS[o.unit][0] === kind).reduce((a, b) => each(b) < each(a) ? b : a);
+  return `Lowest logged: ${money(best.price)} for ${best.size} ${best.unit} at ${best.store}, ${nice(best.date)}`;
+}
+/* "$20 is about 1 h 10 min of work", if you told DealDish your hourly pay. */
+function workTime(amount) {
+  const wage = deals().settings?.wage;
+  if (!(wage > 0)) return '';
+  const min = Math.round(amount / wage * 60);
+  return min < 60 ? `${min} min of work` : `${Math.floor(min / 60)} h ${min % 60} min of work`;
+}
+
+/* ---------- 4. RECIPES ---------- */
+/* Is this item that ingredient? Uses the word lists in recipes.js. */
+function isIngredient(item, ing) {
+  const rule = INGREDIENTS[ing] || { words: [ing] };
+  return rule.words.some(w => hasWord(item.name, w)) && !(rule.not || []).some(w => hasWord(item.name, w));
+}
+const goodFood = () => S.items.filter(i => i.kind === 'food' && i.qty > 0 && !isPast(i));
+const findFor = ing => goodFood().filter(i => isIngredient(i, ing)).sort(byDate)[0];
+const neverWords = () => S.set.never.split(',').map(low).filter(Boolean);
+/* Catches the ingredient itself and what hides inside it (mayo has egg). Plurals on either side are fine. */
+const isNever = ing => neverWords().some(w => [ing, ...(INGREDIENTS[ing]?.has || [])].some(x => hasWord(x, w) || hasWord(w, x)));
+
+/* Scores every recipe: having all the ingredients matters most, then using up old food. */
+function rankRecipes(energy) {
+  return RECIPES
+    .filter(r => r.effort <= energy && !r.need.some(isNever))
+    .map(r => {
+      const nice = r.nice.filter(n => !isNever(n));
+      const missing = r.need.filter(n => !CONFIG.staples.includes(n) && !findFor(n));
+      const have = [...r.need, ...nice].map(findFor).filter(Boolean);
+      const rescues = have.filter(isSoon);
+      return { ...r, nice, missing, have, rescues, score: -10 * missing.length + 3 * rescues.length + have.length + (r.effort === energy ? 1 : 0) };
+    })
+    .sort((a, b) => b.score - a.score);
+}
+
+/* ---------- 5. SCREENS ----------
+   Each function returns HTML text. data-do="something" on a button means
+   "when tapped, run ACTIONS.something". */
+let tab = 'today', filter = 'food', query = '', online = null;
+
+const chips = (name, options, chosen) => `<div class="chips" data-group="${name}">` +
+  options.map(([v, l]) => `<button type="button" data-do="pick" data-value="${esc(v)}" aria-pressed="${String(v) === String(chosen)}">${esc(l)}</button>`).join('') + '</div>';
+const energyChips = () => chips('energy', Object.entries(CONFIG.energy), S.set.energy);
+
+const itemRow = it => `<li class="row">
+  <button class="plain grow" data-do="editItem" data-id="${it.id}"><b>${esc(it.name)}</b>${it.qty > 1 ? ` ×${it.qty}` : ''}<br>
+    <span class="soft small">${esc([it.place, it.brand].filter(Boolean).join(' · ') || 'No place set')}</span>
+    ${it.useBy ? `<span class="tag ${isSoon(it) ? 'soon' : ''}">${leftText(it.useBy)}</span>` : ''}</button>
+  <button data-do="useOne" data-id="${it.id}" aria-label="Used one ${esc(it.name)}">Used</button></li>`;
+
+const recipeRow = r => `<li><button class="plain" data-do="openRecipe" data-id="${r.id}"><b>${esc(r.name)}</b> <span class="soft small">${r.time} min</span><br>
+  <span class="small ${r.missing.length ? 'soft' : ''}">${r.missing.length ? 'Need: ' + r.missing.join(', ') : 'You have everything'}</span>
+  ${r.rescues.length ? `<span class="tag soon">uses ${esc(r.rescues[0].name)}</span>` : ''}</button></li>`;
+
+function periodInfo() {
+  const now = new Date(); let start, end;
+  if (S.set.period === 'month') { start = new Date(now.getFullYear(), now.getMonth(), 1); end = new Date(now.getFullYear(), now.getMonth() + 1, 0); }
+  else { start = new Date(now); start.setDate(now.getDate() - now.getDay()); end = new Date(start); end.setDate(start.getDate() + 6); }
+  const mine = S.spend.filter(x => x.date >= asText(start) && x.date <= asText(end));
+  const spent = mine.reduce((sum, x) => sum + x.amount, 0);
+  return { mine, spent, left: S.set.budget - spent, days: daysLeft(asText(end)) + 1, word: S.set.period === 'month' ? 'this month' : 'this week' };
+}
+
+const SCREENS = {
+  today() {
+    if (!S.items.length && !S.spend.length && !S.shop.length) return `
+      <div class="card"><h2>Start with five things in your fridge</h2>
+        <p>Not the whole house. Tap Scan, point at a barcode, save. Five is enough for Cook to start working.</p>
+        <button class="main" data-do="openScan">Scan the first one</button>
+        <button data-do="loadSample">Look around with pretend data first</button></div>`;
+    const soon = S.items.filter(i => i.kind === 'food' && isSoon(i)).sort(byDate).slice(0, 3);
+    const r = rankRecipes(+S.set.energy)[0], p = periodInfo(), toBuy = S.shop.filter(x => !x.done).length;
+    return `
+      ${S.sample ? `<div class="card"><p>This is pretend data, so you can poke at everything.</p><button data-do="clearSample">Clear it and start mine</button></div>` : ''}
+      <div class="card"><h2>Eat first</h2>
+        ${soon.length ? `<ul class="list">${soon.map(itemRow).join('')}</ul>` : '<p class="soft">Nothing is close to its date.</p>'}</div>
+      <div class="card"><h2>Cook this</h2><p class="soft small">How much energy do you have?</p>${energyChips()}
+        ${r ? `<ul class="list">${recipeRow(r)}</ul>` : '<p class="soft">Everything here is on your never list.</p>'}</div>
+      <div class="card">
+        ${S.set.budget ? `<div class="row"><h2>Left to spend ${p.word}</h2></div><p class="huge">${money(p.left)}</p>${moneyBar(p)}`
+          : `<h2>Money</h2><button data-do="openSettings">Set a spending limit</button>`}
+        <button data-do="addSpend">I spent something</button></div>
+      <div class="card"><div class="row"><h2>Shopping list</h2><span class="tag">${toBuy} to buy</span></div>
+        <button data-do="goList">Open the list</button></div>`;
+  },
+
+  stuff() {
+    return `<div class="card">
+      <div class="chips" data-group="filter">${[['food', 'Food'], ['house', 'House'], ['shop', 'Shopping list']].map(([v, l]) =>
+        `<button data-do="setFilter" data-value="${v}" aria-pressed="${filter === v}">${l}</button>`).join('')}</div>
+      ${filter === 'shop' ? `<form data-submit="addShop" class="row"><input id="shopName" aria-label="Add to list" placeholder="Add something" autocomplete="off" required><button>Add</button></form>`
+        : `<input id="search" type="search" placeholder="Where is my…" aria-label="Search your stuff" value="${esc(query)}">`}
+      </div><div id="results" class="card">${stuffResults()}</div>`;
+  },
+
+  cook() {
+    const list = rankRecipes(+S.set.energy), ready = list.filter(r => !r.missing.length), almost = list.filter(r => r.missing.length).slice(0, 5);
+    const have = Object.keys(INGREDIENTS).filter(n => findFor(n)).slice(0, 12);
+    return `
+      <div class="card"><p class="label">How much energy do you have?</p>${energyChips()}</div>
+      <div class="card"><h2>You can make this now</h2>${ready.length ? `<ul class="list">${ready.map(recipeRow).join('')}</ul>` : '<p class="soft">Nothing complete yet. Scan a few more foods, or look at the almost list.</p>'}</div>
+      ${almost.length ? `<div class="card"><h2>Almost</h2><ul class="list">${almost.map(recipeRow).join('')}</ul></div>` : ''}
+      <div class="card"><h2>Find more online</h2><p class="soft small">Pick one thing to use up.</p>
+        ${have.length ? `<div class="chips">${have.map(n => `<button data-do="searchOnline" data-value="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+        <form data-submit="searchTyped" class="row"><input id="onlineName" aria-label="Ingredient" placeholder="or type one" autocomplete="off" required><button>Find</button></form>
+        <div id="online">${onlineResults()}</div></div>`;
+  },
+
+  money() {
+    const p = periodInfo(), cats = CONFIG.spendCategories.map(c => [c, p.mine.filter(x => x.cat === c).reduce((s, x) => s + x.amount, 0)]).filter(c => c[1]).sort((a, b) => b[1] - a[1]);
+    return `
+      <div class="card">${S.set.budget ? `<p>Left to spend ${p.word}</p><p class="huge">${money(p.left)}</p>${moneyBar(p)}
+          <p class="soft">${p.left > 0 ? `About ${money(p.left / p.days)} a day for ${p.days} more ${p.days === 1 ? 'day' : 'days'}, counting today.` : 'The limit is used up. It resets by itself.'}</p>`
+        : `<p>Spent ${p.word}</p><p class="huge">${money(p.spent)}</p><button data-do="openSettings">Set a spending limit</button>`}
+        <button class="main" data-do="addSpend">I spent something</button></div>
+      ${cats.length ? `<div class="card"><h2>Where it went</h2>${cats.map(([c, n]) => `<div><div class="row"><span>${esc(c)}</span><b>${money(n)}</b></div><div class="bar"><i style="width:${n / cats[0][1] * 100}%"></i></div></div>`).join('')}</div>` : ''}
+      <div class="card"><h2>Recent</h2>${S.spend.length ? `<ul class="list">${[...S.spend].sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 30).map(x => `<li><button class="plain row" data-do="addSpend" data-id="${x.id}">
+          <span class="grow">${esc(x.note || x.cat)}<br><span class="soft small">${nice(x.date)} · ${esc(x.cat)}${workTime(x.amount) ? ' · ' + workTime(x.amount) : ''}</span></span><b>${money(x.amount)}</b></button></li>`).join('')}</ul>` : '<p class="soft">Nothing logged yet. One total per receipt is plenty.</p>'}</div>
+      <div class="card"><h2>Is it a good deal?</h2><p>Prices you log here go to DealDish, which compares stores and bulk sizes.</p><button data-do="pickShots">Read store screenshots</button><a href="../dealdish/">Open DealDish</a></div>`;
+  },
+};
+const moneyBar = p => `<div class="bar" role="img" aria-label="${money(p.spent)} spent of ${money(S.set.budget)}"><i style="width:${Math.min(100, p.spent / S.set.budget * 100)}%"></i></div><p class="soft small">${money(p.spent)} of ${money(S.set.budget)} spent</p>`;
+
+function stuffResults() {
+  if (filter === 'shop') {
+    if (!S.shop.length) return '<button data-do="pickShots">Read store screenshots</button>' + '<p class="soft">The list is empty. When you use up the last of something, you can send it here.</p>';
+    return `<ul class="list">${S.shop.map(x => `<li><label class="check ${x.done ? 'done' : ''}"><input type="checkbox" data-do="tick" data-id="${x.id}" ${x.done ? 'checked' : ''}><span>${esc(x.name)}</span></label>
+      ${!x.done && bestPrice(x.name) ? `<p class="soft small">${esc(bestPrice(x.name))}</p>` : ''}</li>`).join('')}</ul>
+      ${S.shop.some(x => x.done) ? '<button data-do="clearDone">Clear the ticked ones</button>' : ''}<button data-do="pickShots">Read store screenshots</button>`;
+  }
+  /* While searching, look through food AND house, because lost things are in the wrong place. */
+  const q = low(query), found = S.items.filter(i => q ? low([i.name, i.brand, i.place, i.note].join(' ')).includes(q) : i.kind === filter).sort(byDate);
+  if (!found.length) return `<p class="soft">${q ? 'No match. It may not be scanned yet.' : 'Nothing here yet. Tap Scan to add the first one.'}</p>`;
+  const places = [...new Set(found.map(i => i.place || 'No place set'))];
+  return places.map(p => `<h3>${esc(p)}</h3><ul class="list">${found.filter(i => (i.place || 'No place set') === p).map(itemRow).join('')}</ul>`).join('');
+}
+function onlineResults() {
+  if (!online) return '';
+  if (online.msg) return `<p class="soft">${esc(online.msg)}</p>`;
+  return `<ul class="list">${online.meals.map(m => `<li><button class="plain" data-do="openOnline" data-id="${esc(m.idMeal)}"><b>${esc(m.strMeal)}</b>${m.strCountry ? `<br><span class="soft small">${esc(m.strCountry)}</span>` : ''}</button></li>`).join('')}</ul>
+    <p class="soft small">Recipes from TheMealDB. Your never list is checked when you open one.</p>`;
+}
+
+function draw() {
+  document.documentElement.dataset.theme = S.set.theme;
+  document.documentElement.dataset.text = S.set.text;
+  $('title').textContent = { today: 'Today', stuff: 'Stuff', cook: 'Cook', money: 'Money' }[tab];
+  $('screen').innerHTML = SCREENS[tab]();
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+}
+
+/* ---------- 6. SHEETS (pop-up panels) ---------- */
+function openSheet(html) { $('sheetBody').innerHTML = html; if (!$('sheet').open) $('sheet').showModal(); $('sheet').scrollTop = 0; }
+function closeSheet() { $('sheet').close(); }
+const sheetTop = title => `<div class="row"><h2>${title}</h2><button type="button" data-do="closeSheet">Close</button></div>`;
+
+/* The add/edit form. Only the name is required. Everything else can wait. */
+let form = null;       // the item being edited right now
+function itemForm(it) {
+  form = { qty: 1, kind: 'food', name: '', brand: '', size: '', place: '', useBy: '', note: '', code: '', ...it };
+  const f = form, best = f.name ? bestPrice(f.name) : '';
+  openSheet(`<form data-submit="saveItem">${sheetTop(f.id ? 'Edit' : 'Add')}
+    <p id="lookMsg" class="soft" role="status" hidden></p>
+    <label>Name<input id="fName" value="${esc(f.name)}" autocomplete="off" required></label>
+    ${chips('kind', [['food', 'Food'], ['house', 'House thing']], f.kind)}
+    <div class="label">Where does it live?<div id="places">${placeChips()}</div></div>
+    <div class="label" id="useByBox" ${f.kind === 'food' ? '' : 'hidden'}>Use by${chips('useByDays', CONFIG.useBy.map(u => [u.days ?? '', u.label]), f.id || f.useBy ? 'x' : '')}
+      <input id="fUseBy" type="date" aria-label="Exact use by date" value="${esc(f.useBy)}"></div>
+    <details ${f.id && (f.note || f.qty > 1) ? 'open' : ''}><summary>More (all optional)</summary><div>
+      <div class="two"><label>How many<input id="fQty" inputmode="numeric" value="${f.qty}"></label><label>Size<input id="fSize" value="${esc(f.size)}" placeholder="16 oz"></label></div>
+      <label>Brand<input id="fBrand" value="${esc(f.brand)}"></label>
+      <div class="two"><label>Price<input id="fPrice" inputmode="decimal" placeholder="3.29"></label><label>Store<input id="fStore" list="stores" placeholder="Kroger"></label></div>
+      <p class="soft small">With a size, price and store, this goes into DealDish's price history. It does not count as spending. Log the receipt total in Money.</p>
+      ${best ? `<p class="small">${esc(best)}</p>` : ''}
+      <label>Note<input id="fNote" value="${esc(f.note)}" placeholder="behind the towels"></label></div></details>
+    <datalist id="stores">${[...new Set([...(deals().settings?.stores || ['Kroger', 'Walmart', 'Publix']), ...deals().obs.map(o => o.store)])].map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+    ${f.id ? `<button class="main">Save</button><div class="two"><button type="button" data-do="usedUp" data-id="${f.id}">Used it all up</button><button type="button" data-do="removeItem" data-id="${f.id}">Remove it</button></div>`
+      : `<button class="main" value="next">Save and scan next</button><button value="done">Save and stop</button>`}</form>`);
+}
+const placeChips = () => chips('place', CONFIG.places[form.kind].map(p => [p, p]), form.place);
+
+function readForm() {       // copy what is typed on screen into `form`
+  Object.assign(form, { name: $('fName').value.trim(), qty: Math.max(1, Math.round(toNumber($('fQty').value)) || 1), size: $('fSize').value.trim(),
+    brand: $('fBrand').value.trim(), note: $('fNote').value.trim(), useBy: form.kind === 'food' ? $('fUseBy').value : '' });
+}
+
+/* What happens after a barcode is read. */
+async function gotCode(code) {
+  $('cam').close();
+  const mine = S.items.find(i => i.code === code);
+  if (mine) {                                             // you already own this
+    openSheet(`${sheetTop('You already have this')}<p><b>${esc(mine.name)}</b><br>${mine.qty} in ${esc(mine.place || 'no set place')}${mine.useBy ? `, use by ${nice(mine.useBy)}` : ''}</p>
+      <button class="main" data-do="addOne" data-id="${mine.id}">Add one more</button>
+      <button data-do="newBatch" data-id="${mine.id}">Add with a different date</button>
+      <button data-do="useOne" data-id="${mine.id}">I used one</button><button data-do="editItem" data-id="${mine.id}">Edit it</button>`);
+    return;
+  }
+  if (S.known[code]) { itemForm({ code, ...S.known[code] }); return; }   // you taught the app this one before
+  itemForm({ code });
+  const me = form, msg = $('lookMsg');
+  msg.hidden = false; msg.textContent = 'Looking it up. You can start typing if you want.';
+  let text;
+  try {
+    const p = await lookUp(code);
+    if (form !== me || !$('sheet').open) return;          // she moved on while we were looking
+    if (p) {
+      if (!$('fName').value) $('fName').value = p.name;   // never overwrite what was already typed
+      if (!$('fBrand').value) $('fBrand').value = p.brand;
+      if (!$('fSize').value) $('fSize').value = p.size;
+      if (p.kind !== form.kind && !form.touched) setKind(p.kind);
+      text = 'Found it. Fix the name if it looks odd.';
+    } else text = 'No database knows this one. Name it once and the app will remember this barcode.';
+  } catch (e) { text = 'Could not reach the internet. Type a name and it will still save.'; }
+  if (form === me && msg.isConnected) msg.textContent = text;
+}
+function setKind(kind) {
+  form.kind = kind; form.place = '';
+  document.querySelectorAll('[data-group=kind] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.value === kind));
+  $('places').innerHTML = placeChips(); $('useByBox').hidden = kind !== 'food';
+}
+
+function takeOne(it) { if (it.qty > 1) it.qty--; else S.items = S.items.filter(i => i !== it); }
+function toShop(name) { if (!S.shop.some(x => !x.done && low(x.name) === low(name))) S.shop.push({ id: newId(), name, done: false }); }
+/* Used the last one? Then ask about the shopping list. */
+function afterLast(name) {
+  openSheet(`${sheetTop('That was the last one')}<p>Put <b>${esc(name)}</b> on the shopping list?</p><button class="main" data-do="shopYes" data-value="${esc(name)}">Yes, buy it again</button><button data-do="closeSheet">No</button>`);
+}
+
+/* Store screenshots: read them all, then show one list to check before anything is saved. */
+let shots = [], shotTurn = 0;
+async function readShots(files) {
+  const turn = ++shotTurn, all = []; let blank = 0, failed = 0;
+  for (const [i, file] of files.entries()) {
+    openSheet(`${sheetTop('Reading screenshots')}<p role="status">${i + 1} of ${files.length}. ${i ? '' : 'The first one is the slowest.'}</p><div class="bar"><i style="width:${i / files.length * 100}%"></i></div><p class="soft small">This happens on your phone. The pictures are not sent anywhere.</p>`);
+    try { const r = findPrices(await readImage(file)); all.push(...r.found); blank += r.noPrice; if (!r.found.length && !r.noPrice) failed++; } catch (e) { failed++; }
+    if (turn !== shotTurn) return;                        // she closed the panel, so stop
+  }
+  shots = [];
+  for (const f of all) {                                  // the same product in two screenshots counts once
+    const twin = shots.find(x => x.store === f.store && low(x.name) === low(f.name) && x.price === f.price);
+    if (twin) { twin.coupon ||= f.coupon; twin.sure ||= f.sure; } else shots.push(f);
+  }
+  const notes = [blank && `${blank} ${blank === 1 ? 'product' : 'products'} had no price showing.`, failed && `${failed} ${failed === 1 ? 'screenshot' : 'screenshots'} had nothing I could read.`].filter(Boolean).join(' ');
+  if (!shots.length) return openSheet(`${sheetTop('No prices found')}<p>${notes}</p><p class="soft">This knows the Kroger, Walmart and Publix apps. Try one where the price and name both show.</p>`);
+  openSheet(`<form data-submit="saveShots">${sheetTop(`Found ${shots.length} ${shots.length === 1 ? 'price' : 'prices'}`)}${notes ? `<p class="soft small">${notes}</p>` : ''}
+    <ul class="list">${shots.map((f, n) => `<li><label class="check"><input type="checkbox" id="on${n}" ${f.wrong ? '' : 'checked'}><span><b>${esc(f.name)}</b><br>${money(f.price)}${f.size && !(f.size === 1 && f.unit === 'ct') ? ` for ${f.size} ${f.unit}` : ''}${f.store ? ` at ${f.store}` : ''}</span></label>
+      ${f.was ? `<span class="tag">was ${money(f.was)}</span> ` : ''}${f.cond ? `<span class="tag">${esc(f.cond)}</span> ` : ''}${f.wrong ? '<span class="tag soon">numbers do not add up, check it</span>' : !f.sure ? `<span class="tag soon">${f.deal === 'BOGO' ? 'half of the "save up to" price' : 'check this one'}</span>` : ''}
+      ${f.coupon ? `<label class="check"><input type="checkbox" id="cp${n}"><span>I clipped the coupon: ${money(f.coupon)}</span></label>` : ''}
+      <details><summary>Fix it</summary><div><label>Name<input id="nm${n}" value="${esc(f.name)}"></label><div class="two"><label>Price<input id="pr${n}" inputmode="decimal" value="${f.price.toFixed(2)}"></label><label>Size<input id="sz${n}" value="${f.size ? `${f.size} ${f.unit}` : ''}" placeholder="16 oz"></label></div>
+        <label>Store<input id="st${n}" value="${esc(f.store)}" placeholder="Kroger"></label></div></details></li>`).join('')}</ul>
+    <button class="main">Save the ticked ones</button></form>`);
+}
+
+/* Cook mode: one step on the screen at a time. */
+let cooking = null, clock = null, wake = null;
+function drawStep() {
+  const { r, i } = cooking, s = r.steps[i], last = i === r.steps.length - 1;
+  openSheet(`<div class="row"><p class="soft">Step ${i + 1} of ${r.steps.length}</p><button data-do="closeSheet">Stop</button></div>
+    <p class="step">${esc(s.text)}</p>
+    <div id="timerBox">${cooking.end ? '' : s.minutes ? `<button data-do="startTimer" data-value="${s.minutes}" style="width:100%">Start ${s.minutes} min timer</button>` : ''}</div>
+    <div class="two"><button data-do="stepBack" ${i ? '' : 'disabled'}>Back</button><button class="main" data-do="${last ? 'cooked' : 'stepNext'}">${last ? 'I made it' : 'Next'}</button></div>`);
+  tickTimer();
+}
+function tickTimer() {
+  if (!cooking?.end || !$('timerBox')) return;
+  const left = Math.ceil((cooking.end - Date.now()) / 1000);
+  if (left > 0) { $('timerBox').innerHTML = `<p class="timer">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</p>`; return; }
+  cooking.end = 0; clearInterval(clock); navigator.vibrate?.([300, 150, 300]); if (S.set.timerSound) chime();
+  $('timerBox').innerHTML = '<p class="timer">Time is up</p>';
+}
+let audio = null;
+function chime() {          // three soft notes
+  if (!audio) return;
+  [0, .5, 1].forEach((t, n) => { const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + t;
+    o.frequency.value = [523, 659, 784][n]; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.25, at + .05); g.gain.exponentialRampToValueAtTime(.001, at + .9);
+    o.connect(g).connect(audio.destination); o.start(at); o.stop(at + 1); });
+}
+async function stayAwake() { try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {} }
+
+let toastTimer;
+function toast(text, canUndo) {
+  const t = $('toast');
+  (document.querySelector('dialog[open]') || document.body).append(t);    // so it is never hidden behind a panel
+  $('toastText').textContent = text; $('undoBtn').hidden = !canUndo; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 8000);
+}
+
+/* ---------- 7. ACTIONS ----------
+   One entry per button. `b` is the button that was tapped. */
+const item = b => S.items.find(i => i.id === b.dataset.id);
+const ACTIONS = {
+  go(b) { tab = b.dataset.tab; query = ''; draw(); scrollTo(0, 0); },
+  goList() { tab = 'stuff'; filter = 'shop'; draw(); scrollTo(0, 0); },
+  setFilter(b) { filter = b.dataset.value; query = ''; draw(); },
+  closeSheet,
+  undo() {
+    if (!before) return;
+    try { S = JSON.parse(before.mine); save(); before.deals === null ? localStorage.removeItem(DEAL_KEY) : localStorage.setItem(DEAL_KEY, before.deals); } catch (e) {}
+    before = null; if ($('sheet').open) closeSheet(); draw(); toast('Put back.');
+  },
+
+  /* chip buttons: work out which group was tapped */
+  pick(b) {
+    const g = b.parentElement, name = g.dataset.group, v = b.dataset.value;
+    const off = name === 'place' && b.getAttribute('aria-pressed') === 'true';       // tapping a place again clears it
+    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b && !off));
+    if (name === 'energy') { S.set.energy = +v; save(); draw(); }
+    else if (name === 'kind') { form.touched = true; setKind(v); }
+    else if (name === 'place') form.place = off ? '' : v;
+    else if (name === 'useByDays') $('fUseBy').value = v === '' ? '' : inDays(+v);
+    else if (name === 'cat') form.cat = v;
+  },
+
+  /* scanning */
+  async openScan() {
+    if ($('sheet').open) closeSheet();
+    $('camMsg').textContent = 'Starting the camera';
+    if (!$('cam').open) $('cam').showModal();
+    try { await startCamera($('video'), gotCode); if ($('cam').open) $('camMsg').textContent = 'Hold the barcode inside the box'; }
+    catch (e) { stopCamera(); $('camMsg').textContent = e.name === 'NotAllowedError' ? 'The camera is blocked. Allow it in your browser settings, or type the number.' : 'The camera did not start. You can still type the number.'; }
+  },
+  closeScan() { $('cam').close(); },
+  async torch() { this.torchOn = !this.torchOn; if (!await setTorch(this.torchOn).catch(() => false)) $('camMsg').textContent = 'This phone does not let apps use the light.'; },
+  typeCode() { $('cam').close(); openSheet(`<form data-submit="typedCode">${sheetTop('Type the number')}<label>The digits under the bars<input id="codeText" inputmode="numeric" autocomplete="off" required></label><button class="main">Look it up</button></form>`); },
+  noCode() { $('cam').close(); itemForm({}); },
+  typedCode() { const c = tidyCode($('codeText').value); if (c.length < 8) return toast('That looks too short. Barcodes have 8 to 13 digits.'); gotCode(c); },
+
+  /* items */
+  editItem(b) { itemForm({ ...item(b) }); },
+  saveItem(f, button) {
+    readForm();
+    if (!form.name) return;
+    const price = toNumber($('fPrice').value), store = $('fStore').value.trim(), next = button?.value === 'next';
+    const { touched, ...it } = form;
+    let priced = false;
+    closeSheet();
+    change(`Saved ${it.name}`, () => {
+      if (it.id) S.items = S.items.map(i => i.id === it.id ? it : i); else S.items.push({ ...it, id: newId(), added: today() });
+      if (it.code) S.known[it.code] = { name: it.name, brand: it.brand, size: it.size, kind: it.kind, place: it.place };
+      if (!it.id) S.shop.forEach(x => { if (low(x.name).split(/\s+/).every(w => hasWord(it.name, w.replace(/s$/, '')))) x.done = true; });   // tick it off the list
+      priced = savePrice(it, price, store);
+    });
+    if (price && !priced) toast('Saved, but the price needs a size and a store too.', true);
+    if (next) ACTIONS.openScan();
+  },
+  addOne(b) { const it = item(b); closeSheet(); change(`${it.name}: now ${it.qty + 1}`, () => it.qty++); ACTIONS.openScan(); },
+  newBatch(b) { const { id, qty, useBy, ...rest } = item(b); itemForm(rest); },
+  useOne(b) { const it = item(b), last = it.qty <= 1; if ($('sheet').open) closeSheet(); change(last ? `Used the last ${it.name}` : `${it.name}: ${it.qty - 1} left`, () => takeOne(it)); if (last && it.kind === 'food') { afterLast(it.name); toast(`Used the last ${it.name}`, true); } },
+  usedUp(b) { const it = item(b); closeSheet(); change(`Used up ${it.name}`, () => S.items = S.items.filter(i => i !== it)); afterLast(it.name); toast(`Used up ${it.name}`, true); },
+  removeItem(b) { const it = item(b); closeSheet(); change(`Removed ${it.name}`, () => S.items = S.items.filter(i => i !== it)); },
+
+  /* shopping list */
+  addShop() { const name = $('shopName').value.trim(); if (name) { change(`Added ${name}`, () => toShop(name)); $('shopName').focus(); } },
+  shopYes(b) { closeSheet(); change('Added to the shopping list', () => toShop(b.dataset.value)); },
+  tick(b) { const x = S.shop.find(i => i.id === b.dataset.id); x.done = b.checked; save(); $('results').innerHTML = stuffResults(); },
+  clearDone() { change('Cleared the ticked ones', () => S.shop = S.shop.filter(x => !x.done)); },
+
+  /* cooking */
+  openRecipe(b) {
+    const r = rankRecipes(3).find(x => x.id === b.dataset.id);
+    openSheet(`${sheetTop(esc(r.name))}<p>${r.time} min. <span class="soft">You will learn: ${esc(r.learn)}.</span></p>
+      <ul class="list">${[...r.need, ...r.nice].map(n => { const it = findFor(n); return `<li><b>${esc(n)}</b> <span class="soft small">${it ? 'have it' + (it.place ? ', ' + esc(low(it.place)) : '') : r.need.includes(n) ? 'need it' : 'optional'}</span></li>`; }).join('')}</ul>
+      <p class="soft small">${neverWords().length ? `Leaves out: ${esc(neverWords().join(', '))}. ` : ''}Still read the label on anything you are allergic to.</p>
+      <button class="main" data-do="startCook" data-id="${r.id}">Start cooking</button>
+      ${r.missing.length ? `<button data-do="shopMissing" data-id="${r.id}">Put what is missing on the list</button>` : ''}`);
+  },
+  shopMissing(b) { const r = rankRecipes(3).find(x => x.id === b.dataset.id); closeSheet(); change('Added to the shopping list', () => r.missing.forEach(toShop)); },
+  startCook(b) { audio ||= window.AudioContext ? new AudioContext() : null; cooking = { r: rankRecipes(3).find(x => x.id === b.dataset.id), i: 0, end: 0 }; stayAwake(); drawStep(); },
+  stepNext() { cooking.i++; drawStep(); },
+  stepBack() { cooking.i--; drawStep(); },
+  startTimer(b) { audio?.resume(); cooking.end = Date.now() + b.dataset.value * 60000; clearInterval(clock); clock = setInterval(tickTimer, 500); tickTimer(); },
+  cooked() {
+    const used = [...new Set(cooking.r.have)];
+    if (!used.length) { closeSheet(); return toast('You cooked.'); }
+    openSheet(`<form data-submit="cookedSave">${sheetTop('You cooked')}<p>Tick anything you <b>finished</b>. Leave the rest alone.</p>
+      <div>${used.map(i => `<label class="check"><input type="checkbox" name="gone" value="${i.id}"><span>${esc(i.name)}</span></label>`).join('')}</div>
+      <label class="check"><input type="checkbox" id="rebuy" checked><span>Put those on the shopping list</span></label><button class="main">Done</button></form>`);
+  },
+  cookedSave(f) {
+    const ids = [...f.querySelectorAll('[name=gone]:checked')].map(x => x.value), rebuy = $('rebuy').checked;
+    closeSheet(); if (!ids.length) return;
+    change('Kitchen updated', () => ids.forEach(id => { const it = S.items.find(i => i.id === id); if (it.qty <= 1 && rebuy) toShop(it.name); takeOne(it); }));
+  },
+
+  /* store screenshots */
+  pickShots() { $('shotFiles').click(); },
+  saveShots() {
+    const rows = shots.map((f, n) => {
+      if (!$('on' + n).checked) return null;
+      const name = $('nm' + n).value.trim(), clipped = f.coupon && $('cp' + n).checked, typed = toNumber($('pr' + n).value), s = readSize($('sz' + n).value) || { size: 1, unit: 'ct' };
+      const { brand, item } = name === f.name ? f : splitBrand(name);
+      const reg = f.was || (clipped ? typed : 0);
+      return { item, brand, ...s, store: $('st' + n).value.trim(), price: clipped ? f.coupon : typed, ...(reg ? { reg } : {}), deal: clipped ? 'Digital coupon (clip)' : f.deal, cond: clipped ? 'clip the coupon first' : f.cond, note: 'from a screenshot' };
+    }).filter(Boolean);
+    if (rows.some(o => !o.item || !o.store || !o.price)) return toast('One of the ticked ones is missing a name, price or store. Tap Fix it.');
+    if (!rows.length) return toast('Nothing is ticked.');
+    closeSheet(); change(`Saved ${rows.length} ${rows.length === 1 ? 'price' : 'prices'}`, () => rows.forEach(addDeal));
+  },
+
+  /* online recipes */
+  searchTyped() { ACTIONS.searchOnline({ dataset: { value: $('onlineName').value.trim() } }); },
+  async searchOnline(b) {
+    const base = 'https://www.themealdb.com/api/json/v1/1/', w = b.dataset.value.replace(/^(fresh|canned|frozen) /, ''), show = o => { online = o; if ($('online')) $('online').innerHTML = onlineResults(); };
+    show({ msg: 'Looking…' });
+    try {                                                  // their database is picky about plurals, so try a few spellings
+      for (const url of [`filter.php?i=${encodeURIComponent(w)}`, `filter.php?i=${encodeURIComponent(w + 's')}`, `filter.php?i=${encodeURIComponent(w + 'es')}`, `search.php?s=${encodeURIComponent(w)}`]) {
+        const meals = (await getJson(base + url)).meals;
+        if (Array.isArray(meals) && meals.length) return show({ meals: meals.slice(0, 20) });
+      }
+      show({ msg: `Nothing found for ${w}.` });
+    } catch (e) { show({ msg: 'Could not reach the recipe site. The recipes above work without internet.' }); }
+  },
+  async openOnline(b) {
+    openSheet(`${sheetTop('Recipe')}<p class="soft">Loading…</p>`);
+    try {
+      const m = (await getJson(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${encodeURIComponent(b.dataset.id)}`)).meals[0];
+      const ings = Array.from({ length: 20 }, (_, i) => [m['strIngredient' + (i + 1)], m['strMeasure' + (i + 1)]]).filter(x => x[0]?.trim());
+      const haveIt = n => goodFood().some(i => hasWord(i.name, low(n).replace(/s$/, '')) || Object.keys(INGREDIENTS).some(k => isIngredient(i, k) && isIngredient({ name: n }, k)));
+      const bad = ings.map(x => x[0]).filter(n => neverWords().some(w => hasWord(n, w) || hasWord(w, n)) || Object.keys(INGREDIENTS).some(k => isIngredient({ name: n }, k) && isNever(k)));
+      const link = /^https?:\/\//.test(m.strSource || '') ? m.strSource : '';
+      if (!$('sheet').open) return;
+      openSheet(`${sheetTop(esc(m.strMeal))}${bad.length ? `<p class="tag soon">On your never list: ${esc(bad.join(', '))}</p>` : ''}
+        <ul class="list">${ings.map(([n, q]) => `<li class="row"><span><b>${esc(n)}</b> ${haveIt(n) ? '<span class="tag">have it</span>' : ''}</span><span class="soft small">${esc(q)}</span></li>`).join('')}</ul>
+        ${m.strInstructions.split(/\r?\n/).map(s => s.trim()).filter(s => s && !/^step \d+$/i.test(s)).map(s => `<p>${esc(s)}</p>`).join('')}
+        <p class="soft small">From TheMealDB. Check labels for anything you are allergic to.</p>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Original recipe</a>` : ''}`);
+    } catch (e) { openSheet(`${sheetTop('Recipe')}<p>Could not load it. Check your internet and try again.</p>`); }
+  },
+
+  /* money */
+  addSpend(b) {
+    const x = S.spend.find(i => i.id === b.dataset.id); form = { cat: x?.cat || CONFIG.spendCategories[0], id: x?.id };
+    openSheet(`<form data-submit="saveSpend">${sheetTop(x ? 'Edit spending' : 'I spent something')}<label>How much<input id="sAmount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${x ? x.amount.toFixed(2) : ''}" required></label>
+      ${chips('cat', CONFIG.spendCategories.map(c => [c, c]), form.cat)}
+      <div class="two"><label>Where or what<input id="sNote" value="${esc(x?.note)}" placeholder="optional"></label><label>Day<input id="sDate" type="date" value="${x?.date || today()}" required></label></div>
+      <button class="main">Save</button>${x ? `<button type="button" data-do="removeSpend" data-id="${x.id}">Remove it</button>` : ''}</form>`);
+    if (!x) $('sAmount').focus();
+  },
+  saveSpend() {
+    const amount = toNumber($('sAmount').value); if (!amount) return toast('Type an amount like 12.50.');
+    const x = { id: form.id || newId(), amount, cat: form.cat, note: $('sNote').value.trim(), date: $('sDate').value || today() }, w = workTime(amount);
+    closeSheet(); change(`Logged ${money(amount)}${w ? `, about ${w}` : ''}`, () => { S.spend = S.spend.filter(i => i.id !== x.id); S.spend.push(x); });
+  },
+  removeSpend(b) { closeSheet(); change('Removed', () => S.spend = S.spend.filter(i => i.id !== b.dataset.id)); },
+
+  /* settings and backup */
+  openSettings() {
+    const s = S.set, opt = (v, l, cur) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`;
+    openSheet(`<form data-submit="saveSettings">${sheetTop('Settings')}
+      <div class="two"><label>Spending limit<input id="oBudget" inputmode="decimal" value="${s.budget || ''}" placeholder="100"></label><label>Resets every<select id="oPeriod">${opt('week', 'Week (Sunday)', s.period)}${opt('month', 'Month', s.period)}</select></label></div>
+      <label>Never suggest these foods<input id="oNever" value="${esc(s.never)}" placeholder="shellfish, mushrooms"></label>
+      <p class="soft small">Allergies, textures, anything. Separate with commas. This filters recipes but cannot read labels for you.</p>
+      <div class="two"><label>Colors<select id="oTheme">${opt('', 'Same as phone', s.theme)}${opt('light', 'Light', s.theme)}${opt('dark', 'Dark', s.theme)}</select></label><label>Text<select id="oText">${opt('', 'Regular', s.text)}${opt('big', 'Bigger', s.text)}</select></label></div>
+      <label class="check"><input type="checkbox" id="oSound" ${s.timerSound ? 'checked' : ''}><span>Soft chime when a cooking timer ends</span></label>
+      <button class="main">Save settings</button></form>
+      <div class="card" style="padding:0"><h3>Backup</h3><p class="soft small">Everything lives only on this phone. ${s.lastBackup ? `Last backup: ${nice(s.lastBackup)}.` : 'No backup yet.'} A backup file also moves your data to another phone, DealDish prices included.</p>
+      <div class="two"><button data-do="backup">Save a backup</button><button data-do="restore">Restore one</button></div></div>`);
+  },
+  saveSettings() {
+    const next = { budget: toNumber($('oBudget').value), period: $('oPeriod').value, never: $('oNever').value.trim(), theme: $('oTheme').value, text: $('oText').value, timerSound: $('oSound').checked };
+    closeSheet(); change('Settings saved', () => Object.assign(S.set, next));
+  },
+  async backup() {
+    const file = new File([JSON.stringify({ app: 'homebase', homebase: S, dealdish: deals() }, null, 1)], `homebase-backup-${today()}.json`, { type: 'application/json' });
+    try {
+      if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+      S.set.lastBackup = today(); save(); toast('Backup file made. Keep it somewhere safe.');
+    } catch (e) { if (e.name !== 'AbortError') toast('The backup did not save. Try again.'); }
+  },
+  restore() { $('importFile').click(); },
+
+  /* pretend data */
+  loadSample() {
+    const add = (name, place, days, kind = 'food', extra = {}) => S.items.push({ id: newId(), name, place, kind, qty: 1, brand: '', size: '', note: '', code: '', sample: true, useBy: days === null ? '' : inDays(days), ...extra });
+    S = EMPTY(); S.sample = true; S.set.budget = 120;
+    add('Baby Spinach', 'Fridge', 2); add('Large Eggs', 'Fridge', 9, 'food', { size: '12 ct' }); add('Sharp Cheddar Cheese', 'Fridge', 4); add('Flour Tortillas', 'Counter', 6);
+    add('Black Beans', 'Pantry', 400, 'food', { qty: 2 }); add('Spaghetti', 'Pantry', 300); add('Marinara Sauce', 'Pantry', 200); add('Creamy Peanut Butter', 'Pantry', 120);
+    add('AA batteries', 'Desk', null, 'house', { note: 'top drawer' }); add('Laundry detergent', 'Laundry', null, 'house');
+    ['Bananas', 'Garlic'].forEach(toShop); S.shop.forEach(x => x.sample = true);
+    S.spend.push({ id: newId(), date: today(), amount: 38.42, cat: 'Groceries', note: 'Kroger', sample: true }, { id: newId(), date: today(), amount: 11.75, cat: 'Eating out', note: 'Lunch', sample: true });
+    save(); draw(); scrollTo(0, 0);
+  },
+  /* only the pretend things go. Anything you added yourself stays. */
+  clearSample() {
+    change('Pretend data cleared', () => { for (const k of ['items', 'shop', 'spend']) S[k] = S[k].filter(x => !x.sample); if (S.set.budget === 120) S.set.budget = 0; S.sample = false; });
+  },
+};
+
+/* ---------- 8. START ----------
+   One listener for the whole page. It finds the data-do name and runs it. */
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) ACTIONS[b.dataset.do](b); });
+document.addEventListener('submit', e => { const f = e.target; if (!f.dataset.submit) return; e.preventDefault(); ACTIONS[f.dataset.submit](f, e.submitter); });
+document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('results').innerHTML = stuffResults(); } });
+$('cam').addEventListener('close', stopCamera);            // the camera is only ever on while you can see it
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if ($('cam').open) $('cam').close(); }
+  else if (cooking) stayAwake(); else if (!$('sheet').open) draw();   // a new day may have started
+});
+const homeToast = () => (document.querySelector('dialog[open]') || document.body).append($('toast'));
+$('sheet').addEventListener('close', () => { if (!$('sheet').open) shotTurn++; homeToast(); cooking = null; clearInterval(clock); wake?.release?.(); wake = null; });
+$('cam').addEventListener('close', homeToast);
+$('shotFiles').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) readShots(files); });
+$('importFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (d.app !== 'homebase' || !Array.isArray(d.homebase?.items)) throw 0;
+    if ($('sheet').open) closeSheet();
+    change('Backup restored', () => {
+      const base = EMPTY(); S = { ...base, ...d.homebase, set: { ...base.set, ...d.homebase.set } };
+      if (d.dealdish?.obs?.length) localStorage.setItem(DEAL_KEY, JSON.stringify(d.dealdish));
+    });
+  } catch (err) { toast('That file is not a Homebase backup. Nothing was changed.'); }
+});
+navigator.storage?.persist?.();                            // ask the phone not to throw our data away
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+draw();

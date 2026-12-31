@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- index.html: the empty rooms of the app. style.css paints them, app.js fills them. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Homebase</title>
+<meta name="theme-color" content="#3a1f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Homebase">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1 id="title">Today</h1>
+  <button class="round" data-do="openSettings" aria-label="Settings">
+    <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+  </button>
+</header>
+
+<!-- app.js draws the current tab in here -->
+<main id="screen"></main>
+
+<nav aria-label="Main">
+  <button data-do="go" data-tab="today"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Today</button>
+  <button data-do="go" data-tab="stuff"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>Stuff</button>
+  <button class="scan" data-do="openScan"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/></svg>Scan</button>
+  <button data-do="go" data-tab="cook"><svg viewBox="0 0 24 24"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h20M9 7V4M13 7V3"/></svg>Cook</button>
+  <button data-do="go" data-tab="money"><svg viewBox="0 0 24 24"><path d="M3 7h15v13H3zM18 11h3v5h-3a2.5 2.5 0 0 1 0-5zM3 7l11-4v4"/></svg>Money</button>
+</nav>
+
+<!-- Pop-up panel, reused for everything (item form, recipe, settings) -->
+<dialog id="sheet"><div id="sheetBody"></div></dialog>
+
+<!-- Camera panel -->
+<dialog id="cam">
+  <video id="video" playsinline muted></video>
+  <div class="aim" aria-hidden="true"></div>
+  <p id="camMsg" role="status">Hold the barcode inside the box</p>
+  <div class="camBtns">
+    <button data-do="torch">Light</button>
+    <button data-do="typeCode">Type the number</button>
+    <button data-do="noCode">No barcode</button>
+    <button data-do="closeScan">Close</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" hidden><span id="toastText"></span><button id="undoBtn" data-do="undo">Undo</button></div>
+<input type="file" id="shotFiles" accept="image/*" multiple hidden>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script src="settings.js"></script>
+<script src="recipes.js"></script>
+<script src="scanner.js"></script>
+<script src="screenshots.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
