@@ -30,7 +30,7 @@ const EMPTY = () => ({
   items: [],       // everything you own: { id, code, name, brand, size, kind, place, qty, useBy, note }
   known: {},       // barcodes the app has learned: { '0123...': { name, brand, size, kind, place } }
   keep: {},        // the least you want of each kind: { 'Shampoo': 2 }
-  shop: [],        // shopping list: { id, name, done }
+  shop: [],        // shopping list: { id, name, done }, plus itemId, type, brand, size, pic when it is one exact product
   spend: [],       // money spent: { id, date, amount, cat, note }
   set: { budget: 0, period: 'week', never: '', theme: '', text: '', timerSound: true, energy: 1, lastBackup: '', brKey: '' },
   sample: false,   // true while you are looking at pretend data
@@ -228,7 +228,10 @@ function runningLow() {
   const lows = stock().filter(k => k.level === 'low' && !onList(k.name));
   return lows.length ? `<div class="card"><h2>Running low</h2><ul class="list">${lows.slice(0, 4).map(k => `<li class="row"><button class="plain grow" data-do="openKind" data-value="${esc(k.name)}"><b>${esc(k.name)}</b> <span class="soft small">${k.n || 'none'} left</span></button><button data-do="listKind" data-value="${esc(k.name)}">Add to list</button></li>`).join('')}</ul></div>` : '';
 }
-const onList = name => S.shop.some(x => !x.done && (low(x.name) === low(name) || low(guessKind(x.name)) === low(name)));
+const onList = name => S.shop.some(x => !x.done && (low(x.name) === low(name) || low(shopKind(x)) === low(name)));
+/* Which category a shopping list line belongs to, and whether one exact product is already on the list */
+const shopKind = x => x.type || stock().find(k => low(k.name) === low(x.name))?.name || guessKind(x.name);
+const lineFor = it => S.shop.find(x => !x.done && (x.itemId === it.id || low(x.name) === low(it.name)));
 
 const SCREENS = {
   today() {
@@ -296,7 +299,8 @@ const kindList = () => `<datalist id="kindList">${[...new Set([...stock().map(k 
 /* One exact product, with everything known about it and its own − and + */
 const exactRow = it => `<li class="row"><button class="plain grow withpic" data-do="editItem" data-id="${it.id}">${picTag(it)}<span><b>${esc(it.plain ? 'No brand noted' : it.name)}</b><br>
   <span class="soft small">${esc([it.brand, it.size, it.place, it.note].filter(Boolean).join(' · ') || 'Tap to add details')}</span>${it.useBy ? ` <span class="tag ${isSoon(it) ? 'soon' : ''}">${leftText(it.useBy)}</span>` : ''}</span></button>
-  <span class="stepper"><button data-do="itemLess" data-id="${it.id}" aria-label="One less ${esc(it.name)}">−</button><b>${it.qty}</b><button data-do="itemMore" data-id="${it.id}" aria-label="One more ${esc(it.name)}">+</button></span></li>`;
+  <span class="stepper"><button data-do="itemLess" data-id="${it.id}" aria-label="One less ${esc(it.name)}">−</button><b>${it.qty}</b><button data-do="itemMore" data-id="${it.id}" aria-label="One more ${esc(it.name)}">+</button></span></li>
+  <li class="buyline"><label class="check"><input type="checkbox" data-do="buySoon" data-id="${it.id}" ${lineFor(it) ? 'checked' : ''}><span>Buy soon</span></label></li>`;
 /* "41 fl oz" altogether, but only when every product has a size in the same unit */
 function totalSize(list) {
   const sizes = list.map(i => ({ ...readSize(i.size), qty: i.qty }));
@@ -309,7 +313,7 @@ const howMany = (id, value, label) => `<div class="row"><label for="${id}">${lab
 function countResults() {
   const all = stock(), loose = S.items.filter(i => !kindOf(i)).length;
   if (!all.length && !loose) return '<p class="soft">Nothing counted yet. You do not have to scan: type a kind above, then tap + for each one on the shelf.</p>';
-  const row = k => `<li class="row"><button class="plain grow withpic" data-do="openKind" data-value="${esc(k.name)}">${picTag(ofKind(k.name).find(i => picSrc(i.pic)))}<b>${esc(k.name)}</b></button>
+  const row = k => `<li class="row"><button class="plain grow withpic" data-do="openKind" data-value="${esc(k.name)}">${picTag(ofKind(k.name).find(i => picSrc(i.pic)))}<span><b>${esc(k.name)}</b>${onList(k.name) ? '<br><span class="soft small">on your list</span>' : ''}</span></button>
     <span class="stepper"><button data-do="kindLess" data-value="${esc(k.name)}" aria-label="One less ${esc(k.name)}" ${k.n ? '' : 'disabled'}>−</button><b>${k.n}</b><button data-do="kindMore" data-value="${esc(k.name)}" aria-label="One more ${esc(k.name)}">+</button></span></li>`;
   return [['low', 'Running low'], ['plenty', 'Plenty, skip buying'], ['fine', 'Enough']].map(([level, title]) => { const some = all.filter(k => k.level === level); return some.length ? `<h3>${title}</h3><ul class="list">${some.map(row).join('')}</ul>` : ''; }).join('')
     + (loose ? `<p class="soft small">${loose} ${loose === 1 ? 'item has' : 'items have'} no kind yet. Open ${loose === 1 ? 'it' : 'them'} in Food or House to set one.</p>` : '');
@@ -319,9 +323,11 @@ function stuffResults() {
   if (filter === 'count') return countResults();
   if (filter === 'shop') {
     if (!S.shop.length) return '<button data-do="pickShots">Read store screenshots</button>' + '<p class="soft">The list is empty. When you use up the last of something, you can send it here.</p>';
-    return `<ul class="list">${S.shop.map(x => `<li><label class="check ${x.done ? 'done' : ''}"><input type="checkbox" data-do="tick" data-id="${x.id}" ${x.done ? 'checked' : ''}><span>${esc(x.name)}</span></label>
-      ${!x.done && haveNote(x.name)}
-      ${!x.done && bestPrice(x.name) ? `<p class="soft small">${esc(bestPrice(x.name))}</p>` : ''}</li>`).join('')}</ul>
+    const line = x => `<li><label class="check ${x.done ? 'done' : ''}"><input type="checkbox" data-do="tick" data-id="${x.id}" ${x.done ? 'checked' : ''}>${picTag(x)}<span>${esc(x.name)}${x.brand || x.size ? `<br><span class="soft small">${esc([x.brand, x.size].filter(Boolean).join(' · '))}</span>` : ''}</span></label>
+      ${x.done ? '' : haveNote(x)}
+      ${!x.done && bestPrice(x.name) ? `<p class="soft small">${esc(bestPrice(x.name))}</p>` : ''}</li>`;
+    const groups = [...new Set(S.shop.map(shopKind))].sort((a, b) => !a - !b || a.localeCompare(b));       // things with no category go last
+    return `${groups.map(g => `${groups.length > 1 ? `<h3>${esc(g || 'Other')}</h3>` : ''}<ul class="list">${S.shop.filter(x => shopKind(x) === g).map(line).join('')}</ul>`).join('')}
       ${S.shop.some(x => x.done) ? '<button data-do="clearDone">Clear the ticked ones</button>' : ''}<button data-do="pickShots">Read store screenshots</button>`;
   }
   /* While searching, look through food AND house, because lost things are in the wrong place. */
@@ -331,7 +337,9 @@ function stuffResults() {
   return places.map(p => `<h3>${esc(p)}</h3><ul class="list">${found.filter(i => (i.place || 'No place set') === p).map(itemRow).join('')}</ul>`).join('');
 }
 /* "You already have 5" on the shopping list, so you do not buy a sixth. */
-function haveNote(name) {
+function haveNote(x) {
+  const name = x.name, exact = x.itemId && S.items.find(i => i.id === x.itemId);
+  if (x.itemId) { const all = countOf(shopKind(x)); return `<p class="small"><span class="tag">This one: ${exact ? exact.qty : 'none'} left</span>${shopKind(x) && all > (exact?.qty || 0) ? ` <span class="tag">${esc(shopKind(x))} in all: ${all}</span>` : ''}</p>`; }
   const k = stock().find(k => low(k.name) === low(name))?.name || guessKind(name), n = k ? countOf(k) : 0;
   return n ? `<p class="small"><span class="tag ${n >= CONFIG.plentyAt ? 'soon' : ''}">${esc(k)} at home: ${n}</span></p>` : '';
 }
@@ -466,7 +474,10 @@ function takeOne(it) {
   const k = kindOf(it); if (k && it.kind === 'house') S.keep[k] ??= CONFIG.keepAtLeast;     // remember the kind, so it can say "none left"
   if (it.qty > 1) it.qty--; else S.items = S.items.filter(i => i !== it);
 }
-function toShop(name) { if (!S.shop.some(x => !x.done && low(x.name) === low(name))) S.shop.push({ id: newId(), name, done: false }); }
+function toShop(name, it) {     // give it an item too when she wants that exact product
+  if (S.shop.some(x => !x.done && low(x.name) === low(name))) return;
+  S.shop.push({ id: newId(), name, done: false, ...(it ? { itemId: it.id, type: kindOf(it), brand: it.brand, size: it.size, pic: it.pic || '' } : {}) });
+}
 /* Used the last one? Then ask about the shopping list. */
 function afterLast(name, kind) {
   if (kind && countOf(kind)) return;                      // other brands of the same thing are still here
@@ -599,7 +610,7 @@ const ACTIONS = {
     if (price && !priced) toast('Saved, but the price needs a size and a store too.', true);
     if (next) ACTIONS.openScan();
   },
-  addOne(b) { const it = item(b), n = Math.max(1, Math.round(toNumber($('moreN').value))); closeSheet(); change(`${it.name}: now ${it.qty + n}`, () => it.qty += n); ACTIONS.openScan(); },
+  addOne(b) { const it = item(b), n = Math.max(1, Math.round(toNumber($('moreN').value))); closeSheet(); change(`${it.name}: now ${it.qty + n}`, () => { it.qty += n; const line = lineFor(it); if (line) line.done = true; }); ACTIONS.openScan(); },
   newBatch(b) { const { id, qty, useBy, ...rest } = item(b); itemForm(rest); },
   useOne(b) { const it = item(b), last = it.qty <= 1, k = kindOf(it); if ($('sheet').open) closeSheet(); change(last ? `Used the last ${it.name}` : `${it.name}: ${it.qty - 1} left`, () => takeOne(it)); if (last) { afterLast(it.name, k); toast(`Used the last ${it.name}${k && countOf(k) ? `. ${k} left: ${countOf(k)}` : ''}`, true); } },
   usedUp(b) { const it = item(b); closeSheet(); change(`Used up ${it.name}`, () => { it.qty = 1; takeOne(it); }); afterLast(it.name, kindOf(it)); toast(`Used up ${it.name}`, true); },
@@ -626,8 +637,15 @@ const ACTIONS = {
       ${mine.length ? `<ul class="list">${mine.map(exactRow).join('')}</ul>` : '<p class="soft">None at home.</p>'}
       <button data-do="addToKind" data-value="${esc(k)}">Add a different one</button>
       <form data-submit="saveKeep"><label>Tell me it is low when I have fewer than<input id="keepN" inputmode="numeric" value="${keepOf(k)}"></label><p class="soft small">0 means never tell me.</p><input type="hidden" id="keepK" value="${esc(k)}"><button class="main">Save</button></form>
-      <div class="two"><button data-do="listKind" data-value="${esc(k)}">Add to list</button>${mine.length ? '' : `<button data-do="dropKind" data-value="${esc(k)}">Stop counting it</button>`}</div>`);
+      <div style="display:grid;gap:10px"><button data-do="listKind" data-value="${esc(k)}">Add any ${esc(low(k))} to the list</button>${mine.length ? '' : `<button data-do="dropKind" data-value="${esc(k)}">Stop counting it</button>`}</div>`);
   },
+  /* the "Buy soon" box: tick puts this exact product on the list, untick takes it off */
+  buySoon(b) {
+    const it = item(b), line = lineFor(it), k = kindOf(it);
+    change(line ? `Took ${it.name} off the list` : `Added ${it.name} to the list`, () => { if (line) S.shop = S.shop.filter(x => x !== line); else it.plain ? toShop(it.name) : toShop(it.name, it); });
+    ACTIONS.reopenKind(k);
+  },
+
   /* + and − on one exact product. The panel stays open, so you can fix several in a row. */
   itemMore(b) { const it = item(b), k = kindOf(it); change(`${it.name}: ${it.qty + 1}`, () => it.qty++); ACTIONS.reopenKind(k); },
   itemLess(b) { const it = item(b), k = kindOf(it); change(it.qty > 1 ? `${it.name}: ${it.qty - 1}` : `Used the last ${it.name}`, () => { takeOne(it); S.keep[k] ??= keepOf(k); }); ACTIONS.reopenKind(k); },
@@ -830,5 +848,5 @@ navigator.storage?.persist?.();                            // ask the phone not 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 draw();
 /* Photos load a moment later, then the screen repaints with them. */
-function usedPics() { return new Set([...S.items, ...Object.values(S.known)].map(x => x.pic).filter(p => p && !/^https:/.test(p))); }
+function usedPics() { return new Set([...S.items, ...S.shop, ...Object.values(S.known)].map(x => x.pic).filter(p => p && !/^https:/.test(p))); }
 loadPics(S.items.length ? usedPics() : null).then(() => { if (PICS.size && !$('sheet').open) draw(); }).catch(() => {});
