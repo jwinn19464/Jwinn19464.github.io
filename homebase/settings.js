@@ -52,6 +52,28 @@ const CONFIG = {
     { name: 'Light bulbs',       words: ['light bulb'] },
     { name: 'Bandages',          words: ['bandage', 'band-aid'] },
   ],
+  // Kinds of food. Checked from the top. Ones marked  last: true  are only tried
+  // after the cooking ingredients in recipes.js (egg, rice, cheese...).
+  foodKinds: [
+    { name: 'Cereal and granola',  words: ['cereal', 'granola', 'muesli', 'cheerios'], not: ['bar'] },
+    { name: 'Snack bars',          words: ['granola bar', 'protein bar', 'snack bar', 'cereal bar', 'nut bar'] },
+    { name: 'Cookies and sweets',  words: ['cookie', 'candy', 'chocolate', 'gummies', 'fruit snack', 'brownie'], not: ['chocolate milk', 'trail mix', 'syrup'] },
+    { name: 'Chips and crackers',  words: ['chip', 'cracker', 'pretzel', 'popcorn', 'crisp'], not: ['chocolate'] },
+    { name: 'Nuts and trail mix',  words: ['trail mix', 'nut', 'mixed nuts', 'almond', 'cashew', 'peanut', 'pecan', 'walnut', 'pistachio', 'sunflower seed', 'pumpkin seed'],
+      not: ['butter', 'milk', 'flour', 'oil', 'extract', 'sauce', 'ice cream', 'creamer', 'yogurt'] },
+    { name: 'Dried fruit',         words: ['raisin', 'dried fruit', 'dried mango', 'dried cranberry', 'dried cranberries', 'prune'] },
+    { name: 'Frozen meals',        words: ['pizza', 'frozen meal', 'frozen dinner', 'nugget', 'burrito'] },
+    { name: 'Ice cream',           words: ['ice cream', 'sorbet', 'popsicle'] },
+    { name: 'Soup and broth',      words: ['soup', 'broth', 'stock', 'bouillon', 'ramen'] },
+    { name: 'Baking',              words: ['flour', 'sugar', 'baking soda', 'baking powder', 'yeast', 'cake mix', 'vanilla extract'], not: ['tortilla', 'free'] },
+    { name: 'Coffee and tea',      words: ['coffee', 'tea', 'espresso'], not: ['creamer'] },
+    { name: 'Drinks',              words: ['juice', 'soda', 'lemonade', 'sparkling water', 'seltzer', 'sports drink'], not: ['baking'] },
+    { name: 'Cooking oil',         words: ['olive oil', 'vegetable oil', 'canola oil', 'avocado oil', 'sesame oil', 'cooking spray'], last: true },
+    { name: 'Sauces and condiments', words: ['sauce', 'ketchup', 'mustard', 'dressing', 'vinegar', 'relish', 'jam', 'jelly', 'syrup'], last: true },
+    { name: 'Spices',              words: ['seasoning', 'spice', 'paprika', 'cumin', 'oregano', 'chili powder', 'garlic powder', 'onion powder'], last: true },
+    { name: 'Fruit',               words: ['apple', 'orange', 'strawberry', 'strawberries', 'blueberry', 'blueberries', 'grape', 'lemon', 'lime', 'mango', 'pineapple', 'avocado', 'berry', 'berries', 'fruit'], last: true },
+  ],
+
   keepAtLeast: 2,   // house things: fewer than this is "running low". You can change it per kind in the app.
   plentyAt: 4,      // this many or more is "plenty, skip buying"
 

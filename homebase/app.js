@@ -93,16 +93,25 @@ const picTag = (it, cls = 'thumb') => picSrc(it?.pic) ? `<img class="${cls}" src
 /* ---------- KINDS: counting what you have ----------
    Every item belongs to a kind, like "Conditioner". The kind you typed wins.
    Otherwise the app guesses from the name, using the lists in settings.js and recipes.js. */
-const guessKind = (name, what) => {
-  const hit = CONFIG.kinds.find(k => k.words.some(w => hasWord(name, w)) && !(k.not || []).some(w => hasWord(name, w)));
-  if (hit) return hit.name;
-  const ing = what === 'house' ? null : Object.keys(INGREDIENTS).find(n => isIngredient({ name }, n));
-  return ing ? ing[0].toUpperCase() + ing.slice(1) : '';
-};
+const fits = (name, k) => k.words.some(w => hasWord(name, w)) && !(k.not || []).some(w => hasWord(name, w));
+function guessKind(name, what) {
+  const house = CONFIG.kinds.find(k => fits(name, k)); if (house) return house.name;
+  if (what === 'house') return '';
+  const early = CONFIG.foodKinds.find(k => !k.last && fits(name, k)); if (early) return early.name;
+  const ing = Object.keys(INGREDIENTS).find(n => isIngredient({ name }, n));
+  if (ing) return ing === 'frozen vegetables' ? (hasWord(name, 'frozen') ? 'Frozen vegetables' : 'Vegetables') : ing[0].toUpperCase() + ing.slice(1);
+  return CONFIG.foodKinds.find(k => k.last && fits(name, k))?.name || '';
+}
+/* When the name does not say, look at the database's categories, most exact one first.
+   Broad ones like "plant based foods" or "fruits and vegetables based foods" say nothing, so skip them. */
+function guessHint(hint, what) {
+  for (const h of (hint || '').split('|').reverse()) { if (/\bbased\b|\band their products\b/i.test(h)) continue; const k = guessKind(h, what); if (k) return k; }
+  return '';
+}
 const kindOf = it => it.type || guessKind(it.name, it.kind);
 const ofKind = k => S.items.filter(i => low(kindOf(i)) === low(k));
 const countOf = k => ofKind(k).reduce((sum, i) => sum + i.qty, 0);
-const isFoodKind = k => { const mine = ofKind(k); return mine.length ? mine.every(i => i.kind === 'food') : !!INGREDIENTS[low(k)]; };
+const isFoodKind = k => { const mine = ofKind(k); return mine.length ? mine.every(i => i.kind === 'food') : !!INGREDIENTS[low(k)] || k === 'Vegetables' || CONFIG.foodKinds.some(f => f.name === k); };
 /* House things: keep 2. Food: 0, meaning never nag, unless you set a number yourself. */
 const keepOf = k => S.keep[k] ?? (isFoodKind(k) ? 0 : CONFIG.keepAtLeast);
 function stock() {          // every kind, with its count and whether that is low, fine or plenty
@@ -283,7 +292,7 @@ const SCREENS = {
 };
 const moneyBar = p => `<div class="bar" role="img" aria-label="${money(p.spent)} spent of ${money(S.set.budget)}"><i style="width:${Math.min(100, p.spent / S.set.budget * 100)}%"></i></div><p class="soft small">${money(p.spent)} of ${money(S.set.budget)} spent</p>`;
 
-const kindList = () => `<datalist id="kindList">${[...new Set([...stock().map(k => k.name), ...CONFIG.kinds.map(k => k.name)])].map(k => `<option value="${esc(k)}">`).join('')}</datalist>`;
+const kindList = () => `<datalist id="kindList">${[...new Set([...stock().map(k => k.name), ...CONFIG.kinds.map(k => k.name), ...CONFIG.foodKinds.map(k => k.name)])].map(k => `<option value="${esc(k)}">`).join('')}</datalist>`;
 /* One exact product, with everything known about it and its own − and + */
 const exactRow = it => `<li class="row"><button class="plain grow withpic" data-do="editItem" data-id="${it.id}">${picTag(it)}<span><b>${esc(it.plain ? 'No brand noted' : it.name)}</b><br>
   <span class="soft small">${esc([it.brand, it.size, it.place, it.note].filter(Boolean).join(' · ') || 'Tap to add details')}</span>${it.useBy ? ` <span class="tag ${isSoon(it) ? 'soon' : ''}">${leftText(it.useBy)}</span>` : ''}</span></button>
@@ -357,13 +366,13 @@ function itemForm(it) {
     <div id="picBox">${picBox()}</div>
     <p id="kindMsg" class="small" role="status" hidden></p>
     ${chips('kind', [['food', 'Food'], ['house', 'House thing']], f.kind)}
+    <label>What kind of thing is it?<input id="fType" list="kindList" value="${esc(f.type || (f.id ? kindOf(f) : ''))}" placeholder="${esc(guessKind(f.name, f.kind) || 'conditioner, nuts…')}" autocomplete="off"></label>${kindList()}
     ${howMany('fQty', f.qty, 'How many of this exact one?')}
     <div class="label">Where does it live?<div id="places">${placeChips()}</div></div>
     <div class="label" id="useByBox" ${f.kind === 'food' ? '' : 'hidden'}>Use by${chips('useByDays', CONFIG.useBy.map(u => [u.days ?? '', u.label]), f.id || f.useBy ? 'x' : '')}
       <input id="fUseBy" type="date" aria-label="Exact use by date" value="${esc(f.useBy)}"></div>
     <details ${f.id && (f.note || f.plain) ? 'open' : ''}><summary>More (all optional)</summary><div>
       <label>Size<input id="fSize" value="${esc(f.size)}" placeholder="16 oz"></label>
-      <label>What kind of thing is it? (for Counts)<input id="fType" list="kindList" value="${esc(f.type)}" placeholder="${esc(guessKind(f.name, f.kind) || 'conditioner, body wash…')}" autocomplete="off"></label>${kindList()}
       <label>Brand<input id="fBrand" value="${esc(f.brand)}"></label>
       <div class="two"><label>Price<input id="fPrice" inputmode="decimal" placeholder="3.29"></label><label>Store<input id="fStore" list="stores" placeholder="Kroger"></label></div>
       <p class="soft small">With a size, price and store, this goes into DealDish's price history. It does not count as spending. Log the receipt total in Money.</p>
@@ -394,20 +403,20 @@ async function gotPhoto(file) {
 /* While you name a new thing, say how many of that kind you already own. */
 function showKind() {
   if (!form || !$('kindMsg')) return;
-  const k = $('fType').value.trim() || guessKind($('fName').value + ' ' + (form.hint || ''), form.kind), n = k ? countOf(k) : 0;
+  const k = $('fType').value.trim() || guessKind($('fName').value, form.kind) || guessHint(form.hint, form.kind), n = k ? countOf(k) : 0;
   /* It is clearly shampoo or batteries, so switch from Food to House for her. */
   if (k && form.kind === 'food' && !form.id && !form.touched && !form.place && CONFIG.kinds.some(x => x.name === k)) return setKind('house');
-  $('fType').placeholder = k || 'conditioner, body wash…';
+  $('fType').placeholder = k || 'conditioner, nuts…';
   $('kindMsg').hidden = !k || !!form.id;
   $('kindMsg').innerHTML = `<span class="tag ${n >= CONFIG.plentyAt ? 'soon' : ''}">${esc(k)} at home: ${n || 'none yet'}</span>`;
 }
 const placeChips = () => chips('place', CONFIG.places[form.kind].map(p => [p, p]), form.place);
 
 /* Typing "conditioner" should join the existing "Conditioner", not start a second pile. */
-const matchKind = t => t && ([...stock().map(k => k.name), ...CONFIG.kinds.map(k => k.name)].find(k => low(k) === low(t) || low(k) === low(t) + 's' || low(k) + 's' === low(t)) || t[0].toUpperCase() + t.slice(1));
+const matchKind = t => t && ([...stock().map(k => k.name), ...CONFIG.kinds.map(k => k.name), ...CONFIG.foodKinds.map(k => k.name)].find(k => low(k) === low(t) || low(k) === low(t) + 's' || low(k) + 's' === low(t)) || t[0].toUpperCase() + t.slice(1));
 
 function readForm() {       // copy what is typed on screen into `form`
-  Object.assign(form, { type: matchKind($('fType').value.trim()) || (guessKind($('fName').value, form.kind) ? '' : guessKind(form.hint || '', form.kind)), name: $('fName').value.trim(), qty: Math.max(1, Math.round(toNumber($('fQty').value)) || 1), size: $('fSize').value.trim(),
+  Object.assign(form, { type: matchKind($('fType').value.trim()) || (guessKind($('fName').value, form.kind) ? '' : guessHint(form.hint, form.kind)), name: $('fName').value.trim(), qty: Math.max(1, Math.round(toNumber($('fQty').value)) || 1), size: $('fSize').value.trim(),
     brand: $('fBrand').value.trim(), note: $('fNote').value.trim(), useBy: form.kind === 'food' ? $('fUseBy').value : '' });
 }
 
@@ -613,6 +622,7 @@ const ACTIONS = {
     const k = b.dataset.value, mine = ofKind(k).sort(byDate), total = totalSize(mine);
     openSheet(`${sheetTop(esc(k))}<p class="huge">${countOf(k)}</p>
       ${total ? `<p class="soft">${total} altogether</p>` : ''}
+      ${mine.length ? '<p class="soft small">Something in the wrong group? Tap it and change its kind.</p>' : ''}
       ${mine.length ? `<ul class="list">${mine.map(exactRow).join('')}</ul>` : '<p class="soft">None at home.</p>'}
       <button data-do="addToKind" data-value="${esc(k)}">Add a different one</button>
       <form data-submit="saveKeep"><label>Tell me it is low when I have fewer than<input id="keepN" inputmode="numeric" value="${keepOf(k)}"></label><p class="soft small">0 means never tell me.</p><input type="hidden" id="keepK" value="${esc(k)}"><button class="main">Save</button></form>
@@ -772,6 +782,18 @@ const ACTIONS = {
       for (const k in S.keep) if (!countOf(k)) delete S.keep[k]; });
   },
 };
+
+/* One-time repair. An early version sorted some food by a stray word in its database category
+   (trail mix became frozen vegetables). Clear those guesses so the better rules can sort them again. */
+if (!S.set.kindsFixed) {
+  const isIng = t => Object.keys(INGREDIENTS).some(n => low(n) === low(t));
+  for (const x of [...S.items, ...Object.values(S.known)]) {
+    if (!x.type || x.plain || !isIng(x.type)) continue;
+    const better = guessKind(x.name, x.kind);
+    if (low(better) !== low(x.type) && (better || x.type === 'Frozen vegetables')) x.type = '';
+  }
+  S.set.kindsFixed = true; save();
+}
 
 /* ---------- 8. START ----------
    One listener for the whole page. It finds the data-do name and runs it. */

@@ -117,7 +117,7 @@ async function askOpenFacts(code) {
   const p = (await getJson(`https://world.openfoodfacts.org/api/v2/product/${code}?product_type=all&fields=product_name,brands,quantity,product_type,categories_tags,image_front_small_url`)).product;
   if (!p?.product_name) return null;
   return { name: p.product_name.trim(), brand: (p.brands || '').split(',')[0].trim(), size: (p.quantity || '').trim(), pic: https(p.image_front_small_url),
-           hint: (p.categories_tags || []).filter(c => c.startsWith('en:')).join(' ').replace(/en:|-/g, ' '),     // helps guess the kind when the name does not say
+           hint: (p.categories_tags || []).filter(c => c.startsWith('en:')).map(c => c.slice(3).replace(/-/g, ' ')).join('|'),     // helps guess the kind when the name does not say
            kind: !p.product_type || p.product_type === 'food' ? 'food' : 'house' };
 }
 const thirteen = code => code.padStart(13, '0');        // some places want every barcode written with 13 digits
