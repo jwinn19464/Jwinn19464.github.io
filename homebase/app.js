@@ -403,15 +403,22 @@ function itemForm(it) {
 const picBox = () => `<div class="row">${picTag(form, 'bigpic')}<div class="grow" style="display:grid;gap:8px"><button type="button" data-do="takePic">${picSrc(form.pic) ? 'Change picture' : 'Add a picture'}</button>
   ${picSrc(form.pic) ? '<button type="button" data-do="dropPic">Remove picture</button>' : '<p class="soft small">It also reads the name off the front.</p>'}</div></div>`;
 async function gotPhoto(file) {
-  const me = form, here = () => form === me && $('picBox');
+  const me = form, oldPic = form.pic, here = () => form === me && $('picBox');
   try { me.pic = await savePic(await shrink(file, 640)); } catch (e) { return toast('That picture did not save. Try again.'); }
   if (!here()) return;
   $('picBox').innerHTML = picBox();
   if ($('fName').value.trim()) return;                    // already named, so no need to read the label
   const box = document.createElement('div'); box.innerHTML = '<p class="soft small" role="status">Reading the label. The first time takes a little longer.</p>'; $('picBox').append(box);
-  let words = [], name = '', size = '';
-  try { ({ words, name, size } = await readLabel(file)); } catch (e) { /* fine, she can type it */ }
+  let words = [], name = '', size = '', page = false, code = '';
+  try { ({ words, name, size, page, code } = await readLabel(file)); } catch (e) { /* fine, she can type it */ }
   if (!here() || !box.isConnected) return;
+  if (page) {                                             // a screenshot of a web page is not a picture of the thing, so do not keep it
+    me.pic = oldPic; $('picBox').innerHTML = picBox();
+    if (code && me.code && code !== me.code) return toast('That screenshot is for a different barcode.');
+    if (!$('fName').value.trim()) $('fName').value = name;
+    if (!$('fSize').value) $('fSize').value = size;
+    showKind(); return toast('Got the name from the screenshot.');
+  }
   if (!$('fName').value.trim()) { $('fName').value = name; if (!$('fSize').value) $('fSize').value = size; showKind(); } else name = '';
   box.innerHTML = words.length ? `<div class="row"><p class="small grow">${name ? 'I filled in the name. Not right? Clear it, then tap the correct words:' : 'Tap the words that make up the name:'}</p>${name ? '<button type="button" data-do="clearName">Clear</button>' : ''}</div><div class="chips">${words.map(w => `<button type="button" data-do="labelWord" data-value="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '<p class="soft small">I could not read this label. Type the name instead.</p>';
 }
@@ -467,11 +474,11 @@ async function gotCode(code) {
       if (p.kind !== form.kind && !form.touched) setKind(p.kind);
       showKind();
       text = 'Found it. Fix the name if it looks odd.';
-    } else { text = `None of the free databases have a name for ${code}. Take a picture of the front and the app will read the name for you. You only do this once.`; msg.dataset.code = code; }
+    } else { text = `None of the free databases have a name for ${code}. Take a picture of the front and the app will read the name. You only do this once.`; msg.dataset.code = code; }
   } catch (e) { text = 'Could not reach the internet. Type a name and it will still save.'; }
   if (form !== me || !msg.isConnected) return;
   msg.textContent = text;
-  if (msg.dataset.code) msg.insertAdjacentHTML('beforeend', ` <a href="https://www.upcitemdb.com/upc/${code}" target="_blank" rel="noopener">Or look it up here</a>`);
+  if (msg.dataset.code) msg.insertAdjacentHTML('beforeend', ` Or <a href="https://www.upcitemdb.com/upc/${code}" target="_blank" rel="noopener">look it up on UPCitemdb</a>, screenshot the page, and add that as the picture.${S.set.brKey ? '' : ' To find more automatically, add a free Barcode Report key in Settings.'}`);
 }
 function setKind(kind) {
   form.kind = kind; form.place = '';

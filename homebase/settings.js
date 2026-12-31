@@ -19,14 +19,17 @@ const CONFIG = {
   // Barcodes the free database does not know, added by hand. Copy a line to add your own.
   products: {
     '381371178537': { name: 'Aveeno Skin Relief Body Wash Fragrance-Free', brand: 'Aveeno', size: '33 fl oz', kind: 'house' },
+    '194346055593': { name: 'Shea Sugar Scrub Island Coconut Scent', brand: 'Walmart', size: '18 oz', kind: 'house' },
   },
 
   // KINDS of things, so the app can say "Conditioner: 5, Shampoo: 1".
   // words: if the name contains one of these, it is that kind. The first match from the top wins.
   // You can also type any kind you like on an item. This list only saves you the typing.
   kinds: [
+    { name: 'Body scrub',        words: ['scrub'], not: ['brush', 'pad', 'sponge', 'daddy', 'cleaner'] },
     { name: 'Shampoo',           words: ['shampoo', 'shampooing'], not: ['carpet', 'dog', 'cat', 'pet'] },
     { name: 'Conditioner',       words: ['conditioner'], not: ['air', 'fabric'] },
+    { name: 'Hair products',     words: ['hair gel', 'hair oil', 'hairspray', 'hair spray', 'hair mask', 'curl cream', 'mousse'], not: ['chocolate'] },
     { name: 'Body wash',         words: ['body wash', 'bodywash', 'shower gel'] },
     { name: 'Dish soap',         words: ['dish soap', 'dishwashing liquid', 'dish liquid'] },
     { name: 'Dishwasher pods',   words: ['dishwasher'] },

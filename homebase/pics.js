@@ -44,6 +44,9 @@ const toText = blob => new Promise((ok, no) => { const r = new FileReader(); r.o
    So keep the lines at least a third as tall as the tallest one, and read them top to bottom. */
 async function readLabel(file) {
   const { data } = await (await getOcr()).recognize(await shrink(file, 1600));
+  /* Is this a screenshot of a UPCitemdb page? Then the exact name is printed under "Product Name Variations". */
+  const listed = data.text.match(/name variations:?\s*\n+\s*1[.,]?\s*([^]+?)(?=\n\s*(?:2[.,]\s|\n|more info)|$)/i);
+  if (listed) return { ...tidyTitle(listed[1].replace(/\s+/g, ' ')), words: [], page: true, code: tidyCode(data.text.match(/UPC\s+(\d{12,13})\s+has/i)?.[1] || '') };
   const seen = new Set();
   const lines = data.lines.map(l => ({ tall: l.bbox.y1 - l.bbox.y0, y: l.bbox.y0, sure: l.confidence, text: l.text.replace(/[^\p{L}\p{N}&%'., -]/gu, '').replace(/\s+/g, ' ').replace(/^[\s.,'-]+|[\s.,'-]+$/g, '') }))
     .filter(l => l.sure > 55 && /\p{L}{3}/u.test(l.text) && !seen.has(l.text.toLowerCase()) && seen.add(l.text.toLowerCase()));
